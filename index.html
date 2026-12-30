@@ -319,8 +319,10 @@ const BOSSES = [
    win:'Eres digno del Olimpo. El monte es tuyo.', lose:'Las tormentas siempre ganan a los débiles.',
    taunt:['Truenos sobre ti','El Olimpo te mira','Más fuerte que el rayo']}
 ];
-const hp = b => b.plan.reduce((a,n) => a + n, 0);
-const bossSteps = b => ORDER.map((ex,i) => ({ex, t:b.plan[i]}));
+// Juan (2026-12-30): cada jefe se vence con 3 sets seguidos de su rutina, sin descanso entre ejercicios; solo se descansa entre sets
+const SETS = 3;
+const hp = b => b.plan.reduce((a,n) => a + n, 0) * SETS;
+const bossSteps = b => { const out = []; for (let s = 0; s < SETS; s++) ORDER.forEach((ex, i) => out.push({ex, t:b.plan[i], set:s, rest: i === ORDER.length - 1 && s < SETS - 1 ? b.rest : 0})); return out; };
 const fights = () => all('fight').sort((a,b) => b.ts - a.ts);
 const wins = () => new Set(fights().filter(f => f.won && f.mode !== 'mini').map(f => f.boss));
 const current = () => { const w = wins(); const i = BOSSES.findIndex((_,k) => !w.has(k)); return i < 0 ? BOSSES.length - 1 : i; };
@@ -442,6 +444,10 @@ const ICONS = {
 const TABS = [['jefes','Pelear'],['mini','Minijuegos'],['norte','Nórdicos'],['mapa','Mazmorras'],['progreso','Progreso']];
 const drawNav = () => { $('#nav').innerHTML = TABS.map(([id,n]) => `<button data-tab="${id}" ${S.tab===id?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[id]}</svg>${n}</button>`).join(''); };
 
+function bossGrid(){
+  const set = F.steps[F.round].set, base = set * ORDER.length;
+  return `<p class="mute" style="margin:0 0 6px">Set ${set + 1} de ${SETS} · ${Array.from({length:SETS}, (_, i) => `<b style="color:${i === set ? 'var(--gold)' : i < set ? 'var(--ok)' : 'inherit'}">●</b>`).join(' ')}</p><div class="plan">${F.steps.slice(base, base + ORDER.length).map((st, j) => { const i = base + j, cls = i < F.round ? 'done' : i === F.round ? 'now' : ''; return `<div class="${cls}"><b>${st.t}${st.ex === 'plancha' ? 's' : ''}</b><span>${EX[st.ex].n}</span></div>`; }).join('')}</div>`;
+}
 function planGrid(steps, F, mini){
   return `<div class="plan">${steps.map((st,i) => { const cls = F ? (i < F.round ? 'done' : i === F.round ? 'now' : '') : ''; return `<div class="${cls}"><b>${st.t}${st.ex==='plancha'?'s':''}</b><span>${mini ? 'Serie ' + (i+1) : EX[st.ex].n}</span></div>`; }).join('')}</div>`;
 }
@@ -469,8 +475,9 @@ function vJefes(){
   <div class="say">“${esc(b.start)}”</div>
   ${warmCard()}
   <h3 style="margin:16px 0 8px">La pelea</h3>
-  ${planGrid(bossSteps(b))}
-  <p class="mute">La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida. Descansas ${b.rest} segundos entre ejercicios.</p>
+  ${planGrid(bossSteps(b).slice(0, 4))}
+  <p style="text-align:center;font-weight:800;margin:4px 0">× ${SETS} sets seguidos</p>
+  <p class="mute">Son ${SETS} sets seguidos: los 4 ejercicios sin parar, uno tras otro. Solo descansas ${b.rest} segundos entre sets. La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida.</p>
   ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Para entrar haz ${WEEK_KM} km al día durante ${WEEK_DAYS} días seguidos. Llevas ${run} de ${WEEK_DAYS}. ¡Sal a caminar o a correr!</p></div>`
   : `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`}
  ${S.view != null && S.view !== current() ? `<button class="ghost" data-act="back" style="width:100%;margin-top:6px">Volver a mi jefe actual</button>` : ''}
@@ -510,7 +517,7 @@ function vMini(){
 function vMapa(){
   const w = wins();
   $('#ttl').textContent = 'Mazmorras'; $('#sub').textContent = `${w.size} de ${BOSSES.length} jefes vencidos`;
-  return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees, ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
+  return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${SETS} sets de ${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees y ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 function privacyCard(){
   return `<div class="card" id="privacidad"><h3>Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h3>
@@ -606,6 +613,7 @@ function nextRound(){
   if (F.who.multi) { const st = F.steps[F.round]; say(prev.rest ? `¡Pasaste ${F.who.names[prev.rung]}! Ahora: ${F.who.names[st.rung]}.` : `${st.lbl}: ${st.t} ${st.ex === 'plancha' ? 'segundos de plancha' : EX[st.ex].n.toLowerCase()}.`); return render(); }
   if (F.who.tide) { const st = F.steps[F.round]; say(prev.rest ? `Pasó la ola. Viene una de ${TIDE[st.rung]}…` : st.ex === 'plancha' ? `¡Bajo el agua! Aguanta ${st.t} segundos en plancha.` : `¡La espuma! ${st.t} jumping jacks.`); return render(); }
   if (F.who.zeus) { say(prev.rest ? `¡Escalón de ${prev.rung} listo! Ahora ${tgt()} de cada uno.` : `Ahora ${tgt()} ${EX[exNow()].n.toLowerCase()}. ¡Sin parar!`); return render(); }
+  if (F.mode === 'boss') { const st = F.steps[F.round]; say(prev.rest ? `¡Set ${prev.set + 1} de ${SETS} listo! Respira… ahora el set ${st.set + 1}.` : `¡Sin parar! Ahora ${tgt()} ${EX[exNow()].unit === 'seg' ? 'segundos de plancha' : EX[exNow()].n.toLowerCase()}.`); return render(); }
   say(F.who.mini ? `¡Serie ${F.round} lista! Descansa… ahora la serie ${F.round + 1} de 4.` : `Descansa si quieres… ahora vienen ${tgt()} ${EX[exNow()].unit === 'seg' ? 'segundos de plancha' : EX[exNow()].n.toLowerCase()}.`);
   render();
 }
@@ -656,7 +664,7 @@ function vFight(){
     <div class="bar" style="height:16px"><i id="fbar" style="width:${(H-F.dmg)/H*100}%;background:${b.c}"></i></div></div></div>
   ${b.anim ? `<iframe id="fanim" src="${b.anim}?fight=1&hp=${((H - F.dmg)/H).toFixed(3)}" title="${esc(b.name)}" style="display:block;width:100%;height:230px;border-radius:16px;margin-top:10px;border:2px solid ${b.c}"></iframe>` : ''}
   <div class="say" id="fsay">“${esc(F.said)}”</div>
-  ${F.who.zeus ? zeusGrid() : planGrid(F.steps, F, F.who.mini)}
+  ${F.who.zeus ? zeusGrid() : F.mode === 'boss' ? bossGrid() : planGrid(F.steps, F, F.who.mini)}
   ${resting ? `
     <div class="exname" style="margin-top:18px">Descanso</div>
     <div class="count" id="frest">${F.rest}</div>

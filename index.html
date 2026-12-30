@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Impulso">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres, medidos con el GPS o anotados, abren mazmorras: 5 km al día durante una semana. Parecido a un juego de rol de fitness.">
+<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres, medidos con el GPS o anotados, abren mazmorras: 5 km al día durante una semana. También hay minijuegos de un solo ejercicio, como escaladores o jumping jacks, donde ganas al completar 4 series. Parecido a un juego de rol de fitness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .list li:last-child{border:0}
 .list img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
 .locked img{filter:grayscale(1) brightness(.35)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#0d0b0a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0d0b0a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{border:0;border-radius:0;background:none;min-height:62px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
 nav button[aria-current=page]{color:var(--gold)}
 nav svg{width:24px;height:24px}
@@ -133,8 +133,21 @@ const EX = {
   sentadilla:{n:'Sentadillas', one:'sentadilla', unit:'reps', cam:true},
   flexiones:{n:'Flexiones', one:'flexión', unit:'reps', cam:true},
   burpees:{n:'Burpees', one:'burpee', unit:'reps', cam:true},
-  plancha:{n:'Plancha', one:'plancha', unit:'seg', cam:true}
+  plancha:{n:'Plancha', one:'plancha', unit:'seg', cam:true},
+  escaladores:{n:'Escaladores', one:'escalador', unit:'reps', cam:true},
+  jacks:{n:'Jumping jacks', one:'jumping jack', unit:'reps', cam:true}
 };
+const MINIS = [
+  {id:'sentadilla', c:'#e5482d', base:15}, {id:'flexiones', c:'#2f7fd8', base:10},
+  {id:'burpees', c:'#c98a12', base:8}, {id:'plancha', c:'#2f9e6b', base:30},
+  {id:'escaladores', c:'#8a6db8', base:20}, {id:'jacks', c:'#d6336c', base:25}
+];
+const miniLevel = id => fights().filter(f => f.mode === 'mini' && f.mini === id && f.won).length;
+const miniTarget = (m, lvl = miniLevel(m.id)) => Math.round(m.base * (1 + 0.2 * lvl));
+const miniWho = m => { const t = miniTarget(m), n = EX[m.id].n, u = m.id === 'plancha' ? 'segundos' : n.toLowerCase(); return {
+  name:n, mini:true, c:m.c, rest:30, start:`Completa 4 series de ${t} ${u}. ¡Tú puedes!`,
+  mid:'¡Vas por la mitad, no aflojes!', low:'¡Última recta! Ya casi.', win:`¡Minijuego ganado! Subes al nivel ${miniLevel(m.id) + 2} de ${n.toLowerCase()}.`,
+  lose:'Se acabó el minijuego. La próxima lo logras.', taunt:['¡Sigue así!','No pares ahora','Respira y dale'] }; };
 const ORDER = ['sentadilla','flexiones','burpees','plancha'];
 const BOSSES = [
   {name:'Ícaro', dungeon:'Los acantilados de Creta', xp:0, img:'img/icaro.jpg', c:'#c98a12', plan:[20,10,10,30], rest:30,
@@ -174,8 +187,9 @@ const BOSSES = [
    taunt:['Truenos sobre ti','El Olimpo te mira','Más fuerte que el rayo']}
 ];
 const hp = b => b.plan.reduce((a,n) => a + n, 0);
+const bossSteps = b => ORDER.map((ex,i) => ({ex, t:b.plan[i]}));
 const fights = () => all('fight').sort((a,b) => b.ts - a.ts);
-const wins = () => new Set(fights().filter(f => f.won).map(f => f.boss));
+const wins = () => new Set(fights().filter(f => f.won && f.mode !== 'mini').map(f => f.boss));
 const current = () => { const w = wins(); const i = BOSSES.findIndex((_,k) => !w.has(k)); return i < 0 ? BOSSES.length - 1 : i; };
 const XP_KM = 10; // 10 XP por kilómetro (los pasos viejos valen 1 XP cada 100)
 const totalXP = () => Math.floor(all('day').reduce((a,d) => a + (+d.km || 0) * XP_KM + (+d.steps || 0) / 100, 0));
@@ -285,14 +299,15 @@ const keepUI = () => { try { localStorage.setItem(LS+'-ui2', JSON.stringify({tab
 let tt; function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => e.classList.add('hide'), 2400); }
 const ICONS = {
   jefes:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',
+  mini:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
   progreso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
-const TABS = [['jefes','Pelear'],['mapa','Mazmorras'],['progreso','Progreso']];
+const TABS = [['jefes','Pelear'],['mini','Minijuegos'],['mapa','Mazmorras'],['progreso','Progreso']];
 const drawNav = () => { $('#nav').innerHTML = TABS.map(([id,n]) => `<button data-tab="${id}" ${S.tab===id?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[id]}</svg>${n}</button>`).join(''); };
 
-function planGrid(b, F){
-  return `<div class="plan">${ORDER.map((k,i) => { const cls = F ? (i < F.round ? 'done' : i === F.round ? 'now' : '') : ''; return `<div class="${cls}"><b>${b.plan[i]}${k==='plancha'?'s':''}</b><span>${EX[k].n}</span></div>`; }).join('')}</div>`;
+function planGrid(steps, F, mini){
+  return `<div class="plan">${steps.map((st,i) => { const cls = F ? (i < F.round ? 'done' : i === F.round ? 'now' : '') : ''; return `<div class="${cls}"><b>${st.t}${st.ex==='plancha'?'s':''}</b><span>${mini ? 'Serie ' + (i+1) : EX[st.ex].n}</span></div>`; }).join('')}</div>`;
 }
 function vJefes(){
   const i = S.view ?? current(), b = BOSSES[i], beaten = wins().has(i), allDone = wins().size === BOSSES.length;
@@ -305,7 +320,7 @@ function vJefes(){
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${WEEK_KM} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
   <h3 style="margin:16px 0 8px">La pelea</h3>
-  ${planGrid(b)}
+  ${planGrid(bossSteps(b))}
   <p class="mute">La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida. Descansas ${b.rest} segundos entre ejercicios.</p>
   ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Para entrar haz ${WEEK_KM} km al día durante ${WEEK_DAYS} días seguidos. Llevas ${run} de ${WEEK_DAYS}. ¡Sal a caminar o a correr!</p></div>`
   : `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`}
@@ -313,14 +328,19 @@ function vJefes(){
   ${stepsCard()}
   ${xpCard()}`;
 }
+function vMini(){
+  $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Un solo ejercicio, 4 series. Gana y sube de nivel.';
+  return `<ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
+  <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>`;
+}
 function vMapa(){
   const w = wins();
   $('#ttl').textContent = 'Mazmorras'; $('#sub').textContent = `${w.size} de ${BOSSES.length} jefes vencidos`;
   return `<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees, ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 function vProgreso(){
-  const fs = fights(), tot = {sentadilla:0, flexiones:0, burpees:0, plancha:0};
-  fs.forEach(f => ORDER.forEach(k => tot[k] += f.done?.[k] || 0));
+  const fs = fights(), tot = {sentadilla:0, flexiones:0, burpees:0, plancha:0, escaladores:0, jacks:0};
+  fs.forEach(f => Object.keys(tot).forEach(k => tot[k] += f.done?.[k] || 0));
   $('#ttl').textContent = 'Progreso'; $('#sub').textContent = `${fs.length} ${fs.length===1?'pelea':'peleas'} en total`;
   const days = new Set(fs.map(f => f.date));
   const cal = Array.from({length:28}, (_,i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = dkey(d); return `<i title="${k}" style="display:block;aspect-ratio:1;border-radius:6px;background:${days.has(k)?'var(--red)':'#0005'}"></i>`; }).join('');
@@ -332,51 +352,65 @@ function vProgreso(){
     <div class="stat"><span class="mute">Flexiones</span><b>${tot.flexiones}</b></div>
     <div class="stat"><span class="mute">Burpees</span><b>${tot.burpees}</b></div>
     <div class="stat"><span class="mute">Plancha</span><b>${mmss(tot.plancha)}</b></div>
+    <div class="stat"><span class="mute">Escaladores</span><b>${tot.escaladores}</b></div>
+    <div class="stat"><span class="mute">Jumping jacks</span><b>${tot.jacks}</b></div>
     <div class="stat"><span class="mute">Km hoy</span><b>${fkm(kmOn(dkey()))}</b></div>
     <div class="stat"><span class="mute">Km esta semana</span><b>${fkm(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return kmOn(dkey(d)); }).reduce((a,b) => a+b, 0))}</b><span class="mute">últimos 7 días</span></div>
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
-  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
+  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
   <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro y un vaso griego con Zeus y Tifón, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
 
 /* ---------- La pelea ---------- */
 let F = null;   // pelea en curso
-function startFight(i){
-  F = {boss:i, round:0, count:0, done:{}, dmg:0, t0:Date.now(), rest:0, said:BOSSES[i].start, plankOn:false, plankT:0, plankAt:0, half:false, quarter:false};
+function begin(who, steps, extra){
+  F = {who, steps, H:steps.reduce((a,s) => a + s.t, 0), round:0, count:0, done:{}, dmg:0, t0:Date.now(), rest:0, said:who.start, plankT:0, half:false, quarter:false, ...extra};
+  C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
   render(); scrollTo(0,0);
 }
-const bossNow = () => BOSSES[F.boss];
-const exNow = () => ORDER[F.round];
+const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]), {boss:i, mode:'boss'});
+const startMini = id => { const m = MINIS.find(x => x.id === id), t = miniTarget(m); begin(miniWho(m), Array.from({length:4}, () => ({ex:id, t})), {boss:-1, mode:'mini', mini:id}); };
+const bossNow = () => F.who;
+const tgt = () => F.steps[F.round].t;
+const exNow = () => F.steps[F.round].ex;
 function say(t){ F.said = t; const e = $('#fsay'); if (e) e.textContent = '“' + t + '”'; }
 function hit(n){
-  const b = bossNow(), H = hp(b);
+  const b = bossNow(), H = F.H;
   F.dmg += n; F.count += n; F.done[exNow()] = (F.done[exNow()] || 0) + n;
   const left = H - F.dmg;
   if (!F.half && left <= H/2) { F.half = true; say(b.mid); }
   else if (!F.quarter && left <= H/4) { F.quarter = true; say(b.low); }
-  else if (exNow() !== 'plancha' && F.count % 4 === 0 && F.count < b.plan[F.round]) say(b.taunt[(F.count/4) % b.taunt.length | 0]);
+  else if (exNow() !== 'plancha' && F.count % 4 === 0 && F.count < tgt()) say(b.taunt[(F.count/4) % b.taunt.length | 0]);
   const im = $('#fimg'); if (im) { im.classList.add('hit'); setTimeout(() => im.classList.remove('hit'), 140); }
   try { navigator.vibrate?.(30); } catch {}
-  if (F.count >= b.plan[F.round]) nextRound(); else paintFight();
+  if (F.count >= tgt()) nextRound(); else paintFight();
 }
 function nextRound(){
-  F.round++; F.count = 0; F.plankT = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null;
-  if (F.round >= ORDER.length) return finish(true);
+  F.round++; F.count = 0; F.plankT = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
+  if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   F.rest = bossNow().rest; F.restEnd = Date.now() + F.rest*1000;
-  say(`Descansa si quieres… ahora vienen ${bossNow().plan[F.round]} ${EX[exNow()].unit === 'seg' ? 'segundos de plancha' : EX[exNow()].n.toLowerCase()}.`);
+  say(F.who.mini ? `¡Serie ${F.round} lista! Descansa… ahora la serie ${F.round + 1} de 4.` : `Descansa si quieres… ahora vienen ${tgt()} ${EX[exNow()].unit === 'seg' ? 'segundos de plancha' : EX[exNow()].n.toLowerCase()}.`);
   render();
 }
 function finish(won){
   const b = bossNow();
   if (C.on) camStop();
-  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
-  const i = F.boss; F = null;
-  S.result = {i, won, line: won ? b.win : b.lose};
+  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
+  const i = F.boss, mini = F.mini; F = null;
+  S.result = {i, mini, won, line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
+  if (S.result.mini) {
+    const {mini, won, line} = S.result, m = MINIS.find(x => x.id === mini);
+    $('#ttl').textContent = won ? '¡Ganaste!' : 'Minijuego terminado'; $('#sub').textContent = EX[mini].n;
+    return `<div class="card" style="border-color:${m.c};text-align:center;padding:28px 16px"><h1>${won ? '4 de 4 series' : 'Casi'}</h1><p>${esc(line)}</p>
+    ${won ? `<p class="mute">La próxima vez serán ${miniTarget(m)} por serie.</p>` : ''}</div>
+    <button class="main" data-mini="${mini}" style="width:100%">Jugar otra vez</button>
+    <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver a minijuegos</button>`;
+  }
   const {i, won, line} = S.result, b = BOSSES[i], nx = BOSSES[i+1];
   $('#ttl').textContent = won ? '¡Victoria!' : 'Huiste'; $('#sub').textContent = won ? `Venciste a ${b.name}` : `${b.name} sigue en pie`;
   return `<div class="hero" style="--bc:${b.c}"><img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}"><div class="shade"></div><div class="txt"><h1>${won ? 'Derrotado' : esc(b.name) + ' gana'}</h1></div></div>
@@ -385,36 +419,39 @@ function vResult(){
   <button class="main" data-act="done" style="width:100%">${won && nx ? 'Ver a ' + esc(nx.name) : 'Continuar'}</button>`;
 }
 function vFight(){
-  const b = bossNow(), H = hp(b), k = exNow(), ex = EX[k], target = b.plan[F.round];
+  const b = bossNow(), H = F.H, k = exNow(), ex = EX[k], target = tgt();
   const resting = F.rest > 0;
+  const pic = b.img ? `<img id="fimg" src="${b.img}" alt="${esc(b.name)}">` : `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-weight:900;font-size:30px;flex:none">${F.round + 1}/4</div>`;
   return `<div class="fight">
-  <div class="ftop" style="--bc:${b.c}"><img id="fimg" src="${b.img}" alt="${esc(b.name)}"><div class="grow"><h3>${esc(b.name)}</h3>
-    <div class="row" style="margin:6px 0 4px"><span class="mute grow">Vida</span><b id="fhp">${H - F.dmg} / ${H}</b></div>
+  <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h3>${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h3>
+    <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.mini ? 'Falta' : 'Vida'}</span><b id="fhp">${H - F.dmg} / ${H}</b></div>
     <div class="bar" style="height:16px"><i id="fbar" style="width:${(H-F.dmg)/H*100}%;background:${b.c}"></i></div></div></div>
   <div class="say" id="fsay">“${esc(F.said)}”</div>
-  ${planGrid(b, F)}
+  ${planGrid(F.steps, F, F.who.mini)}
   ${resting ? `
     <div class="exname" style="margin-top:18px">Descanso</div>
     <div class="count" id="frest">${F.rest}</div>
     <p class="mute" style="text-align:center">Sigue: ${target}${k==='plancha'?' segundos de plancha':' ' + ex.n.toLowerCase()}</p>
-    <button class="gold tap" data-act="skiprest">Seguir peleando</button>` : `
+    <button class="gold tap" data-act="skiprest">${b.mini ? 'Siguiente serie' : 'Seguir peleando'}</button>` : `
     <div class="exname">${ex.n}</div>
     <div class="count" id="fcount">${k==='plancha' ? Math.floor(F.plankT) : F.count}<small> / ${target}${k==='plancha'?' s':''}</small></div>`}
   <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="msg" id="cmsg">${esc(C.msg)}</div></div>
   ${C.on ? '' : `<button class="main tap" data-act="cam" ${C.loading?'disabled':''}>${C.loading ? 'Preparando cámara…' : 'Encender cámara'}</button>`}
   <p class="mute">${esc(C.err || TIPS[k])}</p>
-  <button class="ghost" data-act="flee" style="width:100%;margin-top:16px">Huir de la pelea</button>
+  <button class="ghost" data-act="flee" style="width:100%;margin-top:16px">${b.mini ? 'Salir del minijuego' : 'Huir de la pelea'}</button>
   </div>`;
 }
 const TIPS = {
   sentadilla:'Pon el teléfono en el suelo, de lado y a unos 2 metros, que se vea tu cuerpo completo.',
   flexiones:'Pon el teléfono en el suelo, de lado y a metro y medio, que se vea tu cuerpo de perfil.',
   burpees:'Teléfono de lado a unos 2.5 metros, que se vea todo tu cuerpo, también al saltar con los brazos arriba. El burpee cuenta al terminar el salto.',
-  plancha:'Teléfono de lado a metro y medio. El tiempo solo corre mientras tu cuerpo está recto.'
+  plancha:'Teléfono de lado a metro y medio. El tiempo solo corre mientras tu cuerpo está recto.',
+  escaladores:'Teléfono de lado a metro y medio, en posición de plancha con brazos estirados. Cada rodilla al pecho cuenta 1.',
+  jacks:'Teléfono de frente a unos 2.5 metros, que se vea todo tu cuerpo con los brazos arriba. Cuenta al cerrar piernas y bajar brazos.'
 };
 function paintFight(){
   if (!F) return;
-  const b = bossNow(), H = hp(b), k = exNow();
+  const b = bossNow(), H = F.H, k = exNow();
   const e = $('#fcount'); if (e) e.firstChild.textContent = k === 'plancha' ? Math.floor(F.plankT) : F.count;
   $('#fhp') && ($('#fhp').textContent = `${H - F.dmg} / ${H}`);
   $('#fbar') && ($('#fbar').style.width = (H - F.dmg)/H*100 + '%');
@@ -429,7 +466,9 @@ const POSE = {
   sentadilla:{joints:[[23,25,27],[24,26,28]], low:100, high:160, short:'Baja más, hasta que el muslo quede paralelo'},
   flexiones:{joints:[[11,13,15],[12,14,16]], low:95, high:155, short:'Baja más el pecho'},
   burpees:{joints:[[11,23,27],[12,24,28]], mode:'tilt'},
-  plancha:{joints:[[11,23,27],[12,24,28]], mode:'hold'}
+  plancha:{joints:[[11,23,27],[12,24,28]], mode:'hold'},
+  escaladores:{joints:[[11,23,25],[12,24,26]], mode:'climb'},
+  jacks:{joints:[[11,23,27],[12,24,28]], mode:'jack'}
 };
 const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 const C = {on:false, stream:null, lm:null, raf:0, phase:'up', min:180, ema:null, msg:'', last:-1, loading:false, err:''};
@@ -484,24 +523,45 @@ function loop(){
   const torsoVis = Math.max(vis(11), vis(12)) + Math.max(vis(23), vis(24));
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
-  const need = P.mode === 'tilt' ? torsoVis / 2 : side.vis / 3;
-  if (need < (P.mode === 'tilt' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (exNow() === 'flexiones' ? 'tu brazo completo' : 'todo tu cuerpo'); C.armT = 0; return; }
+  const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : side.vis / 3;
+  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (exNow() === 'flexiones' ? 'tu brazo completo' : 'todo tu cuerpo'); C.armT = 0; return; }
   const raw = ang(...side.j.map(px));
   C.ema = C.ema == null ? raw : C.ema * 0.5 + raw * 0.5;
   const a = C.ema, now = performance.now();
+  const shW = Math.abs(L[11].x - L[12].x) * W || 1, ankD = Math.abs(L[27].x - L[28].x) * W;
+  const wrUp = Math.max(L[15].y, L[16].y) < Math.min(L[11].y, L[12].y), wrDown = Math.min(L[15].y, L[16].y) > Math.max(L[11].y, L[12].y);
+  const hipA = l => l ? ang(px(11), px(23), px(25)) : ang(px(12), px(24), px(26));
   // Antes de contar, hay que estar quieto en la posición inicial ~1 segundo
   const START = {
     sentadilla:[C.tilt < 40 && a > P.high, 'Ponte de pie, de lado a la cámara'],
     flexiones:[C.tilt > 60 && a > P.high, 'Ponte en posición de flexión con los brazos estirados'],
     burpees:[C.tilt < 30, 'Ponte de pie para empezar'],
-    plancha:[true, '']
+    plancha:[true, ''],
+    escaladores:[C.tilt > 55 && hipA(true) > 140 && hipA(false) > 140, 'Ponte en plancha con los brazos estirados'],
+    jacks:[C.tilt < 30 && wrDown && ankD < 1.3 * shW, 'Ponte de frente, pies juntos y brazos abajo']
   }[exNow()];
   if (!C.armed) {
     if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
-  if (P.mode === 'tilt') {
+  if (P.mode === 'climb') {
+    // escaladores: cada rodilla que llega al pecho y vuelve atrás es 1
+    if (C.tilt < 45) { C.msg = 'Mantén la posición de plancha'; msg.textContent = C.msg; return; }
+    for (const [l, k] of [[true, 25], [false, 26]]) {
+      if ((L[k].visibility ?? 1) < 0.3) continue;
+      const h = hipA(l), st = C.legs[k] || 'out';
+      if (st === 'out' && h < 105) C.legs[k] = 'in';
+      else if (st === 'in' && h > 140) { C.legs[k] = 'out'; C.msg = '¡Bien!'; msg.textContent = C.msg; return hit(1); }
+    }
+    C.msg = 'Rodilla al pecho, alterna rápido';
+  } else if (P.mode === 'jack') {
+    // jumping jacks: abrir (brazos arriba y piernas abiertas) y cerrar
+    const open = wrUp && ankD > 1.6 * shW, closed = wrDown && ankD < 1.3 * shW;
+    if (C.phase === 'up' && open) { C.phase = 'open'; C.msg = '¡Ahora cierra!'; }
+    else if (C.phase === 'open' && closed) { C.phase = 'up'; C.msg = '¡Bien!'; msg.textContent = C.msg; return hit(1); }
+    else if (C.phase === 'up') C.msg = 'Salta abriendo piernas y brazos arriba';
+  } else if (P.mode === 'tilt') {
     // burpee: de pie -> al suelo (torso acostado) -> de pie otra vez
     // y para que cuente hay que terminar con el salto: cadera más arriba de lo normal o manos sobre la cabeza
     const torso = Math.hypot(sh.x - hp_.x, sh.y - hp_.y) || 1;
@@ -544,14 +604,14 @@ function loop(){
 
 /* ---------- Render y eventos ---------- */
 function render(){
-  const inFight = !!F || G.on || G.resume;
+  const inFight = !!(F || G.on || G.resume);
   document.body.style.paddingBottom = inFight ? 'calc(24px + env(safe-area-inset-bottom))' : '';
   $('#hdr').classList.toggle('hide', inFight);
   $('#nav').classList.toggle('hide', inFight);
   if (F) $('#app').innerHTML = vFight();
   else if (G.on || G.resume) $('#app').innerHTML = vWalk();
   else if (S.result) $('#app').innerHTML = vResult();
-  else $('#app').innerHTML = ({jefes:vJefes, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
+  else $('#app').innerHTML = ({jefes:vJefes, mini:vMini, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
   drawNav();
   if (C.on || C.loading) { const v = $('#vid'); if (v && C.stream) { v.srcObject = C.stream; v.play().catch(() => {}); } }
 }
@@ -561,6 +621,7 @@ document.addEventListener('click', ev => {
   if (D.tab) { S.tab = D.tab; S.view = null; S.result = null; keepUI(); render(); return scrollTo(0,0); }
   if (D.see) { S.tab = 'jefes'; S.view = +D.see; keepUI(); render(); return scrollTo(0,0); }
   if (D.fight) return startFight(+D.fight);
+  if (D.mini) { S.result = null; return startMini(D.mini); }
   switch (D.act) {
     case 'back': S.view = null; return render();
     case 'skiprest': F.rest = 0; say(bossNow().taunt[1] || '¡Ven!'); return render();
@@ -569,6 +630,7 @@ document.addEventListener('click', ev => {
     case 'walk': case 'walkgo': return walkStart();
     case 'walkend': return walkStop(true);
     case 'walkcancel': G.dist = 0; return walkStop(false);
+    case 'minidone': S.result = null; S.tab = 'mini'; return render();
     case 'done': S.result = null; S.view = null; S.tab = 'jefes'; return render();
   }
 });

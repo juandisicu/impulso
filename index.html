@@ -56,6 +56,29 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
 .legend .lk{border-top:1px solid #c9b48a;padding:8px 0}
 .legend p{line-height:1.55}
 .legend button{background:#fffaf0;color:#3a2616;border-color:#c9b48a}
+.ar{--ac-muted:#a59a8b;--ac-base:#19150f;color:var(--ink);background:var(--ac-base);border:1px solid var(--line);padding:18px 18px 16px;border-radius:20px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.ar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ar-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.ar-label svg{color:var(--ac-muted)}
+.ar-delta{font-weight:600;padding:3px 8px;border-radius:8px;font-size:12px;line-height:16px;color:#ff9093;background:color-mix(in srgb,currentColor 12%,transparent);white-space:nowrap}
+.ar-delta[data-up=true]{color:#64d6a5}
+.ar-line{display:flex;align-items:baseline;gap:8px;margin:6px 0 20px;flex-wrap:wrap}
+.ar-num{display:inline-block;font-size:36px;line-height:40px;font-weight:700;letter-spacing:-.04em}
+.ar-unit{color:var(--ac-muted);font-size:14px}
+.ar-goal{margin-left:auto;font-size:13px;color:var(--ac-muted)}.ar-goal[data-ok=true]{color:var(--ok)}
+.ar-chart{display:flex;gap:12px;margin-bottom:34px;font-size:11px;line-height:14px}
+.ar-plot{position:relative;flex:1;min-width:0;touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent;border-radius:4px}
+.ar-plot:focus-visible{outline:1px solid #8889;outline-offset:5px}
+.ar-curve{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.ar-guide{position:absolute;left:0;right:0;height:1px;opacity:.13;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 7px)}
+.ar-goalline{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed color-mix(in srgb,var(--ok) 70%,transparent);pointer-events:none}
+.ar-goalline em{position:absolute;right:0;bottom:2px;font-style:normal;color:var(--ok);font-size:10px;opacity:.85}
+.ar-scale{display:flex;flex-direction:column;justify-content:space-between;text-align:end;color:var(--ac-muted);margin-block:-7px}
+.ar-hair{position:absolute;top:-5px;bottom:-6px;left:var(--ac-x);width:1px;transform:translateX(-50%);background:linear-gradient(transparent,var(--ac-ink) 32%,var(--ac-ink) 68%,transparent);opacity:.64;pointer-events:none}
+.ar-point{position:absolute;left:var(--ac-x);top:var(--ac-y);transform:translate(-50%,-50%);height:10px;width:10px;border-radius:50%;background:var(--ac-ink);box-shadow:0 0 0 2px var(--ac-base),0 0 0 6px color-mix(in srgb,var(--ac-ink) 18%,transparent);pointer-events:none;transition:width .18s,height .18s}
+.ar-plot[data-engaged=true] .ar-point{width:13px;height:13px}
+.ar-tick,.ar-stamp{position:absolute;top:calc(100% + 12px);padding-block:4px;white-space:nowrap;pointer-events:none}
+.ar-tick{color:var(--ac-muted)}
+.ar-stamp{left:clamp(12px,var(--ac-x),100% - 12px);transform:translateX(-50%);color:#19150f;background:#f0e8dc;border-radius:7px;min-width:44px;padding-inline:7px;text-align:center;font-weight:700}
 button.ghost{background:none;border:0;color:var(--gold);padding:0 8px}
 button:disabled{opacity:.45}
 input{font:inherit;font-size:16px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0005;color:var(--ink);width:100%}
@@ -311,6 +334,31 @@ const miniWho = m => { const t = miniTarget(m), n = EX[m.id].n, u = m.id === 'pl
   mid:'¡Vas por la mitad, no aflojes!', low:'¡Última recta! Ya casi.', win:`¡Minijuego ganado! Subes al nivel ${miniLevel(m.id) + 2} de ${n.toLowerCase()}.`,
   lose:'Se acabó el minijuego. La próxima lo logras.', taunt:['¡Sigue así!','No pares ahora','Respira y dale'] }; };
 const ORDER = ['sentadilla','flexiones','burpees','plancha'];
+// los ayudantes de cada jefe: hay que vencerlos (en orden) antes de pelear con el jefe
+const H_ = (name, ico, c, desc, start, win, lose, taunt) => ({name, ico, c, desc, start, win, lose, taunt, mid:'¡Ya vas por la mitad!', low:'¡Ya casi caigo!'});
+const HELPERS = [
+  [H_('Los guardias de Minos', '🛡️', '#8a6a3a', 'El rey Minos encerró a Ícaro y a su padre en una torre. Sus guardias vigilan los acantilados.', '¡Alto! Nadie se acerca a la torre del rey.', 'Pasa… pero Ícaro no será tan fácil.', '¡Al calabozo!', ['¡Firmes!','No pasarás','El rey nos mira']),
+   H_('Talos, el gigante de bronce', '🗿', '#b07a3a', 'Un gigante de metal que da tres vueltas a Creta cada día, lanzando rocas a los intrusos.', 'Doy tres vueltas a la isla cada día. Hoy te aplastaré en la primera.', 'Mi bronce… se agrieta…', 'Una roca más para la playa.', ['Clang… clang…','Soy de metal, tú de carne','Otra roca va'])],
+  [H_('Esteno, la gorgona fuerte', '🐍', '#3f8a5a', 'Hermana mayor de Medusa. Inmortal, y la más violenta de las tres gorgonas.', 'Mi hermana te convierte en piedra. Yo solo te rompo.', 'Eres más duro que la piedra…', 'Ve con mi hermana, ella termina el trabajo.', ['Siente mis colmillos','Más fuerte, mortal','Ssssss']),
+   H_('Euríale, la que grita', '🐍', '#2f7a6a', 'La segunda gorgona. Su grito hace temblar las piernas de cualquier héroe.', '¡AAAAH! ¿Sientes cómo tiemblan tus piernas?', 'Mi grito… ya no te asusta.', 'Tiemblas. Lo sabía.', ['¡AAAAH!','Tus rodillas tiemblan','Grita conmigo'])],
+  [H_('El toro de Creta', '🐂', '#8a4a2a', 'El toro blanco que salió del mar. Embiste todo lo que se mueve en la isla.', '¡Mmmuuuh! Bufa y escarba la tierra…', 'El toro cae de rodillas.', 'Te embistió y saliste volando.', ['¡Embiste!','Bufa…','Escarba la tierra']),
+   H_('El rey Minos', '👑', '#7a3a8a', 'El rey que construyó el laberinto para esconder al Minotauro. No quiere que nadie lo encuentre.', 'Mi laberinto guarda mi secreto. Vete de Creta.', 'Está bien… la puerta del laberinto es tuya.', 'Que te encierren con los demás.', ['Soy el rey','Mis soldados vienen','Nadie entra'])],
+  [H_('Caronte, el barquero', '⛵', '#4a4a6a', 'Lleva las almas por el río Estigia. Al que no paga, lo hace remar.', 'Sin moneda no cruzas. Rema, mortal.', 'Cruzaste el Estigia. Sigue tu camino.', 'Te quedas en la orilla cien años.', ['Rema…','El río es largo','Más fuerte'])],
+  [H_('Carcinos, el cangrejo gigante', '🦀', '#c0502a', 'El cangrejo que Hera mandó a ayudar a la Hidra. Pellizca los pies de los héroes.', '¡Clac, clac! Mis pinzas buscan tus tobillos.', 'Mi caparazón se rompió…', '¡Clac! Te atrapé.', ['¡Clac!','¡Clac, clac!','Cuidado con los pies']),
+   H_('Las aves del Estínfalo', '🐦', '#6a6a3a', 'Pájaros con plumas de metal que salen del pantano en bandada.', 'Cientos de plumas de bronce caen sobre ti…', 'La bandada se dispersa.', 'Te cubrieron las plumas.', ['¡Kiii!','Otra bandada','Plumas de metal'])],
+  [H_('Atlas, el titán', '🌍', '#5a6a8a', 'El titán que carga el cielo en sus hombros. Quiere que tú cargues un rato.', 'El cielo pesa. Ayúdame a cargarlo… o caes.', 'Tienes hombros de titán.', 'El cielo te aplastó.', ['Pesa, ¿verdad?','Aguanta','Más arriba']),
+   H_('Hiperión, titán de la luz', '☀️', '#c99a2a', 'Hermano de Cronos. Su luz ciega a los que pelean contra los titanes.', 'Mira mi luz y olvida para qué viniste.', 'Mi luz se apaga…', 'Ciego y cansado. Vete.', ['¡Brillo!','No me mires','La luz quema'])],
+  [H_('Ortro, el perro de dos cabezas', '🐕', '#6a3a2a', 'Hermano de Cerbero, hijo de Tifón. Dos cabezas y el doble de rabia.', '¡Grr! ¡Grr! Dos cabezas te muerden a la vez.', 'Las dos cabezas se rinden.', 'Te mordieron las dos.', ['¡Grr!','¡Guau!','Dos contra uno']),
+   H_('Equidna, madre de monstruos', '🐉', '#3a5a3a', 'La compañera de Tifón y madre de casi todos los monstruos que venciste.', 'Venciste a mis hijos. Ahora pelea con su madre.', 'Mis hijos… y ahora yo. Ve con Tifón.', 'Mis hijos estarán felices.', ['Por mis hijos','Sssss','Eres mi presa'])]
+];
+// Cerbero solo tiene un ayudante con nombre: sumamos a las Erinias
+HELPERS[3].push(H_('Las Erinias', '🦇', '#5a2a4a', 'Tres espíritus del inframundo que persiguen a quien entra sin permiso.', 'Te seguimos desde que cruzaste el río…', 'Vuelven a la oscuridad.', 'Te alcanzaron.', ['Te seguimos','No hay escape','Más rápido']));
+const helperWho = (i, k) => ({...HELPERS[i][k], img:'', rest:0, helperOf:BOSSES[i].name});
+const helperSteps = (i, k) => curse(ORDER.map((ex, j) => ({ex, t:Math.max(5, Math.round(BOSSES[i].plan[j] * (k ? 0.7 : 0.5))), rest:0})));
+const helperWon = (i, k) => fights().some(f => f.mode === 'helper' && f.boss === i && f.helper === k && f.won);
+const helpersDone = i => PREVIEW_H || wins().has(i) || HELPERS[i].every((_, k) => helperWon(i, k));
+const PREVIEW_H = false;  // los ayudantes siempre se piden antes del jefe
+const startHelper = (i, k) => begin(helperWho(i, k), helperSteps(i, k), {boss:i, mode:'helper', helper:k});
 const BOSSES = [
   {name:'Ícaro', dungeon:'Los acantilados de Creta', xp:0, img:'img/icaro-dibujo.jpg', anim:'icaro-anim.html', c:'#c98a12', plan:[20,10,10,30], rest:30,
    start:'¿Crees que puedes alcanzarme? Yo vuelo, tú apenas te levantas del suelo.',
@@ -353,7 +401,8 @@ const SETS = 3;
 const hp = b => b.plan.reduce((a,n) => a + n, 0) * SETS;
 const bossSteps = b => { const out = []; for (let s = 0; s < SETS; s++) ORDER.forEach((ex, i) => out.push({ex, t:b.plan[i], set:s, rest: i === ORDER.length - 1 && s < SETS - 1 ? b.rest : 0})); return out; };
 const fights = () => all('fight').sort((a,b) => b.ts - a.ts);
-const wins = () => new Set(fights().filter(f => f.won && f.mode !== 'mini').map(f => f.boss));
+const isBossF = f => f.boss >= 0 && !/mini|helper|reto/.test(f.mode || '');
+const wins = () => new Set(fights().filter(f => f.won && isBossF(f)).map(f => f.boss));
 const current = () => { const w = wins(); const i = BOSSES.findIndex((_,k) => !w.has(k)); return i < 0 ? BOSSES.length - 1 : i; };
 const XP_KM = 10; // 10 XP por kilómetro (los pasos viejos valen 1 XP cada 100)
 const totalXP = () => Math.floor(all('day').reduce((a,d) => a + (+d.km || 0) * XP_KM + (+d.steps || 0) / 100, 0));
@@ -363,15 +412,15 @@ const WEEK_DAYS = 7;
 // el héroe: nombre y dios protector (se guarda como tus otros datos)
 const hero = () => docs.get('hero') || null;
 const patron = () => PATRONS.find(p => p.id === hero()?.god) || null;
-const wkKm = () => patron()?.id === 'hermes' ? 4 : 5;
+const wkKm = () => patron()?.id === 'hermes' ? 6 : 5;
 const PATRONS = [
-  {id:'zeus', n:'Zeus', ico:'⚡', c:'#e8b33a', pw:'Rayo del cielo', d:'Los jefes empiezan con 10% menos de vida.', ex:'flexiones', base:20, line:'Tu fuerza me recuerda a mis rayos'},
-  {id:'atenea', n:'Atenea', ico:'🦉', c:'#7a8fb8', pw:'Sabiduría', d:'15 segundos más de descanso entre sets.', ex:'plancha', base:45, line:'Pensaste cada golpe. Así se gana'},
-  {id:'ares', n:'Ares', ico:'⚔️', c:'#c0392b', pw:'Grito de guerra', d:'Las 3 primeras repeticiones de cada ejercicio valen doble.', ex:'burpees', base:12, line:'¡Eso es sangre de guerrero!'},
-  {id:'poseidon', n:'Poseidón', ico:'🔱', c:'#1f7fb8', pw:'Marea', d:'En la plancha el tiempo corre 25% más rápido.', ex:'jacks', base:40, line:'Fuiste como una ola que no se detiene'},
-  {id:'hermes', n:'Hermes', ico:'🪽', c:'#2a9fa8', pw:'Sandalias aladas', d:'Para abrir mazmorras basta con 4 km al día (en vez de 5).', ex:'escaladores', base:30, line:'Rápido como mis sandalias'}
+  {id:'zeus', n:'Zeus', ico:'⚡', c:'#e8b33a', pw:'El juicio de Zeus', d:'Los jefes tienen 10% más de vida.', ex:'flexiones', base:20, line:'Quizá sí mereces el Olimpo'},
+  {id:'atenea', n:'Atenea', ico:'🦉', c:'#7a8fb8', pw:'La prueba de Atenea', d:'Descansas 10 segundos menos entre sets.', ex:'plancha', base:45, line:'Aprendes rápido, mortal'},
+  {id:'ares', n:'Ares', ico:'⚔️', c:'#c0392b', pw:'La sed de Ares', d:'Cada ejercicio de los jefes pide 3 repeticiones más.', ex:'burpees', base:12, line:'Todavía no me impresionas… pero casi'},
+  {id:'poseidon', n:'Poseidón', ico:'🔱', c:'#1f7fb8', pw:'El peso del mar', d:'En la plancha el tiempo corre 25% más lento.', ex:'jacks', base:40, line:'El mar no logró hundirte'},
+  {id:'hermes', n:'Hermes', ico:'🪽', c:'#2a9fa8', pw:'El camino de Hermes', d:'Para abrir cada mazmorra caminas 6 km al día en vez de 5.', ex:'escaladores', base:30, line:'Sigues caminando. Bien'}
 ];
-const winDate = i => fights().filter(f => f.boss === i && f.won).map(f => f.date).sort()[0];
+const winDate = i => fights().filter(f => f.boss === i && f.won && isBossF(f)).map(f => f.date).sort()[0];
 function weekRun(i){
   // días seguidos con 5 km o más, contando solo desde que venciste al jefe anterior
   if (i === 0) return WEEK_DAYS;
@@ -395,10 +444,71 @@ function xpCard(){
 }
 const kmGoal = () => wkKm();
 const kmOn = k => +(docs.get('d-' + k)?.km) || 0;
+/* ---------- Gráfica de km (adaptada de ActivityRibbon de React Bits, licencia MIT, a JavaScript simple) ---------- */
+const RIB = {};
+function ribTrace(vals, extra = 0){
+  const values = vals.map(v => Math.max(0, v)), peak = Math.max(extra, ...values) || 1;
+  const order = 10 ** Math.floor(Math.log10(peak)), top = Math.ceil(peak / order) * order, last = values.length - 1;
+  const y = values.map(v => 100 - v / top * 100);
+  const tg = y.map((v, i) => { const l = v - y[i - 1], r = y[i + 1] - v; if (i === 0) return r; if (i === last) return l; return l * r > 0 ? 2 * l * r / (l + r) : 0; });
+  const step = 1000 / Math.max(1, last);
+  const d = last === 0 ? `M0 ${y[0]}H1000` : y.map((v, i) => i === 0 ? `M0 ${v}` : `C${(i - 2/3) * step} ${y[i-1] + tg[i-1]/3} ${(i - 1/3) * step} ${v - tg[i]/3} ${i * step} ${v}`).join('');
+  const sampleY = f => { if (last < 1) return y[0] ?? 100; const i = Math.min(Math.floor(f * last), last - 1), u = f * last - i; return y[i] + (y[i+1] - y[i]) * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * tg[i] - u * tg[i+1]); };
+  return {d, sampleY, top};
+}
+const fNum = v => v.toLocaleString('es-CO', {maximumFractionDigits: 1});
+function ribbonHTML(id, data, {label, unit, color = '#e8b33a', goal = 0, height = 115}){
+  const n = data.length, sel = n - 1, g = ribTrace(data.map(p => p.value), goal * 1.15), f = n > 1 ? sel / (n - 1) : .5;
+  RIB[id] = {data, g, sel, f, unit, label, goal};
+  const ticks = [...new Set([0, Math.floor(n / 2), n - 1])];
+  return `<div class="ar" id="${id}" style="--ac-ink:${color};--ac-x:${f * 100}%;--ac-y:${g.sampleY(f)}%">
+  <div class="ar-head"><span class="ar-label"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12V9m4 3V4m4 8V7m4 5V2"/></svg>${esc(label)}</span><span class="ar-delta" hidden></span></div>
+  <div class="ar-line" aria-hidden="true"><span class="ar-num"></span><span class="ar-unit">${esc(unit)}</span><span class="ar-goal"></span></div>
+  <div class="ar-chart"><div class="ar-plot" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${n - 1}" style="height:${height}px">
+    ${[0, 1, 2].map(i => `<span class="ar-guide" style="top:${i * 50}%"></span>`).join('')}
+    ${goal ? `<span class="ar-goalline" style="top:${100 - goal / g.top * 100}%"><em>meta ${fNum(goal)} km</em></span>` : ''}
+    <svg class="ar-curve" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="${id}-g" x1="0" x2="0" y1="0" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="var(--ac-ink)" stop-opacity=".4"/><stop offset="1" stop-color="var(--ac-ink)" stop-opacity=".015"/></linearGradient></defs>
+      <path d="${g.d}" vector-effect="non-scaling-stroke" stroke="currentColor" opacity=".23" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+      <g style="clip-path:inset(-10% calc(100% - var(--ac-x)) -10% -1%)"><path d="${g.d}L1000 100H0Z" fill="url(#${id}-g)"/><path d="${g.d}" vector-effect="non-scaling-stroke" stroke="var(--ac-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <div class="ar-hair"></div><div class="ar-point"></div>
+    ${ticks.map(i => { const at = n === 1 ? .5 : i / (n - 1); return `<span class="ar-tick" data-tick="${at}" style="left:${at * 100}%;transform:translateX(-${at * 100}%)">${esc(data[i].label)}</span>`; }).join('')}
+    <span class="ar-stamp"></span></div>
+  <div class="ar-scale" aria-hidden="true">${[g.top, g.top / 2, 0].map(v => `<span>${fNum(v)}</span>`).join('')}</div></div></div>`;
+}
+function ribPaint(id, animate){
+  const el = document.getElementById(id), R = RIB[id]; if (!el || !R) return;
+  const {data, g, sel} = R, n = data.length, to = n > 1 ? sel / (n - 1) : .5, p = data[sel], prev = data[sel - 1]?.value;
+  const num = el.querySelector('.ar-num'), txt = fNum(p.value);
+  if (num.textContent !== txt) { if (animate && num.textContent && !matchMedia('(prefers-reduced-motion: reduce)').matches) { num.animate([{transform:'translateY(-40%)', opacity:0, filter:'blur(1px)'}, {transform:'none', opacity:1, filter:'none'}], {duration:220, easing:'ease-out'}); } num.textContent = txt; }
+  el.querySelector('.ar-goal').textContent = R.goal ? (p.value >= R.goal ? '✓ meta cumplida' : `${sel === n - 1 ? 'faltan' : 'faltaron'} ${fNum(R.goal - p.value)} km`) : '';
+  el.querySelector('.ar-goal').dataset.ok = p.value >= R.goal;
+  const dl = el.querySelector('.ar-delta'), delta = prev > 0 ? (p.value - prev) / prev * 100 : null;
+  dl.hidden = delta === null; if (delta !== null) { dl.dataset.up = delta >= 0; dl.textContent = `${delta > 0 ? '+' : ''}${delta.toFixed(0)}%`; dl.title = 'Comparado con el día anterior'; }
+  const plot = el.querySelector('.ar-plot'), stamp = el.querySelector('.ar-stamp');
+  stamp.textContent = p.label; plot.setAttribute('aria-valuenow', sel); plot.setAttribute('aria-valuetext', `${p.label}, ${txt} ${R.unit}`);
+  const from = R.f, dur = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(260, 80 + Math.abs(from - to) * 350) : 0, t0 = performance.now();
+  cancelAnimationFrame(R.raf);
+  const draw = now => { const t = dur ? Math.min(1, (now - t0) / dur) : 1, f = to + (from - to) * (1 - t) ** 3; R.f = f;
+    el.style.setProperty('--ac-x', `${f * 100}%`); el.style.setProperty('--ac-y', `${g.sampleY(f)}%`);
+    const w = plot.clientWidth, x = Math.min(w - 12, Math.max(12, w * f)), half = stamp.offsetWidth / 2;
+    el.querySelectorAll('.ar-tick').forEach(tk => { const left = +tk.dataset.tick * (w - tk.offsetWidth), gap = Math.max(left - x, x - left - tk.offsetWidth) - half; tk.style.opacity = Math.max(0, Math.min(1, (gap - 4) / 12)); });
+    if (t < 1) R.raf = requestAnimationFrame(draw); };
+  draw(t0);
+}
+const ribSel = (id, i, animate = true) => { const R = RIB[id]; if (!R) return; i = Math.max(0, Math.min(R.data.length - 1, Math.round(i))); if (i === R.sel && animate) return; R.sel = i; ribPaint(id, animate); };
+const ribPoint = (plot, e) => { const id = plot.closest('.ar').id, b = plot.getBoundingClientRect(); if (b.width) ribSel(id, (RIB[id].data.length - 1) * (e.clientX - b.left) / b.width); };
+document.addEventListener('pointerdown', e => { const pl = e.target.closest?.('.ar-plot'); if (!pl || !e.isPrimary || e.button !== 0) return; pl.setPointerCapture(e.pointerId); pl.focus({preventScroll:true}); pl.dataset.engaged = 'true'; ribPoint(pl, e); });
+document.addEventListener('pointermove', e => { const pl = e.target.closest?.('.ar-plot'); if (pl && (e.pointerType === 'mouse' || pl.hasPointerCapture(e.pointerId))) ribPoint(pl, e); });
+document.addEventListener('pointerup', e => { const pl = e.target.closest?.('.ar-plot'); if (pl) pl.dataset.engaged = 'false'; });
+document.addEventListener('keydown', e => { const pl = e.target.closest?.('.ar-plot'); if (!pl) return; const id = pl.closest('.ar').id, R = RIB[id], m = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1}; if (e.key in m) { e.preventDefault(); ribSel(id, R.sel + m[e.key]); } else if (e.key === 'Home') { e.preventDefault(); ribSel(id, 0); } else if (e.key === 'End') { e.preventDefault(); ribSel(id, R.data.length - 1); } });
+const ribAfterRender = () => Object.keys(RIB).forEach(id => document.getElementById(id) ? ribPaint(id, false) : delete RIB[id]);
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const kmSeries = (days = 14) => Array.from({length:days}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (days - 1) + i); const k = dkey(d); return {label: i === days - 1 ? 'Hoy' : `${d.getDate()} ${MES[d.getMonth()]}`, value: kmOn(k)}; });
 function stepsCard(){
   const k = dkey(), n = kmOn(k), g = kmGoal(), p = Math.min(100, n/g*100);
   return `<div class="card"><div class="row"><h3 class="grow">Kilómetros de hoy</h3><b>${fkm(n)} / ${fkm(g)} km</b></div>
-  <div class="bar" style="margin:10px 0"><i style="width:${p}%;background:${p>=100?'var(--ok)':'var(--gold)'}"></i></div>
+  <div style="margin:12px 0">${ribbonHTML('kmrib', kmSeries(), {label:'Tus km · últimas 2 semanas', unit:'km', color:'#e8b33a', goal:g})}</div>
+  <p class="mute" style="margin:-4px 0 10px;font-size:13px">Desliza el dedo sobre la gráfica para ver cada día.</p>
   <div class="row"><div class="grow"><label class="mute" for="steps">Km caminados o corridos hoy</label><input id="steps" inputmode="decimal" value="${n || ''}" placeholder="0"></div>
   </div>
   ${p>=100 ? '<p class="mute" style="color:var(--ok);margin:8px 0 0">¡Meta de kilómetros cumplida hoy!</p>' : ''}
@@ -505,24 +615,33 @@ function zeusGrid(){
 }
 function vJefes(){
   const i = S.view ?? current(), b = BOSSES[i], beaten = wins().has(i), allDone = wins().size === BOSSES.length;
-  const tries = fights().filter(f => f.boss === i && !f.won).length;
+  const tries = fights().filter(f => f.boss === i && !f.won && isBossF(f)).length;
   $('#ttl').textContent = beaten ? 'Revancha' : 'Tu próximo jefe';
-  $('#sub').textContent = (hero() ? `${hero().name}${patron() ? ' · ' + patron().ico + ' protegido por ' + patron().n : ''} · ` : '') + (allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`);
+  $('#sub').textContent = (hero() ? `${hero().name}${patron() ? ' · ' + patron().ico + ' castigo de ' + patron().n : ''} · ` : '') + (allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`);
   const locked = !PREVIEW && !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
   return `
   <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${wkKm()} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
   ${retoCard()}${warmCard()}
-  <h3 style="margin:16px 0 8px">La pelea</h3>
-  ${planGrid(bossSteps(b).slice(0, 4))}
+  ${helpersCard(i, locked)}
+  <h3 style="margin:16px 0 8px">La pelea contra ${esc(b.name)}</h3>
+  ${planGrid(curse(bossSteps(b)).slice(0, 4))}
   <p style="text-align:center;font-weight:800;margin:4px 0">× ${SETS} sets seguidos</p>
   <p class="mute">Son ${SETS} sets seguidos: los 4 ejercicios sin parar, uno tras otro. Solo descansas ${b.rest} segundos entre sets. La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida.</p>
   ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Para entrar haz ${wkKm()} km al día durante ${WEEK_DAYS} días seguidos. Llevas ${run} de ${WEEK_DAYS}. ¡Sal a caminar o a correr!</p></div>`
-  : `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`}
+  : helpersDone(i) ? `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`
+  : `<button class="main" disabled style="width:100%;min-height:64px;font-size:20px">🔒 Primero vence a sus ayudantes</button>`}
  ${S.view != null && S.view !== current() ? `<button class="ghost" data-act="back" style="width:100%;margin-top:6px">Volver a mi jefe actual</button>` : ''}
   ${stepsCard()}
   ${xpCard()}`;
+}
+function helpersCard(i, locked){
+  const hs = HELPERS[i], beaten = wins().has(i);
+  return `<h3 style="margin:16px 0 8px">${beaten ? 'Sus ayudantes' : 'Primero, sus ayudantes'}</h3><ul class="list card">${hs.map((h, k) => { const won = helperWon(i, k), open = !locked && (k === 0 || helperWon(i, k - 1) || beaten), st = helperSteps(i, k);
+    return `<li style="align-items:flex-start"><div style="width:56px;height:56px;border-radius:12px;background:${h.c};flex:none;display:grid;place-items:center;font-size:30px;${won ? 'filter:grayscale(1);opacity:.6' : ''}">${h.ico}</div>
+    <div class="grow"><b>${esc(h.name)}</b>${won ? ' <span style="color:var(--ok)">✓ vencido</span>' : ''}<div class="mute" style="font-size:14px">${esc(h.desc)}</div><div class="mute" style="font-size:13px;margin-top:2px">${st.map(x => `${x.t} ${EX[x.ex].unit === 'seg' ? 's plancha' : EX[x.ex].n.toLowerCase()}`).join(' · ')}</div></div>
+    <button class="${won ? '' : 'gold'}" data-helper="${i}-${k}" ${open ? '' : 'disabled'} style="flex:none">${won ? 'Otra vez' : open ? 'Pelear' : '🔒'}</button></li>`; }).join('')}</ul>`;
 }
 function warmCard(){
   const g = MORFEO, n = godRuns('morfeo').length, today = fights().some(f => f.mode === 'morfeo' && f.won && f.date === dkey());
@@ -611,7 +730,7 @@ function vProgreso(){
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
   ${privacyCard()}
-  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'reto') { const p = PATRONS.find(x => x.id === f.god); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${p?.c || '#555'};flex:none;display:grid;place-items:center;font-size:28px">${p?.ico || '★'}</div><div class="grow"><b>Reto de ${esc(p?.n || 'tu dios')}: ${f.won ? 'cumplido' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${f.mini === 'plancha' ? 'segundos' : 'reps'}</div></div></li>`; } if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
+  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'reto') { const p = PATRONS.find(x => x.id === f.god); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${p?.c || '#555'};flex:none;display:grid;place-items:center;font-size:28px">${p?.ico || '★'}</div><div class="grow"><b>Penitencia de ${esc(p?.n || 'tu dios')}: ${f.won ? 'cumplida' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${f.mini === 'plancha' ? 'segundos' : 'reps'}</div></div></li>`; } if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } if (f.mode === 'helper') { const h = HELPERS[f.boss]?.[f.helper]; if (h) return `<li><div style="width:56px;height:56px;border-radius:12px;background:${h.c};flex:none;display:grid;place-items:center;font-size:28px">${h.ico}</div><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(h.name)}</b><div class="mute">${fmtDay(f.date)} · ayudante de ${esc(BOSSES[f.boss].name)}</div></div></li>`; } const b = BOSSES[f.boss]; if (!b) return ''; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
   <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro, un vaso griego con Zeus y Tifón y la estatua de Poseidón de Copenhague, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
 
@@ -622,7 +741,12 @@ function begin(who, steps, extra){
   C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null; C.cdEnd = 0;
   render(); scrollTo(0,0);
 }
-const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]).map(st => patron()?.id === 'zeus' ? {...st, t:Math.max(1, Math.round(st.t * 0.9))} : st), {boss:i, mode:'boss'});
+// castigo divino: endurece las peleas contra jefes y ayudantes
+const curse = steps => steps.map(st => { const g = patron()?.id;
+  if (g === 'zeus') return {...st, t:Math.round(st.t * 1.1)};
+  if (g === 'ares' && EX[st.ex].unit === 'reps') return {...st, t:st.t + 3};
+  return st; });
+const startFight = i => begin(BOSSES[i], curse(bossSteps(BOSSES[i])), {boss:i, mode:'boss'});
 const startMini = id => { const m = MINIS.find(x => x.id === id), t = miniTarget(m); begin(miniWho(m), Array.from({length:4}, () => ({ex:id, t})), {boss:-1, mode:'mini', mini:id}); };
 const bossNow = () => F.who;
 const tgt = () => F.steps[F.round].t;
@@ -631,7 +755,6 @@ function say(t){ F.said = t; const e = $('#fsay'); if (e) e.textContent = '“' 
 function hit(n){
   const b = bossNow(), H = F.H;
   F.done[exNow()] = (F.done[exNow()] || 0) + n;
-  if (patron()?.id === 'ares' && F.mode === 'boss' && EX[exNow()].unit === 'reps' && F.count < 3) n = Math.min(2, tgt() - F.count);
   F.dmg += n; F.count += n;
   const left = H - F.dmg;
   if (!F.half && left <= H/2) { F.half = true; say(b.mid); }
@@ -648,7 +771,7 @@ function nextRound(){
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
-  F.rest = prev.rest ?? bossNow().rest; if (F.rest > 0 && F.mode === 'boss' && patron()?.id === 'atenea') F.rest += 15; F.restEnd = Date.now() + F.rest*1000;
+  F.rest = prev.rest ?? bossNow().rest; if (F.rest > 0 && /boss|helper/.test(F.mode) && patron()?.id === 'atenea') F.rest = Math.max(10, F.rest - 10); F.restEnd = Date.now() + F.rest*1000;
   if (F.who.emom) {
     // cada minuto: si terminas antes, descansas lo que queda del minuto; el siguiente minuto empieza solo
     const st = F.steps[F.round];
@@ -667,9 +790,9 @@ function finish(won){
   const b = bossNow();
   if (C.on) camStop();
   if (won && F.reto) put(retoKey(), {kind:'reto', won:true, god:patron()?.id});
-  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, god:F.reto ? patron()?.id : undefined, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
-  const i = F.boss, mini = F.mini, zeus = !!F.who.zeus, tide = F.mode === 'poseidon', mode = F.mode, secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
-  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', line: won ? b.win : b.lose};
+  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, helper:F.helper ?? undefined, god:F.reto ? patron()?.id : undefined, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
+  const helper = F.helper, i = F.boss, mini = F.mini, zeus = !!F.who.zeus, tide = F.mode === 'poseidon', mode = F.mode, secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
+  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', helper, line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
@@ -686,10 +809,17 @@ function vResult(){
     <button class="gold" ${g ? `data-god="${mode}"` : `data-act="${tide ? 'poseidon' : 'zeus'}"`} style="width:100%">Intentarlo otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver</button>`;
   }
+  if (S.result.mode === 'helper') {
+    const {i, helper:k, won, line} = S.result, h = HELPERS[i][k], b = BOSSES[i], nextH = HELPERS[i][k + 1];
+    $('#ttl').textContent = won ? '¡Ayudante vencido!' : 'Huiste'; $('#sub').textContent = h.name;
+    return `<div class="card" style="border-color:${h.c};text-align:center;padding:28px 16px"><div style="font-size:60px;${won ? 'filter:grayscale(1);opacity:.6' : ''}">${h.ico}</div><h1>${won ? 'Venciste a ' + esc(h.name) : esc(h.name) + ' sigue en pie'}</h1><p>“${esc(line)}”</p>
+    ${won ? `<p class="mute">${nextH ? `Ahora te espera ${esc(nextH.name)}.` : `¡Ya no quedan ayudantes! ${esc(b.name)} te espera.`}</p>` : ''}</div>
+    <button class="main" data-act="done" style="width:100%">${won && !nextH ? 'Pelear con ' + esc(b.name) : 'Continuar'}</button>`;
+  }
   if (S.result.reto) {
     const {won, line, dmg} = S.result, p = patron();
-    $('#ttl').textContent = won ? '¡Reto cumplido!' : 'Reto sin terminar'; $('#sub').textContent = p ? `Reto de ${p.n}` : '';
-    return `<div class="card" style="border-color:${p?.c};text-align:center;padding:28px 16px"><div style="font-size:52px">${p?.ico || ''}</div><h1>${won ? 'Tu dios está orgulloso' : 'Hiciste ' + dmg}</h1><p>${esc(p ? p.n + ': «' + line + '»' : line)}</p>${won ? '<p class="mute">Mañana tendrás un reto nuevo.</p>' : ''}</div>
+    $('#ttl').textContent = won ? '¡Penitencia cumplida!' : 'Penitencia sin terminar'; $('#sub').textContent = p ? `Penitencia de ${p.n}` : '';
+    return `<div class="card" style="border-color:${p?.c};text-align:center;padding:28px 16px"><div style="font-size:52px">${p?.ico || ''}</div><h1>${won ? 'Los dioses te vieron' : 'Hiciste ' + dmg}</h1><p>${esc(p ? p.n + ': «' + line + '»' : line)}</p>${won ? '<p class="mute">Mañana tendrás un reto nuevo.</p>' : ''}</div>
     ${won ? '' : '<button class="main" data-act="reto" style="width:100%">Intentar otra vez</button>'}
     <button class="ghost" data-act="done" style="width:100%;margin-top:8px">Volver</button>`;
   }
@@ -712,7 +842,7 @@ function vResult(){
 function vFight(){
   const b = bossNow(), H = F.H, k = exNow(), ex = EX[k], target = tgt();
   const resting = F.rest > 0;
-  const pic = b.img ? `<img id="fimg" src="${b.img}" alt="${esc(b.name)}">` : `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-weight:900;font-size:30px;flex:none">${F.round + 1}/4</div>`;
+  const pic = b.ico ? `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-size:44px;flex:none">${b.ico}</div>` : b.img ? `<img id="fimg" src="${b.img}" alt="${esc(b.name)}">` : `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-weight:900;font-size:30px;flex:none">${F.round + 1}/4</div>`;
   return `<div class="fight">
   <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h3>${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h3>${b.zeus ? `<div class="mute">Tiempo <b id="ztime">${mmss((Date.now()-F.t0)/1000)}</b></div>` : ''}
     <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.mini || b.zeus ? 'Falta' : 'Vida'}</span><b id="fhp">${H - F.dmg} / ${H}</b></div>
@@ -1023,7 +1153,7 @@ function loop(){
     const okNow = C.tilt > 45 && a > 135;
     if (okNow) C.okT = now;
     const ok = okNow || (C.okT && now - C.okT < 1000);
-    if (ok && C.prevT) F.plankT += Math.min(0.2, (now - C.prevT)/1000) * (patron()?.id === 'poseidon' ? 1.25 : 1);
+    if (ok && C.prevT) F.plankT += Math.min(0.2, (now - C.prevT)/1000) * (patron()?.id === 'poseidon' && /boss|helper/.test(F.mode) ? 0.8 : 1);
     C.prevT = now;
     C.msg = ok ? '¡Aguanta! El tiempo corre' : C.tilt <= 45 ? 'Ponte en posición de plancha' : 'Pon el cuerpo recto, ni muy arriba ni muy abajo';
     const gained = Math.floor(F.plankT) - F.count;
@@ -1058,6 +1188,7 @@ function render(){
   else if (S.result) $('#app').innerHTML = vResult();
   else $('#app').innerHTML = ({jefes:vJefes, mini:vMini, norte:vNorte, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
   drawNav();
+  ribAfterRender();
   if (C.on || C.loading) { const v = $('#vid'); if (v && C.stream) { v.srcObject = C.stream; v.play().catch(() => {}); } }
 }
 document.addEventListener('click', ev => {
@@ -1066,6 +1197,7 @@ document.addEventListener('click', ev => {
   if (D.tab) { S.tab = D.tab; S.view = null; S.result = null; keepUI(); render(); return scrollTo(0,0); }
   if (D.see) { S.tab = 'jefes'; S.view = +D.see; keepUI(); render(); return scrollTo(0,0); }
   if (D.fight) return startFight(+D.fight);
+  if (D.helper) { S.result = null; const [hi, hk] = D.helper.split('-').map(Number); return startHelper(hi, hk); }
   if (D.mini) { S.result = null; return startMini(D.mini); }
   if (D.god) { S.result = null; return startGod(D.god); }
   switch (D.act) {
@@ -1110,7 +1242,7 @@ const CHAPTERS = [
   ['Las tres cabezas', 'Cerbero cuidaba las puertas del Hades: tres cabezas y tres veces la furia. Pero {n} no venía a escapar del inframundo, venía a cerrarles el paso a los monstruos. Set tras set, las tres cabezas se durmieron a la vez.'],
   ['El pantano de Lerna', 'Por cada cabeza que caía, a la Hidra le nacían dos. {n} entendió que a la Hidra no se le gana con un golpe fuerte, sino con no parar nunca. Cuando terminó el último set, ya no le quedaban cabezas.'],
   ['El titán del tiempo', 'Cronos, el que rompió las cadenas, quiso detener el tiempo para que {n} nunca terminara la pelea. Pero cada repetición empujaba el reloj otra vez hacia adelante. El titán volvió a su prisión en el abismo del Tártaro.'],
-  ['El padre de los monstruos', 'En la cima del Olimpo, Tifón cubrió el cielo de fuego y tormenta. Los dioses miraban sin poder ayudar. Pero {n} ya no era el mortal del principio. Con el último golpe, Tifón cayó y las puertas del Tártaro se cerraron para siempre. Desde ese día, en el Olimpo se cuenta la leyenda de {n}.']
+  ['El padre de los monstruos', 'En la cima del Olimpo, Tifón cubrió el cielo de fuego y tormenta. Los dioses miraban sin poder ayudar. Pero {n} ya no era el mortal del principio. Con el último golpe, Tifón cayó, las puertas del Tártaro se cerraron para siempre y los dioses le quitaron su castigo. Desde ese día, en el Olimpo se cuenta la leyenda de {n}.']
 ];
 const tale = (txt, h = hero()) => esc(txt).replaceAll('{n}', `<b>${esc(h?.name || 'el héroe')}</b>`);
 const introSeen = () => { try { return !!localStorage.getItem(LS + '-intro') || !!hero(); } catch { return true; } };
@@ -1134,14 +1266,14 @@ function showIntro(i = 0){
   if (story) body = `<div class="pic"><iframe src="${pg.anim}" title="Ilustración del cuento" tabindex="-1"></iframe></div><p class="tx${i ? '' : ' cap'}">${esc(pg.t)}</p>`;
   else if (pg.name) body = `<p class="tx cap">Pero antes de partir, el rey de los dioses te hizo una pregunta: «¿Cómo te llamas, mortal? Quiero saber qué nombre contarán las leyendas.»</p>
     <label for="tname" class="lb">Tu nombre de héroe</label><input id="tname" value="${esc(tName)}" maxlength="24" autocomplete="off" placeholder="Escribe tu nombre">`;
-  else if (pg.god) body = `<p class="tx cap">«Ningún héroe viaja solo, ${esc(tName)}», dijo Zeus. «Elige al dios que te protegerá. Te dará un poder en las peleas y cada día te pondrá un reto.»</p>
+  else if (pg.god) body = `<p class="tx cap">«${esc(tName)}», dijo Zeus, «los dioses no confían en los mortales. Si quieres un lugar en el Olimpo, tendrás que cargar un castigo divino hasta el final del camino. Elige qué dios te lo impondrá. Cada día, además, te pedirá una penitencia.»</p>
     <div class="gods">${PATRONS.map(p => `<button data-tg="${p.id}" class="${tGod === p.id ? 'on' : ''}" style="--gc:${p.c}" aria-pressed="${tGod === p.id}"><span class="gi">${p.ico}</span><span class="gt"><b>${p.n}</b> · ${p.pw}<small>${p.d}</small></span></button>`).join('')}</div>`;
-  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, bajo la protección de ${pat ? `${pat.ico} ${pat.n}` : 'los dioses'}. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
+  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, cargando ${pat ? `${pat.ico} ${pat.pw.toLowerCase()}` : 'un castigo de los dioses'}. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro, protegido por sus ayudantes. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
     <div class="rules"><b>Cómo se juega</b><ul>
     <li>Pon el teléfono en el piso, apoyado contra algo, y aléjate hasta que se vea tu cuerpo. La cámara cuenta sola; cuando estés en posición oirás 3, 2, 1, ¡ya!</li>
     <li>El video no se graba ni sale de tu teléfono.</li>
-    <li>Cada jefe se vence haciendo su rutina 3 veces seguidas. Antes, calienta con Morfeo.</li>
-    <li>Para abrir la siguiente mazmorra camina ${pat?.id === 'hermes' ? 4 : 5} km al día durante 7 días.</li>
+    <li>Antes de cada jefe hay que vencer a sus dos ayudantes. El jefe se vence haciendo su rutina 3 veces seguidas. Calienta antes con Morfeo.</li>
+    <li>Para abrir la siguiente mazmorra camina ${pat?.id === 'hermes' ? 6 : 5} km al día durante 7 días.</li>
     <li>En Minijuegos y Nórdicos están las pruebas de los dioses.</li></ul></div>`;
   const last = i === TALE.length - 1, can = pg.name ? !!tName.trim() : pg.god ? !!tGod : true;
   o.innerHTML = `<div class="book"><div class="top"><span>Impulso · El cuento</span>${story ? '<button data-in="skip" class="ghost">Saltar</button>' : ''}</div>
@@ -1167,14 +1299,14 @@ function legendCard(){
 const retoKey = () => 'r-' + dkey();
 const retoT = p => { const d = new Date(), n = (d.getDate() + d.getMonth()) % 4; return Math.round(p.base * (1 + n * 0.25)); };
 function retoCard(){
-  const p = patron(); if (!p) return `<div class="card" style="border-color:var(--gold)"><b>📜 Empieza tu leyenda</b><p style="margin:6px 0 10px">Lee el cuento, elige tu nombre de héroe y el dios que te protegerá.</p><button class="gold" data-act="intro" style="width:100%">Leer el cuento</button></div>`;
+  const p = patron(); if (!p) return `<div class="card" style="border-color:var(--gold)"><b>📜 Empieza tu leyenda</b><p style="margin:6px 0 10px">Lee el cuento, elige tu nombre de héroe y tu castigo divino.</p><button class="gold" data-act="intro" style="width:100%">Leer el cuento</button></div>`;
   const done = docs.get(retoKey())?.won, t = retoT(p), ex = EX[p.ex];
-  return `<div class="card" style="border-color:${p.c}"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">${p.ico}</div><div class="grow"><b>Reto de ${p.n} para hoy</b><div class="mute">${t} ${ex.unit === 'seg' ? 'segundos de plancha' : ex.n.toLowerCase()} · tu poder: ${p.pw}</div></div>
+  return `<div class="card" style="border-color:${p.c}"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">${p.ico}</div><div class="grow"><b>Penitencia de ${p.n} para hoy</b><div class="mute">${t} ${ex.unit === 'seg' ? 'segundos de plancha' : ex.n.toLowerCase()} · tu castigo: ${p.pw}</div></div>
   ${done ? '<b style="color:var(--ok)">✓ Hecho</b>' : `<button class="gold" data-act="reto">Aceptar</button>`}</div></div>`;
 }
 function startReto(){
   const p = patron(); if (!p) return; const t = retoT(p);
-  begin({name:`Reto de ${p.n}`, mini:true, img:'', c:p.c, rest:0, start:`${hero().name}, hoy quiero ver ${t} ${EX[p.ex].unit === 'seg' ? 'segundos de plancha' : EX[p.ex].n.toLowerCase()}. ¿Te atreves?`, mid:'¡Vas por la mitad!', low:'¡Ya casi!', taunt:['¡Sigue!', '¡No pares!'], win:`${p.line}, ${hero().name}.`, lose:'Mañana te espero otra vez.'}, [{ex:p.ex, t}], {boss:-1, mode:'reto', mini:p.ex, reto:true});
+  begin({name:`Penitencia de ${p.n}`, mini:true, img:'', c:p.c, rest:0, start:`${hero().name}, hoy quiero ver ${t} ${EX[p.ex].unit === 'seg' ? 'segundos de plancha' : EX[p.ex].n.toLowerCase()}. ¿Te atreves?`, mid:'¡Vas por la mitad!', low:'¡Ya casi!', taunt:['¡Sigue!', '¡No pares!'], win:`${p.line}, ${hero().name}.`, lose:'Mañana te espero otra vez.'}, [{ex:p.ex, t}], {boss:-1, mode:'reto', mini:p.ex, reto:true});
 }
 
 render();

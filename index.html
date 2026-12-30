@@ -167,11 +167,20 @@ const POSEIDON = {name:'La Marea de Poseidón', zeus:true, tide:true, img:'img/p
   taunt:['Siente el oleaje','Una ola más','El mar no se cansa','Respira antes de hundirte']};
 const startPoseidon = () => begin(POSEIDON, poseSteps(), {boss:-1, mode:'poseidon'});
 // Más pruebas de los dioses: cada una son grupos de 3 ejercicios (como las olas de Poseidón).
-const mkSteps = (groups, rest) => () => { const out = []; groups.forEach((g, w) => g.ex.forEach(([ex, t, lbl], j) => out.push({ex, t, rung:w, lbl, rest: j === g.ex.length - 1 ? rest : 0}))); out.at(-1).rest = 0; return out; };
+const mkSteps = (groups, rest) => () => { const out = []; groups.forEach((g, w) => g.ex.forEach(([ex, t, lbl], j) => out.push({ex, t, rung:w, lbl, limit:g.limit, rest: j === g.ex.length - 1 ? rest : 0}))); out.at(-1).rest = 0; return out; };
 const RIOS = ['Estigia','Aqueronte','Lete','Flegetonte','Cocito'];
 const ARES_N = [4,6,8,10,12];
 const ATENEA_T = [20,30,40,50,60];
 const GODS = [
+  {mode:'olimpo', clock:true, name:'La Subida al Olimpo', short:'Subida al Olimpo', kind:'Contrarreloj', img:'img/zeus.jpg', c:'#e8b33a', pos:'center 30%', rest:20, word:'Etapa',
+   names:['Las faldas del monte','El bosque de las ninfas','Las rocas de Prometeo','El mar de nubes','La tormenta de rayos','El trono de Zeus'],
+   groups:[[20,25],[30,35],[40,45],[50,55],[60,65],[70,75]].map(([n, lim], i) => ({limit:lim, ex:[['escaladores', n, ['Empieza a subir','Entre los árboles','Donde encadenaron a Prometeo','Sobre las nubes','Esquiva los rayos','La cima'][i]]]})),
+   desc:'Escala el monte Olimpo a punta de escaladores, contra el reloj. Son 6 etapas: 20 escaladores en 25 segundos, luego 30 en 35, 40 en 45… hasta 70 en 75 en el trono de Zeus. Si se acaba el tiempo, te caes del monte. El reloj empieza cuando la cámara te ve en posición. 20 segundos entre etapas.',
+   btn:'Escalar el Olimpo',
+   start:'Nadie sube al Olimpo sin permiso. Seis etapas, y el reloj no perdona. Si te detienes, caes.',
+   mid:'Ya pasaste las nubes. Desde aquí se ve el mundo de los mortales.', low:'¡Mis rayos caen a tu alrededor! El trono está cerca.',
+   win:'Llegaste a la cima del Olimpo. Zeus te abre las puertas.', lose:'Se acabó el tiempo y rodaste montaña abajo. El Olimpo sigue esperando.',
+   taunt:['¡Más rápido!','El reloj corre','No mires abajo','Sube, sube, sube']},
   {mode:'hades', name:'El Descenso al Hades', short:'Descenso al Hades', kind:'Prueba de aguante', img:'img/hades.jpg', c:'#7a3fb8', pos:'center 15%', rest:20, word:'Río',
    names:RIOS, groups:RIOS.map(r => ({ex:[['sentadilla',16,'Bajar al río'],['flexiones',8,'Cruzar con Caronte'],['plancha',40,'Aguantar en la orilla']]})),
    desc:'Cruzas los cinco ríos del inframundo: Estigia, Aqueronte, Lete, Flegetonte y Cocito. En cada río: 16 sentadillas, 8 flexiones y 40 segundos de plancha. 20 segundos entre ríos.',
@@ -396,6 +405,9 @@ function planGrid(steps, F, mini){
   return `<div class="plan">${steps.map((st,i) => { const cls = F ? (i < F.round ? 'done' : i === F.round ? 'now' : '') : ''; return `<div class="${cls}"><b>${st.t}${st.ex==='plancha'?'s':''}</b><span>${mini ? 'Serie ' + (i+1) : EX[st.ex].n}</span></div>`; }).join('')}</div>`;
 }
 function zeusGrid(){
+  if (F.who.clock) { const st = F.steps[F.round]; return `<p class="mute" style="margin:0 0 6px">${F.who.word} ${st.rung + 1} de ${F.steps.length}: <b style="color:var(--gold)">${F.who.names[st.rung]}</b></p>
+  <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? 'Tiempo que te queda' : 'El reloj empieza cuando la cámara te vea en plancha'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : st.limit}</b><span class="mute"> s para ${st.t} escaladores</span></div>
+  <div class="plan" style="grid-template-columns:repeat(6,minmax(0,1fr))">${F.steps.map((x, i) => `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}"><b>${x.t}</b><span>${x.limit}s</span></div>`).join('')}</div>`; }
   const rung = F.steps[F.round].rung, base = F.steps.findIndex(s => s.rung === rung);
   const head = F.who.multi ? `${F.who.word} ${rung + 1} de ${F.who.groups.length}: <b style="color:var(--gold)">${F.who.names[rung]}</b>` : F.who.tide ? `Ola ${rung + 1} de ${TIDE.length} · ${TIDE.map((n, w) => `<b style="color:${w === rung ? 'var(--gold)' : w < rung ? 'var(--ok)' : 'inherit'}">${n}</b>`).join(' ')}` : `Escalón ${11 - rung} de 10`;
   return `<p class="mute" style="margin:0 0 6px">${head}</p><div class="plan" style="grid-template-columns:repeat(3,minmax(0,1fr))">${F.steps.slice(base, base + 3).map((st, j) => { const i = base + j, cls = i < F.round ? 'done' : i === F.round ? 'now' : ''; return `<div class="${cls}"><b>${st.t}${st.ex === 'plancha' ? 's' : ''}</b><span>${st.lbl || EX[st.ex].n}</span></div>`; }).join('')}</div>`;
@@ -491,7 +503,7 @@ function hit(n){
   if (F.count >= tgt()) nextRound(); else paintFight();
 }
 function nextRound(){
-  F.round++; F.count = 0; F.plankT = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
+  F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
@@ -575,6 +587,7 @@ function paintFight(){
 setInterval(() => {
   if (!F) return;
   const zt = $('#ztime'); if (zt) zt.textContent = mmss((Date.now()-F.t0)/1000);
+  if (F.who.clock && F.stepEnd && F.rest <= 0) { const r = Math.ceil((F.stepEnd - Date.now())/1000), e = $('#zclock'); if (e) { e.textContent = Math.max(0, r); e.style.color = r <= 5 ? '#ff5b4d' : ''; } if (r <= 0) { say('¡Se acabó el tiempo!'); return finish(false); } }
   if (F.rest > 0) { const r = Math.ceil((F.restEnd - Date.now())/1000); if (r <= 0) { F.rest = 0; say(bossNow().taunt[0] + '. ¡Ven!'); render(); } else if (r !== F.rest) { F.rest = r; const e = $('#frest'); if (e) e.textContent = r; } return; }
 }, 200);
 
@@ -665,7 +678,7 @@ function loop(){
     curl:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado']
   }[exNow()];
   if (!C.armed) {
-    if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; } else C.msg = 'Quieto…'; }
+    if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); } } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }

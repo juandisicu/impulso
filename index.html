@@ -486,7 +486,8 @@ function vMini(){
   <h2>Minijuegos</h2>
   ${EXTRA.filter(g => !g.warm).map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${g.c};border-color:${g.c}">${g.btn}</button></div>`; }).join('')}
   <ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
-  <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>`;
+  <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>
+  ${guideList()}`;
 }
 function vMapa(){
   const w = wins();
@@ -609,9 +610,74 @@ function vFight(){
     <div class="count" id="fcount">${k==='plancha' ? Math.floor(F.plankT) : F.count}<small> / ${target}${k==='plancha'?' s':''}</small></div>`}
   <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="msg" id="cmsg">${esc(C.msg)}</div></div>
   ${C.on ? '' : `<button class="main tap" data-act="cam" ${C.loading?'disabled':''}>${C.loading ? 'Preparando cámara…' : 'Encender cámara'}</button>`}
-  <p class="mute">${esc(C.err || TIPS[k])}</p>
+  ${C.err ? `<p class="mute">${esc(C.err)}</p>` : ''}
+  ${GUIDE[k] ? `<details class="card" style="margin-top:12px" ${F.count === 0 && !C.armed ? 'open' : ''}><summary style="font-weight:700;cursor:pointer">¿Cómo me pongo? · ${ex.n}</summary>${guideHTML(k, b.c)}</details>` : ''}
   <button class="ghost" data-act="flee" style="width:100%;margin-top:16px">${b.mini || b.zeus ? 'Abandonar' : 'Huir de la pelea'}</button>
   </div>`;
+}
+/* ---------- Guía: cómo ponerte en cada ejercicio (dibujos + pasos) ---------- */
+// Figuras de palitos en una caja 100x100. h = cabeza, l = líneas (cada una x,y,x,y…), w = pesa en la mano
+const STAND = {h:[50,12], l:[[50,20,50,52],[50,52,50,72,50,92],[50,24,50,38,50,52]]};
+const PLANK_HI = {h:[19,52], l:[[27,57,90,86],[27,57,28,72,28,86]]};
+const POSES = {
+  sq1:STAND,
+  sq2:{h:[40,32], l:[[43,40,62,66],[62,66,42,70,48,92],[44,44,30,46,16,46]]},
+  fx1:PLANK_HI,
+  fx2:{h:[19,73], l:[[27,77,59,81,90,86],[27,77,42,72,30,86]]},
+  bp3:{h:[50,8], l:[[50,16,50,46],[50,46,50,64,50,82],[50,20,48,8,48,-2]]},
+  pl1:{h:[19,70], l:[[27,74,90,86],[27,74,27,86,42,86]]},
+  es2:{h:[19,52], l:[[27,57,58,70],[58,70,40,70,48,86],[58,70,74,78,90,86],[27,57,28,72,28,86]]},
+  jk1:{h:[50,12], l:[[50,20,50,52],[50,52,46,72,46,92],[50,52,54,72,54,92],[50,24,44,38,44,52],[50,24,56,38,56,52]]},
+  jk2:{h:[50,12], l:[[50,20,50,52],[50,52,38,72,30,92],[50,52,62,72,70,92],[50,24,38,12,32,0],[50,24,62,12,68,0]]},
+  cu1:{h:[50,12], l:[[50,20,50,52],[50,52,50,72,50,92],[50,24,50,38,51,52]], w:[51,53]},
+  cu2:{h:[50,12], l:[[50,20,50,52],[50,52,50,72,50,92],[50,24,50,38,64,38]], w:[65,38]},
+  cu3:{h:[50,12], l:[[50,20,50,52],[50,52,50,72,50,92],[50,24,50,38,56,24]], w:[57,23]},
+  pr1:{h:[50,12], l:[[50,20,50,52],[50,52,46,72,46,92],[50,52,54,72,54,92],[50,24,32,32,34,18],[50,24,68,32,66,18]]},
+  pr2:{h:[50,12], l:[[50,20,50,52],[50,52,46,72,46,92],[50,52,54,72,54,92],[50,24,36,12,38,-2],[50,24,64,12,62,-2]]},
+  la1:{h:[50,12], l:[[50,20,50,52],[50,52,46,72,46,92],[50,52,54,72,54,92],[50,24,42,38,42,52],[50,24,58,38,58,52]]},
+  la2:{h:[50,12], l:[[50,20,50,52],[50,52,46,72,46,92],[50,52,54,72,54,92],[50,24,34,25,18,26],[50,24,66,25,82,26]]},
+  pi1:{h:[33,66], l:[[38,60,60,36],[60,36,72,60,84,86],[38,60,32,73,26,86]]},
+  pi2:{h:[28,80], l:[[36,74,60,40],[60,40,72,62,84,86],[36,74,24,70,26,86]]}
+};
+const GUIDE = {
+  sentadilla:{view:'De lado', dist:'2 metros', phone:'Apoya el teléfono en el suelo o en una silla, parado (vertical).', poses:['sq1','sq2'], caps:['De pie','Abajo'],
+    steps:['Ponte de lado a la cámara, que se vea de la cabeza a los pies.','Quédate de pie y quieto un segundo hasta que diga "¡Listo!".','Baja llevando la cadera atrás hasta que el muslo quede paralelo al suelo.','Sube hasta quedar de pie: ahí cuenta 1.']},
+  flexiones:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, acostado o apoyado contra algo, mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
+    steps:['Ponte de lado a la cámara, que se vean tus brazos y tu cuerpo.','Empieza arriba con los brazos estirados y quédate quieto un segundo.','Dobla los codos y baja el pecho.','Empuja hasta estirar los brazos: ahí cuenta 1.']},
+  burpees:{view:'De lado', dist:'2.5 metros', phone:'Teléfono vertical en una silla o mesa baja, que se vea también el salto.', poses:['sq1','fx1','bp3'], caps:['De pie','Al suelo','Salta'],
+    steps:['Ponte de lado, que se vea todo tu cuerpo, también con los brazos arriba.','Empieza de pie.','Baja al suelo en posición de plancha.','Levántate y salta con los brazos arriba: cuenta al terminar el salto.']},
+  plancha:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['pl1'], caps:['Cuerpo recto'],
+    steps:['Ponte de lado a la cámara.','Apóyate en los antebrazos y las puntas de los pies.','Cuerpo recto de la cabeza a los pies: ni la cadera arriba ni hundida.','El tiempo corre solo mientras estás en posición.']},
+  escaladores:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['fx1','es2'], caps:['Plancha','Rodilla al pecho'],
+    steps:['Ponte de lado, en plancha con los brazos estirados.','Quédate quieto un segundo hasta que diga "¡Listo!".','Lleva una rodilla al pecho y regrésala atrás.','Alterna piernas: cada rodilla cuenta 1.']},
+  jacks:{view:'De frente', dist:'2.5 metros', phone:'Teléfono vertical en una silla o mesa, mirando de frente a ti.', poses:['jk1','jk2'], caps:['Cerrado','Abierto'],
+    steps:['Ponte de frente a la cámara, que se vea todo tu cuerpo con los brazos arriba.','Empieza con los pies juntos y los brazos abajo.','Salta abriendo las piernas y subiendo los brazos sobre la cabeza.','Vuelve a cerrar: ahí cuenta 1.']},
+  curlb:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu1','cu2'], caps:['Brazo estirado','Hasta la mitad'],
+    steps:['Ponte de pie, de lado, con una pesa o botella en la mano.','Empieza con el brazo estirado.','Sube solo hasta que el antebrazo quede horizontal (codo en L).','Vuelve a estirar: cuenta 1.']},
+  curla:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu2','cu3'], caps:['Codo en L','Arriba'],
+    steps:['De lado a la cámara, con el codo pegado al cuerpo.','Empieza con el codo en L (antebrazo horizontal).','Sube la mano hasta el hombro.','Baja solo hasta la L, sin estirar: cuenta 1.']},
+  curl:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu1','cu3'], caps:['Abajo','Arriba'],
+    steps:['De lado a la cámara, con el codo pegado al cuerpo.','Empieza con el brazo estirado.','Sube la mano hasta el hombro.','Baja hasta estirar del todo: cuenta 1.']},
+  press:{view:'De frente', dist:'2 metros', phone:'Teléfono vertical en una mesa, mirando de frente, que se vea de la cintura para arriba con los brazos estirados.', poses:['pr1','pr2'], caps:['Manos en hombros','Arriba'],
+    steps:['Ponte de frente a la cámara.','Empieza con las manos a la altura de los hombros.','Empuja las manos hasta arriba de la cabeza.','Baja otra vez a los hombros: cuenta 1.']},
+  laterales:{view:'De frente', dist:'2 metros', phone:'Teléfono vertical en una mesa, mirando de frente.', poses:['la1','la2'], caps:['Brazos abajo','A los lados'],
+    steps:['Ponte de frente, con los brazos abajo pegados al cuerpo.','Sube los brazos abiertos hacia los lados.','Para cuando lleguen a la altura de los hombros.','Baja despacio: cuenta 1.']},
+  pica:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['pi1','pi2'], caps:['V invertida','Cabeza abajo'],
+    steps:['Ponte de lado, con manos y pies en el suelo y la cadera arriba (una V al revés).','Empieza con los brazos estirados.','Dobla los codos y lleva la cabeza hacia el suelo, entre las manos.','Empuja hasta estirar: cuenta 1.']}
+};
+function figSVG(key, c){
+  const P = POSES[key], line = pts => `<polyline points="${pts.join(' ')}"/>`; const gy = Math.max(...P.l.flatMap(pts => pts.filter((v, i) => i % 2))) + 4;
+  return `<svg viewBox="0 -8 100 108" width="100%" style="max-width:110px" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><line x1="0" y1="${gy}" x2="100" y2="${gy}" stroke="#55504a" stroke-width="2"/><circle cx="${P.h[0]}" cy="${P.h[1]}" r="7" fill="${c}" stroke="none"/>${P.l.map(line).join('')}${P.w ? `<rect x="${P.w[0]-6}" y="${P.w[1]-3}" width="12" height="6" rx="2" fill="#9aa" stroke="none"/>` : ''}</svg>`;
+}
+function guideHTML(k, c = '#e8b33a'){
+  const g = GUIDE[k]; if (!g) return '';
+  return `<div class="row" style="gap:6px;justify-content:space-around;margin:8px 0">${g.poses.map((p, i) => `<div style="text-align:center;flex:1">${figSVG(p, c)}<div class="mute" style="font-size:13px">${i ? '→ ' : ''}${g.caps[i]}</div></div>`).join('')}</div>
+  <p style="margin:6px 0"><b>📱 Cámara ${g.view.toLowerCase()}, a ${g.dist}.</b> ${g.phone}</p>
+  <ol style="margin:6px 0 0;padding-left:20px">${g.steps.map(x => `<li style="margin:3px 0">${x}</li>`).join('')}</ol>`;
+}
+function guideList(){
+  return `<h2>Cómo hacer cada ejercicio</h2><p class="mute" style="margin-top:0">Toca un ejercicio para ver dónde poner el teléfono y cómo moverte.</p>
+  <div class="card" style="padding:4px 14px">${Object.keys(GUIDE).map(k => `<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary style="font-weight:700;cursor:pointer">${EX[k].n} <span class="mute" style="font-weight:400">· ${GUIDE[k].view.toLowerCase()}</span></summary>${guideHTML(k)}</details>`).join('')}</div>`;
 }
 const TIPS = {
   sentadilla:'Pon el teléfono en el suelo, de lado y a unos 2 metros, que se vea tu cuerpo completo.',

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Impulso">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta sentadillas y flexiones, la plancha se mide con cronómetro y el jefe te provoca con mensajes mientras le bajas la vida. Tus pasos del día dan experiencia para abrir mazmorras. Parecido a un juego de rol de fitness.">
+<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres dan experiencia para abrir mazmorras. Parecido a un juego de rol de fitness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -177,8 +177,9 @@ const hp = b => b.plan.reduce((a,n) => a + n, 0);
 const fights = () => all('fight').sort((a,b) => b.ts - a.ts);
 const wins = () => new Set(fights().filter(f => f.won).map(f => f.boss));
 const current = () => { const w = wins(); const i = BOSSES.findIndex((_,k) => !w.has(k)); return i < 0 ? BOSSES.length - 1 : i; };
-const XP_PER = 100; // 1 XP cada 100 pasos
-const totalXP = () => Math.floor(all('day').reduce((a,d) => a + (+d.steps || 0), 0) / XP_PER);
+const XP_KM = 10; // 10 XP por kilómetro (los pasos viejos valen 1 XP cada 100)
+const totalXP = () => Math.floor(all('day').reduce((a,d) => a + (+d.km || 0) * XP_KM + (+d.steps || 0) / 100, 0));
+const fkm = n => (Math.round(n*10)/10).toLocaleString('es');
 const beatenPrev = i => i === 0 || wins().has(i - 1);
 const xpOk = i => totalXP() >= BOSSES[i].xp;
 const unlocked = i => beatenPrev(i) && xpOk(i);
@@ -188,17 +189,17 @@ function xpCard(){
   const p = nx ? (xp - prev) / (nx.xp - prev) * 100 : 100;
   return `<div class="card"><div class="row"><h3 class="grow">Experiencia</h3><b>${xp} XP</b></div>
   <div class="bar" style="margin:10px 0"><i style="width:${p}%;background:var(--gold)"></i></div>
-  <p class="mute" style="margin:0">${nx ? `Te faltan ${nx.xp - xp} XP (unos ${((nx.xp - xp)*XP_PER).toLocaleString('es')} pasos) para abrir la mazmorra de ${esc(nx.name)}: ${esc(nx.dungeon)}.` : 'Tienes experiencia para todas las mazmorras.'} Cada 100 pasos es 1 XP.</p></div>`;
+  <p class="mute" style="margin:0">${nx ? `Te faltan ${nx.xp - xp} XP (unos ${fkm((nx.xp - xp)/XP_KM)} km) para abrir la mazmorra de ${esc(nx.name)}: ${esc(nx.dungeon)}.` : 'Tienes experiencia para todas las mazmorras.'} Cada kilómetro caminado o corrido es ${XP_KM} XP.</p></div>`;
 }
-const stepGoal = () => +(docs.get('settings')?.goals?.steps) || 8000;
-const stepsOn = k => +(docs.get('d-' + k)?.steps) || 0;
+const kmGoal = () => +(docs.get('settings')?.goals?.km) || 5;
+const kmOn = k => +(docs.get('d-' + k)?.km) || 0;
 function stepsCard(){
-  const k = dkey(), n = stepsOn(k), g = stepGoal(), p = Math.min(100, n/g*100);
-  return `<div class="card"><div class="row"><h3 class="grow">Pasos de hoy</h3><b>${n.toLocaleString('es')} / ${g.toLocaleString('es')}</b></div>
+  const k = dkey(), n = kmOn(k), g = kmGoal(), p = Math.min(100, n/g*100);
+  return `<div class="card"><div class="row"><h3 class="grow">Kilómetros de hoy</h3><b>${fkm(n)} / ${fkm(g)} km</b></div>
   <div class="bar" style="margin:10px 0"><i style="width:${p}%;background:${p>=100?'var(--ok)':'var(--gold)'}"></i></div>
-  <div class="row"><div class="grow"><label class="mute" for="steps">Pasos (míralos en la app Salud)</label><input id="steps" inputmode="numeric" value="${n || ''}" placeholder="0"></div>
-  <div style="width:8.5em"><label class="mute" for="sgoal">Meta diaria</label><input id="sgoal" inputmode="numeric" value="${g}"></div></div>
-  ${p>=100 ? '<p class="mute" style="color:var(--ok);margin:8px 0 0">¡Meta de pasos cumplida hoy!</p>' : ''}</div>`;
+  <div class="row"><div class="grow"><label class="mute" for="steps">Km caminados o corridos hoy</label><input id="steps" inputmode="decimal" value="${n || ''}" placeholder="0"></div>
+  <div style="width:8.5em"><label class="mute" for="sgoal">Meta diaria (km)</label><input id="sgoal" inputmode="decimal" value="${g}"></div></div>
+  ${p>=100 ? '<p class="mute" style="color:var(--ok);margin:8px 0 0">¡Meta de kilómetros cumplida hoy!</p>' : ''}</div>`;
 }
 function streak(){
   const days = new Set(fights().map(f => f.date));
@@ -236,7 +237,7 @@ function vJefes(){
   <h3 style="margin:16px 0 8px">La pelea</h3>
   ${planGrid(b)}
   <p class="mute">La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida. Descansas ${b.rest} segundos entre ejercicios.</p>
-  ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Necesitas ${b.xp} XP para entrar. Te faltan ${need} XP, unos ${(need*XP_PER).toLocaleString('es')} pasos. ¡Sal a caminar!</p></div>`
+  ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Necesitas ${b.xp} XP para entrar. Te faltan ${need} XP, unos ${fkm(need/XP_KM)} km. ¡Sal a caminar o a correr!</p></div>`
   : `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`}
  ${S.view != null && S.view !== current() ? `<button class="ghost" data-act="back" style="width:100%;margin-top:6px">Volver a mi jefe actual</button>` : ''}
   ${stepsCard()}
@@ -262,8 +263,8 @@ function vProgreso(){
     <div class="stat"><span class="mute">Burpees</span><b>${tot.burpees}</b></div>
     <div class="stat"><span class="mute">Plancha</span><b>${mmss(tot.plancha)}</b></div>
     <div class="stat"><span class="mute">Experiencia</span><b>${totalXP()} XP</b></div>
-    <div class="stat"><span class="mute">Pasos hoy</span><b>${stepsOn(dkey()).toLocaleString('es')}</b></div>
-    <div class="stat"><span class="mute">Promedio de pasos</span><b>${Math.round(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return stepsOn(dkey(d)); }).reduce((a,b) => a+b, 0)/7).toLocaleString('es')}</b><span class="mute">últimos 7 días</span></div>
+    <div class="stat"><span class="mute">Km hoy</span><b>${fkm(kmOn(dkey()))}</b></div>
+    <div class="stat"><span class="mute">Km esta semana</span><b>${fkm(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return kmOn(dkey(d)); }).reduce((a,b) => a+b, 0))}</b><span class="mute">últimos 7 días</span></div>
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
   <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
@@ -500,9 +501,9 @@ document.addEventListener('click', ev => {
 });
 let dt = {};
 document.addEventListener('input', ev => {
-  const t = ev.target, v = parseInt(t.value.replace(/\D/g,''), 10) || 0;
-  if (t.id === 'steps') { clearTimeout(dt.s); dt.s = setTimeout(() => { const k = dkey(); put('d-' + k, {...(docs.get('d-' + k) || {}), kind:'day', date:k, steps:v}); }, 700); }
-  if (t.id === 'sgoal' && v > 0) { clearTimeout(dt.g); dt.g = setTimeout(() => { const st = {...(docs.get('settings') || {}), kind:'settings'}; st.goals = {...(st.goals || {}), steps:v}; put('settings', st); }, 700); }
+  const t = ev.target, v = Math.max(0, Math.min(300, parseFloat(t.value.replace(',', '.')) || 0));
+  if (t.id === 'steps') { clearTimeout(dt.s); dt.s = setTimeout(() => { const k = dkey(); put('d-' + k, {...(docs.get('d-' + k) || {}), kind:'day', date:k, km:v}); }, 700); }
+  if (t.id === 'sgoal' && v > 0) { clearTimeout(dt.g); dt.g = setTimeout(() => { const st = {...(docs.get('settings') || {}), kind:'settings'}; st.goals = {...(st.goals || {}), km:v}; put('settings', st); }, 700); }
 });
 document.addEventListener('focusout', ev => { if (/steps|sgoal/.test(ev.target.id)) setTimeout(() => { if (!F && !/INPUT/.test(document.activeElement?.tagName)) { const y = scrollY; render(); scrollTo(0, y); } }, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && C.on) { camStop(); render(); } });

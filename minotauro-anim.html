@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Minotauro</title>
+<style>
+html,body{margin:0;height:100%;background:#2a1d14;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="El Minotauro en el laberinto">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a1d"/><stop offset=".7" stop-color="#5a3f28"/><stop offset="1" stop-color="#2a1d14"/></linearGradient>
+ <radialGradient id="torch"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3f24"/><stop offset="1" stop-color="#3a2112"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b97a4e"/><stop offset="1" stop-color="#7f4f30"/></linearGradient>
+ <linearGradient id="horn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e6c8"/><stop offset="1" stop-color="#b9a47a"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<!-- muros del laberinto -->
+<g fill="#7a5a3c" stroke="#4a3322" stroke-width="2">
+ <path d="M0,120 L90,160 L90,470 L0,520Z"/><path d="M400,120 L310,160 L310,470 L400,520Z"/>
+ <path d="M90,160 L150,190 L150,440 L90,470Z" fill="#6a4c32"/><path d="M310,160 L250,190 L250,440 L310,470Z" fill="#6a4c32"/>
+ <rect x="150" y="190" width="100" height="250" fill="#2f2015"/>
+</g>
+<g stroke="#4a3322" stroke-width="1.5" opacity=".7">
+ <path d="M0,200 L90,220 M0,280 L90,290 M0,360 L90,360 M0,440 L90,430 M310,220 L400,200 M310,290 L400,280 M310,360 L400,360 M310,430 L400,440"/>
+ <path d="M30,140 L30,500 M60,150 L60,490 M340,150 L340,490 M370,140 L370,500" stroke-dasharray="20 60"/>
+</g>
+<!-- grecas -->
+<path d="M0,110 h20 v-10 h-10 v5 M20,110 h20 v-10 h-10 v5 M40,110 h20 v-10 h-10 v5 M60,110 h20 v-10 h-10 v5 M320,110 h20 v-10 h-10 v5 M340,110 h20 v-10 h-10 v5 M360,110 h20 v-10 h-10 v5 M380,110 h20 v-10 h-10 v5" stroke="#c9a06a" stroke-width="2" fill="none"/>
+<circle id="t1" cx="70" cy="230" r="60" fill="url(#torch)"/><circle id="t2" cx="330" cy="230" r="60" fill="url(#torch)"/>
+<path d="M66,240 L74,240 L72,262 L68,262Z M326,240 L334,240 L332,262 L328,262Z" fill="#3a2414"/>
+<path id="f1" d="M70,240 Q62,228 70,214 Q78,228 70,240Z" fill="#ffb03a"/><path id="f2" d="M330,240 Q322,228 330,214 Q338,228 330,240Z" fill="#ffb03a"/>
+<path d="M0,480 Q200,455 400,480 L400,600 L0,600Z" fill="#3a2819"/>
+<!-- hilo de Ariadna (aparece en la derrota) -->
+<path id="thread" d="M-10,520 Q80,470 140,500 Q200,525 230,470" fill="none" stroke="#ffd34a" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400" opacity="0"/>
+<g id="dust"></g>
+<!-- Minotauro -->
+<g id="mino" transform="translate(200,330)">
+ <ellipse cx="0" cy="150" rx="70" ry="10" fill="#000" opacity=".35"/>
+ <!-- piernas -->
+ <path d="M-28,60 L-36,140 L-18,142 L-10,64Z" fill="url(#fur)"/><path d="M28,60 L36,140 L18,142 L10,64Z" fill="url(#fur)"/>
+ <path d="M-40,140 L-14,140 L-14,150 L-42,150Z M14,140 L40,140 L42,150 L14,150Z" fill="#1d120a"/>
+ <path d="M-34,40 L34,40 L30,72 L-30,72Z" fill="#8a2a1a"/><path d="M-34,44 L34,44" stroke="#e8b33a" stroke-width="3"/>
+ <!-- torso -->
+ <path d="M-46,-48 Q0,-62 46,-48 L38,42 Q0,52 -38,42Z" fill="url(#skin)"/>
+ <path d="M-20,-30 Q-10,-20 -2,-30 M2,-30 Q10,-20 20,-30 M-14,0 Q0,6 14,0 M-12,18 Q0,24 12,18" stroke="#6a3e24" stroke-width="2" fill="none"/>
+ <!-- brazos -->
+ <g id="armL"><path d="M-44,-44 Q-70,-20 -66,18 L-52,20 Q-54,-10 -34,-30Z" fill="url(#skin)"/><circle cx="-60" cy="22" r="9" fill="#9a6440"/></g>
+ <g id="armR"><path d="M44,-44 Q70,-20 66,8 L52,10 Q54,-10 34,-30Z" fill="url(#skin)"/><circle cx="60" cy="10" r="9" fill="#9a6440"/>
+  <g id="axe" transform="translate(60,10)"><rect x="-3" y="-90" width="6" height="120" fill="#5a3a20"/><path d="M3,-88 Q40,-80 38,-50 Q30,-58 3,-56Z M-3,-88 Q-34,-82 -32,-54 Q-24,-60 -3,-58Z" fill="#9aa3a8" stroke="#5e666a" stroke-width="2"/></g></g>
+ <!-- cabeza de toro -->
+ <g id="head" transform="translate(0,-70)">
+  <path d="M-26,-6 Q-30,-34 0,-40 Q30,-34 26,-6 Q24,22 12,34 L-12,34 Q-24,22 -26,-6Z" fill="url(#fur)"/>
+  <ellipse cx="0" cy="26" rx="17" ry="12" fill="#4a2a18"/>
+  <circle cx="-6" cy="26" r="3" fill="#120a06"/><circle cx="6" cy="26" r="3" fill="#120a06"/>
+  <path d="M-8,34 Q0,40 8,34" stroke="#d8c08a" stroke-width="3" fill="none"/><circle cx="0" cy="38" r="4" fill="none" stroke="#d8c08a" stroke-width="2.5"/>
+  <path d="M-16,-8 L-6,-4" stroke="#120a06" stroke-width="3"/><path d="M16,-8 L6,-4" stroke="#120a06" stroke-width="3"/>
+  <circle id="eyeL" cx="-11" cy="-2" r="3.2" fill="#ff4a2a"/><circle id="eyeR" cx="11" cy="-2" r="3.2" fill="#ff4a2a"/>
+  <path d="M-26,-14 Q-44,-16 -36,-6 Q-30,-12 -24,-6Z M26,-14 Q44,-16 36,-6 Q30,-12 24,-6Z" fill="#5a3420"/>
+  <path id="hornL" d="M-22,-26 Q-56,-30 -58,-66 Q-46,-44 -18,-36Z" fill="url(#horn)" stroke="#8a7650" stroke-width="1.5"/>
+  <path id="hornR" d="M22,-26 Q56,-30 58,-66 Q46,-44 18,-36Z" fill="url(#horn)" stroke="#8a7650" stroke-width="1.5"/>
+  <path id="crack" d="M48,-50 L42,-44 L46,-40 L38,-36" stroke="#3a2a14" stroke-width="2" fill="none" opacity="0"/>
+ </g>
+</g>
+<g id="steam"></g>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#fff2c8" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search), FIN=Q.get('fin')==='1', FIGHT=Q.get('fight')==='1';
+let HP=+(Q.get('hp')??1), HURT=0;
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.4;snort()}}});
+const S={t:0,stomp:0,next:2,charge:0}, D={t:0}, parts=[];
+function snort(){ // vapor por la nariz
+  for(const s of[-1,1])for(let i=0;i<4;i++){const el=mk('circle',{r:4,fill:'#f2e6d0',opacity:.7},$('steam'));parts.push({el,x:200+s*6,y:0,vx:s*(20+Math.random()*30),vy:10+Math.random()*10,t:0,life:1,kind:'steam'})}
+}
+function dust(x,y,n){for(let i=0;i<n;i++){const el=mk('circle',{r:3+Math.random()*4,fill:'#a08060',opacity:.6},$('dust'));parts.push({el,x:x+(Math.random()-.5)*60,y,vx:(Math.random()-.5)*80,vy:-20-Math.random()*40,t:0,life:1.4,kind:'dust'})}}
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{S.charge=1;snort();S.next=4});
+let CAM=null,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const t=calm?0:S.t;
+  // antorchas
+  const fl=1+Math.sin(t*13)*.06+Math.sin(t*7)*.05;
+  ['f1','f2'].forEach((id,i)=>$(id).setAttribute('transform',`translate(${i?330:70},240) scale(${fl.toFixed(2)},${(fl*1.05).toFixed(2)}) translate(${i?-330:-70},-240)`));
+  ['t1','t2'].forEach(id=>$(id).setAttribute('r',(60*fl).toFixed(1)));
+  let x=200,y=330,rot=0,headRot=Math.sin(t*1.5)*4,axeRot=-10+Math.sin(t*1.2)*8;
+  if(!FIN){
+    // pisotones y embestidas
+    S.next-=dt; if(!calm&&!FIGHT&&S.next<=0){S.charge=1;snort();S.next=4+Math.random()*2}
+    if(FIGHT&&!calm&&S.next<=0){snort();S.next=3+Math.random()*2}
+    const st=Math.max(0,Math.sin(t*3)); y+=calm?0:-st*4; if(!calm&&Math.sin(t*3)<-.98&&S.stomp<=0){dust(x,478,3);S.stomp=.3} S.stomp-=dt;
+    if(S.charge>0){S.charge-=dt*.8;const k=Math.sin((1-S.charge)*Math.PI);x+=0;y+=k*12;rot=k*6;headRot=k*18;axeRot=-10-k*50}
+    if(FIGHT){ HURT=Math.max(0,HURT-dt); const w=1-HP; x+=HURT>0?Math.sin(S.t*55)*HURT*16:0; rot+=w*8+(HURT>0?-HURT*10:0); y+=w*14;
+      $('crack').setAttribute('opacity',(w>.3?Math.min(1,(w-.3)*2):0).toFixed(2));
+      if(w>.66){$('hornR').setAttribute('d','M22,-26 Q48,-30 46,-48 Q40,-40 18,-36Z')} else $('hornR').setAttribute('d','M22,-26 Q56,-30 58,-66 Q46,-44 18,-36Z');
+      const r=Math.round(255-w*60);$('eyeL').setAttribute('fill',`rgb(${r},74,42)`);$('eyeR').setAttribute('fill',`rgb(${r},74,42)`);
+    }
+  } else {
+    // derrota: el hilo de Ariadna guía a Teseo; el Minotauro cae de rodillas y se derrumba
+    D.t+=dt;const T=D.t;
+    $('thread').setAttribute('opacity','1');$('thread').setAttribute('stroke-dashoffset',Math.max(0,400-T*260).toFixed(0));
+    if(T>1.2&&T<1.35)$('flash').setAttribute('opacity','.6');else $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+    if(T>1.25&&!D.cracked){D.cracked=1;$('crack').setAttribute('opacity','1');$('hornR').setAttribute('d','M22,-26 Q48,-30 46,-48 Q40,-40 18,-36Z');snort()}
+    const k1=Math.min(1,Math.max(0,(T-1.6)/.6)), k2=Math.min(1,Math.max(0,(T-2.8)/.8));
+    y+=k1*40+k2*60; rot=k1*-6+k2*82; headRot=k1*20; axeRot=-10+k1*80;
+    if(k2>.95&&!D.dusted){D.dusted=1;dust(240,478,22)}
+    $('eyeL').setAttribute('fill',k2>.9?'#3a2414':'#ff4a2a');$('eyeR').setAttribute('fill',k2>.9?'#3a2414':'#ff4a2a');
+  }
+  $('mino').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)},0,140)`);
+  $('head').setAttribute('transform',`translate(0,-70) rotate(${headRot.toFixed(1)})`);
+  $('axe').setAttribute('transform',`translate(60,10) rotate(${axeRot.toFixed(1)})`);
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;
+    if(p.kind==='steam'){const hx=x+(p.x-200), hy=y-70+38;p.el.setAttribute('cx',(hx+p.vx*p.t).toFixed(1));p.el.setAttribute('cy',(hy+p.vy*p.t).toFixed(1));p.el.setAttribute('r',(4+p.t*14).toFixed(1));p.el.setAttribute('opacity',(.7*(1-p.t/p.life)).toFixed(2))}
+    else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1));p.el.setAttribute('opacity',(.6*(1-p.t/p.life)).toFixed(2))}
+    if(p.t>p.life){p.el.remove();parts.splice(i,1)}}
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=y-20;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.5));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

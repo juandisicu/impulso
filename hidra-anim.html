@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Hidra de Lerna</title>
+<style>
+html,body{margin:0;height:100%;background:#0e1a12;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="La Hidra en el pantano de Lerna">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a2a"/><stop offset=".6" stop-color="#3d5a3c"/><stop offset="1" stop-color="#1a2a1a"/></linearGradient>
+ <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a3a"/><stop offset="1" stop-color="#0e1a10"/></linearGradient>
+ <linearGradient id="scale" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8a5a"/><stop offset=".5" stop-color="#6fae6a"/><stop offset="1" stop-color="#2f5a3a"/></linearGradient>
+ <radialGradient id="fog"><stop offset="0" stop-color="#cfe0c8" stop-opacity=".35"/><stop offset="1" stop-color="#cfe0c8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<circle cx="320" cy="120" r="34" fill="#dfe6c8" opacity=".55"/>
+<!-- árboles muertos -->
+<g stroke="#121a12" stroke-width="6" fill="none" stroke-linecap="round">
+ <path d="M40,470 L46,300 L20,250 M46,320 L80,270 L96,280 M44,360 L14,330"/>
+ <path d="M360,470 L352,280 L380,240 M352,330 L320,290 M354,380 L390,360"/>
+</g>
+<g id="neckBack"></g>
+<!-- cuerpo -->
+<g id="body"><path d="M110,470 Q120,380 200,370 Q280,380 290,470Z" fill="url(#scale)" stroke="#1e3a22" stroke-width="2"/>
+ <path d="M140,440 Q200,410 260,440" stroke="#9fd08a" stroke-width="3" fill="none" opacity=".5"/></g>
+<g id="necks"></g>
+<g id="fx"></g>
+<!-- pantano -->
+<rect y="460" width="400" height="200" fill="url(#water)"/>
+<g id="ripples" fill="none" stroke="#8fb08a" stroke-width="2" opacity=".5"></g>
+<g fill="#2a4a22"><path d="M0,470 q10,-30 14,0 M24,470 q6,-24 10,0 M370,470 q8,-28 12,0 M386,470 q6,-20 10,0"/></g>
+<ellipse cx="80" cy="440" rx="120" ry="40" fill="url(#fog)"/><ellipse cx="330" cy="450" rx="130" ry="40" fill="url(#fog)"/>
+<g id="rock" opacity="0"><path d="M150,470 Q160,420 200,415 Q245,418 252,470Z" fill="#6a6458" stroke="#3a362e" stroke-width="2"/></g>
+<g id="torch" opacity="0" transform="translate(60,380)"><rect x="-3" y="0" width="6" height="60" fill="#5a3a20" transform="rotate(30)"/><path id="tflame" d="M0,-4 Q-10,-20 0,-36 Q10,-20 0,-4Z" fill="#ffb03a"/></g>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#fff" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search), FIN=Q.get('fin')==='1', FIGHT=Q.get('fight')==='1';
+let HP=+(Q.get('hp')??1), HURT=0;
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.3;flash(.12)}}});
+const N=7;
+// siete cuellos de serpiente; el del centro es la cabeza inmortal (dorada)
+const NK=[...Array(N)].map((_,i)=>{
+  const back=i%2===1, g=mk('g',{},$(back?'neckBack':'necks'));
+  const neck=mk('path',{fill:'none',stroke:back?'#3f7a4a':'#5c9a5a','stroke-width':16,'stroke-linecap':'round'},g);
+  const belly=mk('path',{fill:'none',stroke:'#b9d89a','stroke-width':4,'stroke-linecap':'round',opacity:.5},g);
+  const hd=mk('g',{},g);
+  mk('path',{d:'M-14,0 Q-12,-14 6,-12 L26,-4 Q28,2 24,6 L6,12 Q-12,14 -14,0Z',fill:i===3?'#d8b84a':'#4f8a4a',stroke:'#1e3a22','stroke-width':1.5},hd);
+  mk('path',{d:'M2,-12 L-4,-22 L8,-13Z',fill:'#2f5a3a'},hd);
+  mk('circle',{cx:8,cy:-4,r:2.6,fill:'#ffe04a'},hd);
+  const jaw=mk('path',{d:'M4,6 L24,6 L20,14 Z',fill:'#7a1a1a'},hd);
+  const tongue=mk('path',{stroke:'#e04a4a','stroke-width':1.5,fill:'none'},hd);
+  const stump=mk('ellipse',{rx:9,ry:6,fill:'#7a2a1a',stroke:'#ff8a3a','stroke-width':2,opacity:0},g);
+  return {i,g,neck,belly,hd,jaw,tongue,stump,ph:i*1.1,ang:-150+i*(120/(N-1)),cut:0,len:150+(i===3?30:0)-Math.abs(i-3)*10,immortal:i===3};
+});
+const S={t:0,hiss:0}, D={t:0}, parts=[];
+function flash(o){$('flash').setAttribute('opacity',o)}
+function ripple(x){const el=mk('ellipse',{cx:x,cy:470,rx:4,ry:1.5},$('ripples'));parts.push({el,t:0,life:1.6,kind:'r'})}
+function blood(x,y){for(let i=0;i<8;i++){const el=mk('circle',{r:2.5,fill:'#3a8a3a'},$('fx'));parts.push({el,x,y,vx:(Math.random()-.5)*90,vy:-40-Math.random()*60,t:0,life:1,kind:'b'})}}
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{S.hiss=.6});
+let CAM=null,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const t=calm?0:S.t;
+  if(Math.random()<dt*1.5)ripple(80+Math.random()*240);
+  // cuántas cabezas cortadas: en la pelea según la vida; en la derrota todas menos la inmortal y la roca la cubre
+  let cutN=FIGHT?Math.min(N-1,Math.floor((1-HP)*N)):0;
+  if(FIN){D.t+=dt;const T=D.t;$('torch').setAttribute('opacity',Math.min(1,T*2).toFixed(2));
+    cutN=Math.min(N-1,Math.floor(T*2.2));
+    if(T>3.4)$('rock').setAttribute('opacity',Math.min(1,(T-3.4)*3).toFixed(2));
+    if(T>3.4&&!D.rk){D.rk=1;flash(.3)}
+  }
+  const order=[0,6,1,5,2,4,3];
+  NK.forEach(n=>{const want=order.indexOf(n.i)<cutN?1:0; if(want&&!n.cut){n.cut=1;const p=n.tip;if(p)blood(p[0],p[1])} if(!want)n.cut=0});
+  S.hiss=Math.max(0,S.hiss-dt); HURT=Math.max(0,HURT-dt);
+  const shake=HURT>0?Math.sin(S.t*60)*HURT*10:0, sink=FIN?Math.max(0,(D.t-3.8))*30:0;
+  $('body').setAttribute('transform',`translate(${shake.toFixed(1)},${Math.min(60,sink).toFixed(1)})`);
+  NK.forEach(n=>{
+    const a=n.ang*Math.PI/180, bx=200+shake+Math.cos(a)*30, by=400+Math.min(60,sink);
+    const L=n.cut?n.len*.38:n.len, pts=[];
+    for(let k=0;k<=10;k++){const f=k/10, sway=Math.sin(t*1.4+n.ph-f*2.4)*(10+f*22)*(n.cut?.3:1);
+      const dx=Math.cos(a)*L*f*.9, dy=Math.sin(a)*L*f-f*f*20;
+      pts.push([bx+dx+(-Math.sin(a))*sway, by+dy+Math.cos(a)*sway*.4])}
+    const d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+    n.neck.setAttribute('d',d);n.belly.setAttribute('d',d);
+    const [hx,hy]=pts[10],[qx,qy]=pts[9],ang=Math.atan2(hy-qy,hx-qx)*180/Math.PI;
+    n.tip=[hx,hy];
+    const hidden=n.cut||(FIN&&n.immortal&&D.t>3.6);
+    n.hd.setAttribute('opacity',hidden?0:1);
+    n.stump.setAttribute('opacity',n.cut?1:0);n.stump.setAttribute('cx',hx.toFixed(1));n.stump.setAttribute('cy',hy.toFixed(1));
+    n.stump.setAttribute('fill',FIN?'#2a1a10':'#7a2a1a');
+    n.neck.setAttribute('opacity',FIN&&n.immortal&&D.t>3.6?0:1);n.belly.setAttribute('opacity',FIN&&n.immortal&&D.t>3.6?0:.5);
+    const open=S.hiss>0||(Math.sin(t*2+n.ph*3)>.85);
+    n.hd.setAttribute('transform',`translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${ang.toFixed(0)})`);
+    n.jaw.setAttribute('d',open?'M4,6 L24,4 L18,18 Z':'M4,6 L24,6 L20,9 Z');
+    n.tongue.setAttribute('d',open?'M24,3 L36,3 M36,3 l4,-3 M36,3 l4,3':'');
+  });
+  $('tflame').setAttribute('d',`M0,-4 Q-10,${(-20+Math.sin(t*12)*3).toFixed(1)} 0,${(-36+Math.sin(t*9)*4).toFixed(1)} Q10,-20 0,-4Z`);
+  if(FIN)$('torch').setAttribute('transform',`translate(${(60+Math.min(1,D.t/3)*90).toFixed(0)},${(380-Math.sin(D.t*4)*20).toFixed(0)})`);
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;
+    if(p.kind==='r'){p.el.setAttribute('rx',(4+p.t*40).toFixed(1));p.el.setAttribute('ry',(1.5+p.t*5).toFixed(1));p.el.setAttribute('opacity',(.5*(1-p.t/p.life)).toFixed(2))}
+    else{p.vy+=200*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1));p.el.setAttribute('opacity',(1-p.t/p.life).toFixed(2))}
+    if(p.t>p.life){p.el.remove();parts.splice(i,1)}}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*1.5).toFixed(2));
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=290;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.5));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

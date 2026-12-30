@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronos</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0a14;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Cronos sobre el abismo del Tártaro">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#3a2f5a"/><stop offset=".6" stop-color="#16122a"/><stop offset="1" stop-color="#07060e"/></radialGradient>
+ <radialGradient id="abyss" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ff6a2a" stop-opacity=".6"/><stop offset=".5" stop-color="#5a1a0a" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a6a"/><stop offset="1" stop-color="#23222c"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a88a"/><stop offset="1" stop-color="#8a6a55"/></linearGradient>
+ <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2cf7a"/><stop offset="1" stop-color="#c99a3a"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<!-- reloj gigante de fondo -->
+<g id="clock" transform="translate(200,210)" opacity=".5">
+ <circle r="140" fill="none" stroke="#8a7ab8" stroke-width="3"/><circle r="128" fill="none" stroke="#5a4a8a" stroke-width="1.5"/>
+ <g id="ticks" stroke="#8a7ab8" stroke-width="3"></g>
+ <path id="hand1" d="M0,0 L0,-110" stroke="#c9b8ff" stroke-width="4" stroke-linecap="round"/>
+ <path id="hand2" d="M0,0 L0,-80" stroke="#c9b8ff" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g id="stars" fill="#fff"></g>
+<!-- abismo del Tártaro -->
+<path d="M0,480 L130,470 Q200,500 270,470 L400,480 L400,600 L0,600Z" fill="#0a0810"/>
+<ellipse cx="200" cy="520" rx="110" ry="40" fill="url(#abyss)"/>
+<path d="M130,470 Q200,560 270,470" fill="#000"/>
+<g id="cronos" transform="translate(200,340)">
+ <!-- túnica -->
+ <path d="M-50,-40 Q0,-56 50,-40 L70,130 L-70,130Z" fill="url(#robe)" stroke="#16151c" stroke-width="2"/>
+ <path d="M-20,-40 L-30,130 M20,-40 L28,130 M0,-50 L0,130" stroke="#3a3a48" stroke-width="2" opacity=".7"/>
+ <!-- brazos -->
+ <path d="M-48,-34 Q-80,0 -78,40 L-64,42 Q-66,6 -38,-20Z" fill="url(#robe)"/>
+ <circle cx="-72" cy="44" r="9" fill="url(#skin)"/>
+ <path d="M48,-34 Q80,-10 84,26 L70,30 Q66,0 38,-20Z" fill="url(#robe)"/>
+ <circle cx="78" cy="30" r="9" fill="url(#skin)"/>
+ <!-- guadaña -->
+ <g id="scythe" transform="translate(78,30)"><rect x="-3" y="-150" width="6" height="210" fill="#4a3a2a"/><path id="blade" d="M0,-148 Q-90,-160 -120,-100 Q-80,-130 0,-128Z" fill="#c9ccd6" stroke="#6a6e7a" stroke-width="2"/></g>
+ <!-- reloj de arena en la otra mano -->
+ <g id="hour" transform="translate(-72,52)">
+  <path d="M-14,-2 L14,-2 L2,18 L14,38 L-14,38 L-2,18Z" fill="#cfe6ff" opacity=".35" stroke="#e8b33a" stroke-width="2"/>
+  <path id="sandTop" d="" fill="url(#sand)"/><path id="sandBot" d="" fill="url(#sand)"/>
+  <rect x="-16" y="-5" width="32" height="4" fill="#e8b33a"/><rect x="-16" y="37" width="32" height="4" fill="#e8b33a"/>
+  <path id="sandFall" d="M0,18 L0,36" stroke="#f2cf7a" stroke-width="1.5"/>
+ </g>
+ <!-- cabeza -->
+ <g id="head" transform="translate(0,-70)">
+  <ellipse cx="0" cy="0" rx="22" ry="26" fill="url(#skin)"/>
+  <path d="M-22,4 Q-26,50 0,62 Q26,50 22,4 Q14,20 0,18 Q-14,20 -22,4Z" fill="#d8d6dc"/>
+  <path d="M-24,-6 Q-26,-30 0,-30 Q26,-30 24,-6 Q16,-18 0,-18 Q-16,-18 -24,-6Z" fill="#d8d6dc"/>
+  <path d="M-12,-4 L-4,-2 M12,-4 L4,-2" stroke="#2a2030" stroke-width="2.5"/>
+  <circle id="e1" cx="-8" cy="2" r="2.5" fill="#7af0ff"/><circle id="e2" cx="8" cy="2" r="2.5" fill="#7af0ff"/>
+  <path d="M-6,22 Q0,26 6,22" stroke="#6a5a5a" stroke-width="2" fill="none"/>
+ </g>
+ <g id="cracks" stroke="#ffe08a" stroke-width="2" fill="none" opacity="0"><path d="M-10,-90 L-4,-74 L-12,-62"/><path d="M14,-20 L24,10 L18,30"/><path d="M-30,30 L-40,70 L-30,90"/><path d="M30,60 L44,100"/></g>
+</g>
+<g id="grains" fill="#f2cf7a"></g>
+<path id="bolt" d="" stroke="#fff6c8" stroke-width="5" fill="none" opacity="0" stroke-linejoin="round"/>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#fff6c8" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search), FIN=Q.get('fin')==='1', FIGHT=Q.get('fight')==='1';
+let HP=+(Q.get('hp')??1), HURT=0;
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.3}}});
+for(let i=0;i<12;i++){const a=i*Math.PI/6;mk('line',{x1:Math.sin(a)*118,y1:-Math.cos(a)*118,x2:Math.sin(a)*132,y2:-Math.cos(a)*132},$('ticks'))}
+for(let i=0;i<40;i++)mk('circle',{cx:(i*97)%400,cy:50+(i*53)%380,r:i%5?1:1.8,opacity:.3+(i%4)*.15},$('stars'));
+const S={t:0,swing:0,next:3}, D={t:0}, parts=[];
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{S.swing=1});
+function bolt(){let d='M330,40',x=330,y=40;while(y<260){x+=(Math.random()-.6)*40;y+=30;d+=` L${x.toFixed(0)},${y}`}d+=' L205,270';$('bolt').setAttribute('d',d);$('bolt').setAttribute('opacity','1');$('flash').setAttribute('opacity','.7')}
+let CAM=null,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const t=calm?0:S.t;
+  // las agujas giran; en la pelea más lento a medida que pierde vida
+  const speed=FIGHT?(.3+HP*.7):FIN?Math.max(0,1-D.t/2):1;
+  S.h1=(S.h1||0)+dt*60*speed;S.h2=(S.h2||0)+dt*6*speed;
+  $('hand1').setAttribute('transform',`rotate(${S.h1.toFixed(1)})`);$('hand2').setAttribute('transform',`rotate(${S.h2.toFixed(1)})`);
+  // arena del reloj: en la pelea la vida es la arena de arriba
+  const top=FIGHT?HP:FIN?Math.max(0,.15-D.t*.1):.5+Math.sin(t*.3)*.3;
+  const ht=16*top, hb=16*(1-top);
+  $('sandTop').setAttribute('d',`M${(-12*top).toFixed(1)},${(16-ht).toFixed(1)} L${(12*top).toFixed(1)},${(16-ht).toFixed(1)} L1,17 L-1,17Z`);
+  $('sandBot').setAttribute('d',`M-12,36 L12,36 L${(12-hb*.5).toFixed(1)},${(36-hb).toFixed(1)} L${(-12+hb*.5).toFixed(1)},${(36-hb).toFixed(1)}Z`);
+  $('sandFall').setAttribute('opacity',top>.02?'1':'0');
+  let x=200,y=340,rot=0,sc=-10+Math.sin(t*1.1)*6,op=1;
+  if(!FIN){
+    if(!calm&&!FIGHT){S.next-=dt;if(S.next<=0){S.swing=1;S.next=4+Math.random()*2}}
+    if(S.swing>0){S.swing-=dt*1.2;sc=-10-Math.sin((1-S.swing)*Math.PI)*70}
+    y+=calm?0:Math.sin(t*1.2)*5;
+    if(FIGHT){HURT=Math.max(0,HURT-dt);x+=HURT>0?Math.sin(S.t*60)*HURT*12:0;
+      $('cracks').setAttribute('opacity',Math.min(1,Math.max(0,(1-HP)*1.6-.2)).toFixed(2));
+      const c=Math.round(122+(1-HP)*120);$('e1').setAttribute('fill',`rgb(${c},${240-(1-HP)*150|0},255)`);$('e2').setAttribute('fill',$('e1').getAttribute('fill'))}
+  } else {
+    // derrota: el rayo de Zeus lo golpea, se agrieta, se deshace en arena y cae al Tártaro
+    D.t+=dt;const T=D.t;
+    if(T>.6&&!D.b){D.b=1;bolt()}
+    $('bolt').setAttribute('opacity',Math.max(0,+$('bolt').getAttribute('opacity')-dt*1.5).toFixed(2));
+    $('cracks').setAttribute('opacity',Math.min(1,Math.max(0,(T-.7)*2)).toFixed(2));
+    const k=Math.min(1,Math.max(0,(T-1.8)/2.2));
+    y+=k*k*200;op=1-k;rot=k*8;sc=-10+k*40;
+    if(T>1.8&&T<4.2)for(let i=0;i<4;i++){const el=mk('circle',{r:1.5+Math.random()*1.5},$('grains'));parts.push({el,x:x+(Math.random()-.5)*120,y:y-80+Math.random()*200,vx:(Math.random()-.5)*30,vy:20+Math.random()*40,t:0,life:1.8})}
+    $('clock').setAttribute('opacity',(.5*(1-Math.min(1,T/4))+.15).toFixed(2));
+  }
+  $('cronos').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);$('cronos').setAttribute('opacity',op.toFixed(2));
+  $('scythe').setAttribute('transform',`translate(78,30) rotate(${sc.toFixed(1)})`);
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.vy+=120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1));p.el.setAttribute('opacity',(1-p.t/p.life).toFixed(2));if(p.t>p.life){p.el.remove();parts.splice(i,1)}}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=300;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.5));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

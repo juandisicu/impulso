@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerbero</title>
+<style>
+html,body{margin:0;height:100%;background:#1a0b0b;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Cerbero en las puertas del Hades">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140606"/><stop offset=".6" stop-color="#3a0f0a"/><stop offset="1" stop-color="#7a2410"/></linearGradient>
+ <radialGradient id="lava" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a52"/><stop offset="1" stop-color="#2a2026"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<rect y="300" width="400" height="300" fill="url(#lava)"/>
+<!-- puertas del Hades -->
+<g fill="#1c0a08" stroke="#3a1a12" stroke-width="2">
+ <path d="M60,470 L60,170 Q200,80 340,170 L340,470Z"/>
+</g>
+<g stroke="#4a2418" stroke-width="5"><path d="M110,470 L110,150 M160,470 L160,125 M200,470 L200,118 M240,470 L240,125 M290,470 L290,150"/></g>
+<g fill="#4a2418"><path d="M104,150 L110,132 L116,150Z M154,125 L160,107 L166,125Z M194,118 L200,100 L206,118Z M234,125 L240,107 L246,125Z M284,150 L290,132 L296,150Z"/></g>
+<g id="flames"></g>
+<path d="M0,470 Q200,450 400,470 L400,600 L0,600Z" fill="#1a0806"/>
+<g id="chain" opacity="0" fill="none" stroke="#c9c2b0" stroke-width="4"></g>
+<g id="lyre" opacity="0" transform="translate(40,400)"><path d="M-16,30 Q-24,-10 -10,-30 M16,30 Q24,-10 10,-30 M-14,-24 L14,-24 M-16,30 L16,30" stroke="#e8b33a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-6,-24 L-6,30 M0,-24 L0,30 M6,-24 L6,30" stroke="#fff2c8" stroke-width="1.2"/></g>
+<g id="notes" fill="#ffe08a"></g>
+<g id="dog" transform="translate(200,380)">
+ <ellipse cx="0" cy="92" rx="110" ry="12" fill="#000" opacity=".5"/>
+ <!-- cola de serpiente -->
+ <path id="tail" d="" stroke="#2e4a2a" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <!-- cuerpo -->
+ <path d="M-80,10 Q-90,-40 -40,-50 L40,-50 Q90,-40 80,10 Q70,50 50,56 L-50,56 Q-70,50 -80,10Z" fill="url(#fur)" stroke="#ff7a3a" stroke-width="2" stroke-opacity=".55"/>
+ <path d="M-70,40 L-74,90 L-56,90 L-52,46Z M-34,52 L-36,92 L-20,92 L-18,54Z M34,52 L36,92 L20,92 L18,54Z M70,40 L74,90 L56,90 L52,46Z" fill="#1a1316"/>
+ <path d="M-78,88 h26 M-40,90 h24 M18,90 h24 M54,88 h26" stroke="#bfb6a6" stroke-width="3"/>
+ <path d="M-50,-40 Q0,-30 50,-40" stroke="#5a1a14" stroke-width="5" fill="none"/>
+ <g fill="#c9a06a"><circle cx="-30" cy="-36" r="3"/><circle cx="0" cy="-32" r="3"/><circle cx="30" cy="-36" r="3"/></g>
+ <g id="heads"></g>
+</g>
+<g id="zzz" fill="#fff2c8" font-family="sans-serif" font-weight="800"></g>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#ff7a1a" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search), FIN=Q.get('fin')==='1', FIGHT=Q.get('fight')==='1';
+let HP=+(Q.get('hp')??1), HURT=0;
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.35;H[(Math.random()*3)|0].bark=.4}}});
+// tres cabezas
+const H=[-1,0,1].map((s,i)=>{
+  const g=mk('g',{},$('heads'));
+  const neck=mk('path',{fill:'url(#fur)'},g);
+  const hd=mk('g',{},g);
+  mk('path',{d:'M-22,-6 Q-24,-30 0,-32 Q24,-30 22,-6 Q20,10 0,12 Q-20,10 -22,-6Z',fill:'#463840',stroke:'#ff7a3a','stroke-width':1.5,'stroke-opacity':.6},hd);
+  mk('path',{d:'M-20,-22 L-30,-46 L-10,-28Z M20,-22 L30,-46 L10,-28Z',fill:'#18110f'},hd);
+  const jaw=mk('path',{d:'',fill:'#3a0e0e'},hd);
+  mk('path',{d:'M-14,4 Q0,14 14,4 L12,18 Q0,30 -12,18Z',fill:'#2a2024'},hd);
+  mk('ellipse',{cx:0,cy:20,rx:6,ry:4,fill:'#0a0608'},hd);
+  const eyes=[-9,9].map(x=>mk('ellipse',{cx:x,cy:-10,rx:4,ry:3,fill:'#ff5a1a'},hd));
+  const lids=[-9,9].map(x=>mk('path',{d:'',stroke:'#0a0608','stroke-width':2.5,fill:'none'},hd));
+  const teeth=mk('path',{d:'',fill:'#efe6d2'},hd);
+  return {s,g,neck,hd,jaw,eyes,lids,teeth,ph:i*2.1,bark:0,sleep:0};
+});
+const flames=[];for(let i=0;i<9;i++){flames.push(mk('path',{fill:i%2?'#ff9a2a':'#ff5a1a',opacity:.85},$('flames')))}
+const S={t:0,next:2}, D={t:0}, parts=[];
+// cadena
+for(let i=0;i<14;i++)mk('ellipse',{cx:110+i*12,cy:0,rx:7,ry:4},$('chain'));
+function note(){const el=mk('text',{'font-size':18},$('notes'));el.textContent='♪';parts.push({el,x:50,y:370,vx:40+Math.random()*30,vy:-20-Math.random()*20,t:0,life:2.2})}
+function z(x,y){const el=mk('text',{'font-size':14},$('zzz'));el.textContent='z';parts.push({el,x,y,vx:8,vy:-18,t:0,life:2})}
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{H.forEach(h=>h.bark=.5);$('flash').setAttribute('opacity','.25')});
+let CAM=null,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const t=calm?0:S.t;
+  flames.forEach((f,i)=>{const x=30+i*42,h=20+Math.sin(t*8+i*1.7)*8+Math.sin(t*13+i)*4;f.setAttribute('d',`M${x-10},472 Q${x-12},${472-h*.6} ${x},${472-h} Q${x+12},${472-h*.6} ${x+10},472Z`)});
+  if(!FIN&&!FIGHT&&!calm){S.next-=dt;if(S.next<=0){H[(Math.random()*3)|0].bark=.5;S.next=1.2+Math.random()*1.8}}
+  if(FIGHT){HURT=Math.max(0,HURT-dt);if(!calm){S.next-=dt;if(S.next<=0){H[(Math.random()*3)|0].bark=.4;S.next=2+Math.random()*2}}}
+  let sleepN=FIGHT?(HP<.34?2:HP<.67?1:0):0;
+  if(FIN){D.t+=dt;const T=D.t;$('lyre').setAttribute('opacity',Math.min(1,T*1.5).toFixed(2));
+    if(Math.random()<dt*3&&T<5)note();
+    H.forEach((h,i)=>{h.sleep=Math.min(1,Math.max(0,(T-.8-i*.8)/.8))});
+    if(T>3.6){$('chain').setAttribute('opacity',Math.min(1,(T-3.6)*2).toFixed(2))}
+    if(T>3&&Math.random()<dt*2.5)z(200+(Math.random()-.5)*120,300);
+  } else H.forEach((h,i)=>{const want=i===0?sleepN>=1:i===2?sleepN>=2:0;h.sleep+=((want?.75:0)-h.sleep)*Math.min(1,dt*3)});
+  const shake=HURT>0?Math.sin(S.t*60)*HURT*14:0, breath=calm?0:Math.sin(t*2)*2;
+  $('dog').setAttribute('transform',`translate(${(200+shake).toFixed(1)},${(380+breath+(FIN?H[1].sleep*14:0)).toFixed(1)})`);
+  // cola
+  let td='M70,0';for(let k=1;k<=8;k++){td+=` L${(70+k*9).toFixed(1)},${(-k*7+Math.sin(t*4-k*.8)*6).toFixed(1)}`}$('tail').setAttribute('d',td);
+  $('chain').setAttribute('transform',`translate(0,${(380+50).toFixed(0)})`);
+  H.forEach(h=>{
+    h.bark=Math.max(0,h.bark-dt);
+    const sl=h.sleep, open=Math.max(0,Math.sin(Math.min(1,h.bark/.4)*Math.PI))*(1-sl);
+    const bx=h.s*52, by=-58+Math.abs(h.s)*6, hx=bx+h.s*14+Math.sin(t*1.6+h.ph)*4*(1-sl), hy=by-38+Math.cos(t*1.3+h.ph)*4*(1-sl)+sl*46;
+    h.neck.setAttribute('d',`M${bx-18},${by+20} Q${(bx+hx)/2-16},${(by+hy)/2} ${hx-12},${hy+4} L${hx+12},${hy+4} Q${(bx+hx)/2+16},${(by+hy)/2} ${bx+18},${by+20}Z`);
+    h.hd.setAttribute('transform',`translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${(h.s*10+sl*h.s*30+(h.s===0?sl*20:0)).toFixed(1)})`);
+    const jy=14+open*14;
+    h.jaw.setAttribute('d',`M-13,8 L13,8 L11,${jy+6} Q0,${jy+12} -11,${jy+6}Z`);
+    h.teeth.setAttribute('d',open>.2?`M-10,12 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l2,4`:'');
+    h.eyes.forEach(e=>{e.setAttribute('ry',(3*(1-sl)+.2).toFixed(1));e.setAttribute('fill',open>.2?'#ffd04a':'#ff5a1a')});
+    h.lids.forEach((l,j)=>{const x=j?9:-9;l.setAttribute('d',sl>.6?`M${x-5},-10 Q${x},-6 ${x+5},-10`:'')});
+    if(open>.6&&Math.random()<dt*6&&!FIN){const el=mk('circle',{r:3,fill:'#ff8a2a'},$('flames'));parts.push({el,x:200+shake+hx,y:380+hy+30,vx:(Math.random()-.5)*40,vy:20+Math.random()*30,t:0,life:.6,fire:1})}
+  });
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.el.tagName==='text'){p.el.setAttribute('x',p.x.toFixed(1));p.el.setAttribute('y',p.y.toFixed(1))}else{p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1))}
+    p.el.setAttribute('opacity',Math.max(0,1-p.t/p.life).toFixed(2));if(p.t>p.life){p.el.remove();parts.splice(i,1)}}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt).toFixed(2));
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=360;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.5));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

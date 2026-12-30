@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tifón</title>
+<style>
+html,body{margin:0;height:100%;background:#10131c;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Tifón en la cima del Olimpo">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1020"/><stop offset=".6" stop-color="#2a2f48"/><stop offset="1" stop-color="#4a3a3a"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5a8a"/><stop offset="1" stop-color="#3a2a4a"/></linearGradient>
+ <linearGradient id="snake" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f6a4a"/><stop offset="1" stop-color="#1f3a2a"/></linearGradient>
+ <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5a4a"/><stop offset="1" stop-color="#2a221a"/></linearGradient>
+ <radialGradient id="eye"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<g id="clouds" fill="#3a3f58"></g>
+<!-- templos del Olimpo -->
+<path d="M0,500 L60,430 L120,470 L200,420 L280,465 L340,425 L400,480 L400,600 L0,600Z" fill="#2a2530"/>
+<g fill="#c9c2b0" opacity=".8"><rect x="40" y="440" width="4" height="20"/><rect x="50" y="440" width="4" height="20"/><rect x="60" y="440" width="4" height="20"/><path d="M36,440 L68,440 L52,430Z"/><rect x="330" y="436" width="4" height="20"/><rect x="340" y="436" width="4" height="20"/><rect x="350" y="436" width="4" height="20"/><path d="M326,436 L358,436 L342,426Z"/></g>
+<g id="ty" transform="translate(200,330)">
+ <!-- alas -->
+ <path id="wingL" d="" fill="#2a1f34" stroke="#5a4a6a" stroke-width="2"/>
+ <path id="wingR" d="" fill="#2a1f34" stroke="#5a4a6a" stroke-width="2"/>
+ <!-- piernas de serpiente -->
+ <path id="legL" d="" stroke="url(#snake)" stroke-width="22" fill="none" stroke-linecap="round"/>
+ <path id="legR" d="" stroke="url(#snake)" stroke-width="22" fill="none" stroke-linecap="round"/>
+ <!-- torso -->
+ <path d="M-52,-60 Q0,-76 52,-60 L40,50 Q0,62 -40,50Z" fill="url(#skin)" stroke="#2a1a34" stroke-width="2"/>
+ <path d="M-24,-40 Q-12,-30 -2,-40 M2,-40 Q12,-30 24,-40 M-16,-8 Q0,-2 16,-8 M-14,14 Q0,20 14,14" stroke="#2a1a34" stroke-width="2" fill="none"/>
+ <!-- brazos con cabezas de serpiente en las manos -->
+ <path id="armL" d="" stroke="url(#skin)" stroke-width="18" fill="none" stroke-linecap="round"/>
+ <path id="armR" d="" stroke="url(#skin)" stroke-width="18" fill="none" stroke-linecap="round"/>
+ <!-- cabeza -->
+ <g id="head" transform="translate(0,-92)">
+  <path d="M-26,0 Q-28,-34 0,-36 Q28,-34 26,0 Q22,26 0,30 Q-22,26 -26,0Z" fill="url(#skin)" stroke="#2a1a34" stroke-width="2"/>
+  <path d="M-24,-20 Q-40,-50 -30,-70 Q-24,-44 -12,-32Z M24,-20 Q40,-50 30,-70 Q24,-44 12,-32Z" fill="#1a1222"/>
+  <path d="M-26,-6 Q-34,-40 -10,-38 M26,-6 Q34,-40 10,-38" stroke="#1a1222" stroke-width="6" fill="none"/>
+  <circle id="e1" cx="-10" cy="-6" r="10" fill="url(#eye)"/><circle id="e2" cx="10" cy="-6" r="10" fill="url(#eye)"/>
+  <path id="mouth" d="M-12,14 L12,14 L8,22 L-8,22Z" fill="#3a0a0a"/>
+  <path d="M-10,14 l3,4 l3,-4 l3,4 l3,-4 l3,4 l3,-4" stroke="#efe6d2" stroke-width="1.5" fill="none"/>
+ </g>
+</g>
+<g id="fire"></g>
+<g id="bolts" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linejoin="round"></g>
+<!-- el monte Etna que Zeus le lanza encima -->
+<g id="etna" transform="translate(200,-200)"><path d="M-160,130 L-40,-40 L-16,-30 L0,-50 L16,-30 L40,-40 L160,130Z" fill="url(#mtn)" stroke="#1a140e" stroke-width="3"/><path d="M-16,-30 L0,-50 L16,-30 Q0,-24 -16,-30Z" fill="#ff6a1a"/></g>
+<g id="smoke" fill="#5a5560"></g>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#fff6c8" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search), FIN=Q.get('fin')==='1', FIGHT=Q.get('fight')==='1';
+let HP=+(Q.get('hp')??1), HURT=0;
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.3;bolt()}}});
+const CL=[];for(let i=0;i<6;i++)CL.push(mk('ellipse',{cx:i*80,cy:80+(i%3)*40,rx:90,ry:22,opacity:.7},$('clouds')));
+const S={t:0,roar:0,next:2}, D={t:0}, parts=[];
+// rayo de Zeus que cae sobre Tifón
+function bolt(){const tx=200+(Math.random()-.5)*80;let x=tx+(Math.random()-.5)*120,y=40,d=`M${x.toFixed(0)},${y}`;while(y<300){x+=(tx-x)*.25+(Math.random()-.5)*30;y+=28;d+=` L${x.toFixed(0)},${y}`}
+  const el=mk('path',{d},$('bolts'));parts.push({el,t:0,life:.35,kind:'bolt'});$('flash').setAttribute('opacity','.5')}
+function smoke(x,y){const el=mk('circle',{r:8},$('smoke'));parts.push({el,x,y,vx:(Math.random()-.5)*20,vy:-30-Math.random()*20,t:0,life:2.5,kind:'smoke'})}
+function fire(x,y,dx){const el=mk('circle',{r:4,fill:Math.random()<.5?'#ffb03a':'#ff5a1a'},$('fire'));parts.push({el,x,y,vx:dx*(60+Math.random()*60),vy:40+Math.random()*40,t:0,life:.8,kind:'fire'})}
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{S.roar=1;bolt()});
+const snakeLine=(x0,y0,x1,y1,amp,ph,t)=>{let d=`M${x0},${y0}`;for(let k=1;k<=10;k++){const f=k/10,px=x0+(x1-x0)*f,py=y0+(y1-y0)*f,nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1,w=Math.sin(f*6-t*3+ph)*amp*f;d+=` L${(px+nx/L*w).toFixed(1)},${(py+ny/L*w).toFixed(1)}`}return d};
+let CAM=null,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;const t=calm?0:S.t;
+  CL.forEach((c,i)=>c.setAttribute('cx',(((t*(8+i*3)+i*90)%560)-80).toFixed(1)));
+  if(!FIN&&!FIGHT&&!calm){S.next-=dt;if(S.next<=0){S.roar=1;if(Math.random()<.6)bolt();S.next=3+Math.random()*2}}
+  S.roar=Math.max(0,S.roar-dt*.8);HURT=Math.max(0,HURT-dt);
+  const r=Math.sin(Math.min(1,S.roar)*Math.PI);
+  let x=200,y=330,rot=0,flap=Math.sin(t*2.2)*14,op=1;
+  y+=calm?0:Math.sin(t*1.4)*6;
+  if(FIGHT){x+=HURT>0?Math.sin(S.t*60)*HURT*14:0;const w=1-HP;y+=w*20;rot=w*-6;flap*=1-w*.6}
+  if(FIN){D.t+=dt;const T=D.t;
+    if(T<1.2&&Math.random()<dt*6)bolt();
+    const k=Math.min(1,Math.max(0,(T-1.2)/1));
+    $('etna').setAttribute('transform',`translate(200,${(-200+k*k*600).toFixed(0)})`);
+    if(k>=1&&!D.hit){D.hit=1;$('flash').setAttribute('opacity','.8');for(let i=0;i<10;i++)smoke(120+Math.random()*160,420)}
+    if(D.hit){op=0;if(Math.random()<dt*4)smoke(200,355)}
+    else{rot=-k*10;flap=40*Math.sin(T*10)}
+  }
+  $('ty').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);$('ty').setAttribute('opacity',op);
+  $('wingL').setAttribute('d',`M-40,-56 Q-120,${(-140-flap).toFixed(0)} -190,${(-90-flap*1.4).toFixed(0)} Q-150,-70 -170,-30 Q-120,-40 -120,0 Q-80,-30 -40,-20Z`);
+  $('wingR').setAttribute('d',`M40,-56 Q120,${(-140-flap).toFixed(0)} 190,${(-90-flap*1.4).toFixed(0)} Q150,-70 170,-30 Q120,-40 120,0 Q80,-30 40,-20Z`);
+  $('legL').setAttribute('d',snakeLine(-20,40,-110,160,14,0,t));$('legR').setAttribute('d',snakeLine(20,40,110,160,14,2,t));
+  const ar=-r*30;
+  $('armL').setAttribute('d',snakeLine(-50,-54,-120,-40+ar,8,1,t));$('armR').setAttribute('d',snakeLine(50,-54,120,-40+ar,8,3,t));
+  $('head').setAttribute('transform',`translate(0,-92) rotate(${(Math.sin(t*1.3)*4).toFixed(1)})`);
+  $('mouth').setAttribute('d',r>.2?`M-13,12 L13,12 L9,${(22+r*10).toFixed(0)} L-9,${(22+r*10).toFixed(0)}Z`:'M-12,14 L12,14 L8,22 L-8,22Z');
+  const er=10+r*8+(FIGHT?(1-HP)*-4:0);$('e1').setAttribute('r',er.toFixed(1));$('e2').setAttribute('r',er.toFixed(1));
+  if(r>.5&&!FIN&&Math.random()<dt*20){fire(x,y-70,(Math.random()-.5)*2)}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;
+    if(p.kind==='bolt')p.el.setAttribute('opacity',(1-p.t/p.life).toFixed(2));
+    else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1));p.el.setAttribute('opacity',(.8*(1-p.t/p.life)).toFixed(2));if(p.kind==='smoke')p.el.setAttribute('r',(8+p.t*14).toFixed(1))}
+    if(p.t>p.life){p.el.remove();parts.splice(i,1)}}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=290;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.5));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

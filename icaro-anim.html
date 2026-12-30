@@ -98,7 +98,11 @@ const TOTAL=ALL.length;
 const wavePath=(y,amp,len)=>{let d=`M-${len*2},${y}`;for(let x=-len*2;x<800;x+=len)d+=` q${len/4},-${amp} ${len/2},0 t${len/2},0`;return d};
 mk('path',{d:wavePath(500,4,40)},$('w1'));mk('path',{d:wavePath(540,4,60)},$('w1'));
 mk('path',{d:wavePath(520,5,50)},$('w2'));mk('path',{d:wavePath(570,6,70)},$('w2'));
-const S={y:380,T:380,heat:0,lost:0,state:'fly',boost:0,phase:0,rot:0,vy:0,wait:0,auto:3,greedy:0};
+const FIN=/fin=1/.test(location.search), FIGHT=/fight=1/.test(location.search);
+let HP=+(new URLSearchParams(location.search).get('hp')??1);
+// en la pelea, la app avisa cuánta vida le queda: cada golpe lo sube hacia el sol
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){S.boost=1}}});
+const S={y:FIN?260:FIGHT?400-(1-HP)*270:380,T:FIN?140:380,heat:FIN?60:FIGHT?(1-HP)*92:0,lost:0,state:'fly',boost:0,phase:0,rot:0,vy:0,wait:0,auto:FIN||FIGHT?99:3,greedy:0};
 const hero=$('hero'),wl=$('wl'),wr=$('wr'),loose=$('loose'),drops=$('drops'),splash=$('splash');
 const parts=[];
 function up(){
@@ -111,7 +115,7 @@ function reset(){
   ALL.forEach(f=>f.el.style.display='');
   splash.innerHTML='';
 }
-$('stage').addEventListener('click',()=>{S.auto=6;up()});
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{S.auto=6;up()});
 function dropFeather(){
   const left=ALL.filter(f=>f.el.style.display!=='none');if(!left.length)return;
   const f=left[(Math.random()*left.length)|0];f.el.style.display='none';
@@ -128,6 +132,7 @@ function doSplash(){
   for(let i=0;i<3;i++)mk('ellipse',{cx:200,cy:452,rx:4,ry:1.5,fill:'none',stroke:'#fff3c4','stroke-width':2,'data-d':i*.25},splash);
   for(let i=0;i<10;i++){const el=mk('circle',{r:2.5,fill:'#cfeef5'},drops);parts.push({el,x:200,y:450,vx:(Math.random()-.5)*120,vy:-90-Math.random()*80,t:0,kind:'s'})}
 }
+let CAM=null;
 let last=performance.now(),wt=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;wt+=dt;
@@ -139,7 +144,9 @@ function frame(now){
     $('w2').setAttribute('transform',`translate(${-(wt*9)%50},0)`);
   }
   // piloto automático: vuela tranquilo y a veces se vuelve ambicioso y sube hacia el sol
-  if(!calm){
+  if(FIGHT&&S.state==='fly'){S.T=400-(1-HP)*270;S.heat+=((1-HP)*92-S.heat)*Math.min(1,dt*3)}
+  if(FIN&&S.state==='fly'){S.T=140;S.heat=Math.min(100,S.heat+dt*25)}
+  if(!calm&&!FIN&&!FIGHT){
     S.auto-=dt;
     if(S.auto<=0){
       if(S.state==='fly'){ if(!S.greedy&&Math.random()<.3)S.greedy=1; up(); S.auto=S.greedy?.5:1.4+Math.random()*1.4; }
@@ -149,10 +156,10 @@ function frame(now){
   }
   let flapA=0,bob=0,sway=0;
   if(S.state==='fly'){
-    S.T=Math.min(430,S.T+7*dt);
+    if(!FIGHT)S.T=Math.min(430,S.T+7*dt);
     S.y+=(S.T-S.y)*Math.min(1,dt*2.2);
     const hot=Math.max(0,(330-S.y)/200);
-    S.heat=Math.max(0,Math.min(100,S.heat+(hot>0?hot*26:-9)*dt));
+    if(!FIGHT)S.heat=Math.max(0,Math.min(100,S.heat+(hot>0?hot*26:-9)*dt));
     const want=Math.floor(S.heat/100*TOTAL*.8);
     while(S.lost<want){dropFeather();S.lost++}
     if(S.heat>45&&Math.random()<dt*S.heat/25)waxDrop();
@@ -186,6 +193,9 @@ function frame(now){
     else{p.vy+=(p.kind==='s'?300:200)*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1))}
     if(p.y>(p.kind==='f'?470:600)||(p.kind==='s'&&p.t>1.2)){p.el.remove();parts.splice(i,1)}
   }
+  // en la pelea el panel es ancho: la cámara sigue al personaje
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=S.y-22;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.55));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -235,7 +235,16 @@ const NORSE = [
    start:'¡Soy Thor, hijo de Odín! Solo quien tenga hombros de acero puede levantar mi martillo. ¿Eres digno?',
    mid:'¡Ja! Ya cruzaste el Bifröst. Los gigantes empiezan a temblar.', low:'¡La serpiente de Midgard te espera! ¡Levanta ese martillo!',
    win:'¡Eres digno! El Mjölnir se levanta en tus manos.', lose:'El martillo no se movió. Vuelve cuando tus hombros sean de acero.',
-   taunt:['¡Más alto!','¡Por Asgard!','Siente el trueno','¡Los hombros arden, sigue!']}
+   taunt:['¡Más alto!','¡Por Asgard!','Siente el trueno','¡Los hombros arden, sigue!']},
+  {mode:'sleipnir', clock:true, emom:true, name:'El Galope de Sleipnir', short:'Galope de Sleipnir', kind:'Cada minuto', img:'img/sleipnir.jpg', c:'#8a6db8', pos:'center 35%', rest:0, word:'Pata',
+   names:['Primera pata','Segunda pata','Tercera pata','Cuarta pata','Quinta pata','Sexta pata','Séptima pata','Octava pata'],
+   groups:Array.from({length:8}, () => ({limit:60, ex:[['flexiones',5,'Galope'],['sentadilla',8,'Salto'],['escaladores',10,'Carrera']]})),
+   desc:'Sleipnir, el caballo de Odín, tiene 8 patas, y cada pata es un minuto. Al empezar cada minuto haces 5 flexiones, 8 sentadillas y 10 escaladores. Si terminas antes, descansas lo que queda del minuto. Si se acaba el minuto y no terminaste, Sleipnir te tumba. Son 8 minutos en total.',
+   btn:'Montar a Sleipnir',
+   start:'Soy Odín, padre de todos. Mi caballo Sleipnir tiene ocho patas. ¿Puedes seguirle el galope durante ocho minutos?',
+   mid:'Cuatro patas ya galopan contigo. Sleipnir te mira con respeto.', low:'¡Las últimas patas! Los cuervos de Odín vuelan sobre ti.',
+   win:'Domaste a Sleipnir. Odín te deja cabalgar por los nueve mundos.', lose:'Sleipnir galopó más rápido que tú y te tumbó. Vuelve a intentarlo.',
+   taunt:['¡Galopa!','El minuto corre','Más rápido que el viento','Ocho patas, ningún descanso']}
 ];
 const EXTRA = [MORFEO,
   {mode:'curl21', name:'Los 21 de bíceps', short:'Los 21', kind:'Reto de brazos', img:'img/ares.jpg', c:'#d6336c', pos:'center 45%', rest:45, word:'Serie',
@@ -279,7 +288,7 @@ const BOSSES = [
    mid:'Mis alas se derriten… ¡pero tus piernas también!', low:'¡El sol quema! No… ¡no puede ser!',
    win:'Volé demasiado alto sin esfuerzo. Tú subiste paso a paso. Me venciste.', lose:'Lo sabía. Te quedaste en el suelo.',
    taunt:['¿Eso es todo?','Desde aquí arriba te ves cansado','Más rápido, mortal']},
-  {name:'Medusa', dungeon:'La cueva de las estatuas', xp:100, img:'img/medusa.jpg', c:'#2f9e6b', plan:[30,15,15,45], rest:30,
+  {name:'Medusa', dungeon:'La cueva de las estatuas', xp:100, img:'img/medusa.jpg', anim:'medusa-anim.html', c:'#2f9e6b', plan:[30,15,15,45], rest:30,
    start:'Mírame a los ojos y quédate quieto para siempre.',
    mid:'¿Todavía te mueves? Mis serpientes están nerviosas.', low:'¡Deja de moverte! ¡Así no puedo convertirte en piedra!',
    win:'El movimiento… mi única debilidad. Ganaste.', lose:'Otra estatua para mi jardín.',
@@ -435,6 +444,10 @@ function planGrid(steps, F, mini){
   return `<div class="plan">${steps.map((st,i) => { const cls = F ? (i < F.round ? 'done' : i === F.round ? 'now' : '') : ''; return `<div class="${cls}"><b>${st.t}${st.ex==='plancha'?'s':''}</b><span>${mini ? 'Serie ' + (i+1) : EX[st.ex].n}</span></div>`; }).join('')}</div>`;
 }
 function zeusGrid(){
+  if (F.who.emom) { const st = F.steps[F.round], base = F.steps.findIndex(x => x.rung === st.rung);
+    return `<p class="mute" style="margin:0 0 6px">Pata ${st.rung + 1} de 8 · ${'🐴'.repeat(0)}${Array.from({length:8}, (_, i) => `<b style="color:${i === st.rung ? 'var(--gold)' : i < st.rung ? 'var(--ok)' : 'inherit'}">●</b>`).join(' ')}</p>
+  <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? 'Te queda de este minuto' : 'El minuto empieza con el 3, 2, 1'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : 60}</b><span class="mute"> segundos</span></div>
+  <div class="plan" style="grid-template-columns:repeat(3,minmax(0,1fr))">${F.steps.slice(base, base + 3).map((x, j) => { const i = base + j; return `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}"><b>${x.t}</b><span>${EX[x.ex].n}</span></div>`; }).join('')}</div>`; }
   if (F.who.clock) { const st = F.steps[F.round]; return `<p class="mute" style="margin:0 0 6px">${F.who.word} ${st.rung + 1} de ${F.steps.length}: <b style="color:var(--gold)">${F.who.names[st.rung]}</b></p>
   <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? 'Tiempo que te queda' : 'El reloj empieza cuando la cámara te vea en plancha'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : st.limit}</b><span class="mute"> s para ${st.t} escaladores</span></div>
   <div class="plan" style="grid-template-columns:repeat(6,minmax(0,1fr))">${F.steps.map((x, i) => `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}"><b>${x.t}</b><span>${x.limit}s</span></div>`).join('')}</div>`; }
@@ -569,16 +582,25 @@ function hit(n){
   if (!F.half && left <= H/2) { F.half = true; say(b.mid); }
   else if (!F.quarter && left <= H/4) { F.quarter = true; say(b.low); }
   else if (exNow() !== 'plancha' && F.count % 4 === 0 && F.count < tgt()) say(b.taunt[(F.count/4) % b.taunt.length | 0]);
+  try { $('#fanim')?.contentWindow?.postMessage({hp:(H - F.dmg)/H, hit:true}, '*'); } catch {}
   const im = $('#fimg'); if (im) { im.classList.add('hit'); setTimeout(() => im.classList.remove('hit'), 140); }
   try { navigator.vibrate?.(30); } catch {}
   if (F.count >= tgt()) nextRound(); else paintFight();
 }
 function nextRound(){
+  const keepEnd = F.stepEnd;
   F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null; C.cdEnd = 0;
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
   F.rest = prev.rest ?? bossNow().rest; F.restEnd = Date.now() + F.rest*1000;
+  if (F.who.emom) {
+    // cada minuto: si terminas antes, descansas lo que queda del minuto; el siguiente minuto empieza solo
+    const st = F.steps[F.round];
+    if (st.rung === prev.rung) { F.stepEnd = keepEnd; F.rest = 0; say(`¡Ahora ${st.t} ${EX[st.ex].n.toLowerCase()}! El minuto sigue corriendo.`); }
+    else { F.rest = Math.max(1, Math.ceil((keepEnd - Date.now())/1000)); F.restEnd = Date.now() + F.rest*1000; say(`¡Pata ${prev.rung + 1} de 8 lista! Descansa lo que queda del minuto.`); }
+    return render();
+  }
   if (F.who.multi) { const st = F.steps[F.round]; say(prev.rest ? `¡Pasaste ${F.who.names[prev.rung]}! Ahora: ${F.who.names[st.rung]}.` : `${st.lbl}: ${st.t} ${st.ex === 'plancha' ? 'segundos de plancha' : EX[st.ex].n.toLowerCase()}.`); return render(); }
   if (F.who.tide) { const st = F.steps[F.round]; say(prev.rest ? `Pasó la ola. Viene una de ${TIDE[st.rung]}…` : st.ex === 'plancha' ? `¡Bajo el agua! Aguanta ${st.t} segundos en plancha.` : `¡La espuma! ${st.t} jumping jacks.`); return render(); }
   if (F.who.zeus) { say(prev.rest ? `¡Escalón de ${prev.rung} listo! Ahora ${tgt()} de cada uno.` : `Ahora ${tgt()} ${EX[exNow()].n.toLowerCase()}. ¡Sin parar!`); return render(); }
@@ -617,7 +639,7 @@ function vResult(){
   }
   const {i, won, line} = S.result, b = BOSSES[i], nx = BOSSES[i+1];
   $('#ttl').textContent = won ? '¡Victoria!' : 'Huiste'; $('#sub').textContent = won ? `Venciste a ${b.name}` : `${b.name} sigue en pie`;
-  return `<div class="hero" style="--bc:${b.c}"><img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}"><div class="shade"></div><div class="txt"><h1>${won ? 'Derrotado' : esc(b.name) + ' gana'}</h1></div></div>
+  return `<div class="hero" style="--bc:${b.c}">${won && b.anim ? `<iframe src="${b.anim}?fin=1" title="Derrota de ${esc(b.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? 'Derrotado' : esc(b.name) + ' gana'}</h1></div></div>
   <div class="say">“${esc(line)}”</div>
   ${won && nx ? `<p>Desbloqueaste a <b>${esc(nx.name)}</b>. Racha: ${streak()} ${streak()===1?'día':'días'}.</p>` : won ? '<p>Venciste a todos los jefes del Olimpo. Eres leyenda.</p>' : '<p>Lo que hiciste cuenta para tu racha. Vuelve cuando quieras.</p>'}
   <button class="main" data-act="done" style="width:100%">${won && nx ? 'Ver a ' + esc(nx.name) : 'Continuar'}</button>`;
@@ -630,6 +652,7 @@ function vFight(){
   <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h3>${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h3>${b.zeus ? `<div class="mute">Tiempo <b id="ztime">${mmss((Date.now()-F.t0)/1000)}</b></div>` : ''}
     <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.mini || b.zeus ? 'Falta' : 'Vida'}</span><b id="fhp">${H - F.dmg} / ${H}</b></div>
     <div class="bar" style="height:16px"><i id="fbar" style="width:${(H-F.dmg)/H*100}%;background:${b.c}"></i></div></div></div>
+  ${b.anim ? `<iframe id="fanim" src="${b.anim}?fight=1&hp=${((H - F.dmg)/H).toFixed(3)}" title="${esc(b.name)}" style="display:block;width:100%;height:230px;border-radius:16px;margin-top:10px;border:2px solid ${b.c}"></iframe>` : ''}
   <div class="say" id="fsay">“${esc(F.said)}”</div>
   ${F.who.zeus ? zeusGrid() : planGrid(F.steps, F, F.who.mini)}
   ${resting ? `
@@ -851,7 +874,7 @@ function loop(){
         if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); }
       } else C.msg = 'Prepárate…';
     }
-    else if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
+    else if (START[0]) { C.armT = C.armT || now; if (F.who.emom && F.stepEnd && now - C.armT > 250) { C.armed = true; C.phase = 'up'; C.msg = '¡Sigue!'; } else if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }

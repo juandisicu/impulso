@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medusa</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1a14;overflow:hidden}
+.stage{position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Medusa en su cueva">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <radialGradient id="cave" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#2f5a45"/><stop offset=".55" stop-color="#16301f"/><stop offset="1" stop-color="#070f0a"/></radialGradient>
+ <radialGradient id="eyeg"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#d8ff5a"/><stop offset="1" stop-color="#d8ff5a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fc48a"/><stop offset="1" stop-color="#55804a"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b4a8"/><stop offset="1" stop-color="#6e6a60"/></linearGradient>
+ <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2a5e"/><stop offset="1" stop-color="#21122b"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#cave)"/>
+<!-- estalactitas -->
+<path d="M0,40 L400,40 L400,70 L380,70 L372,118 L362,70 L330,70 L322,96 L312,70 L250,70 L244,132 L236,70 L170,70 L160,104 L150,70 L96,70 L88,140 L80,70 L40,70 L32,100 L24,70 L0,70Z" fill="#081109"/>
+<!-- suelo -->
+<path d="M0,470 Q100,450 200,462 Q300,450 400,470 L400,600 L0,600Z" fill="#0b160f"/>
+<!-- estatuas de piedra (víctimas) -->
+<g id="statues" fill="url(#stone)" stroke="#4d4a43" stroke-width="1.5">
+ <g transform="translate(52,392)"><circle cx="0" cy="-58" r="11"/><path d="M-13,-46 Q0,-50 13,-46 L10,0 L4,0 L3,40 L-3,40 L-4,0 L-10,0Z"/><path d="M-13,-44 L-30,-70 L-25,-73 L-8,-48Z"/><path d="M13,-44 L26,-20 L21,-17 L9,-38Z"/><rect x="-20" y="40" width="40" height="12"/></g>
+ <g transform="translate(348,398) scale(-1,1)"><circle cx="0" cy="-58" r="11"/><path d="M-13,-46 Q0,-50 13,-46 L10,0 L4,0 L3,40 L-3,40 L-4,0 L-10,0Z"/><path d="M-13,-44 L-22,-14 L-16,-12 L-8,-40Z"/><path d="M13,-44 L32,-58 L34,-52 L12,-36Z"/><rect x="-20" y="40" width="40" height="12"/><path d="M28,-70 L40,-46" stroke-width="3"/></g>
+</g>
+<g id="victim" opacity="1">
+ <g transform="translate(300,452)">
+  <circle id="vh" cx="0" cy="-70" r="9" fill="#c98a5a"/>
+  <path id="vb" d="M-10,-60 L10,-60 L8,-22 L-8,-22Z" fill="#7a3b22"/>
+  <path id="vl" d="M-7,-22 L-12,0 M7,-22 L12,0" stroke="#c98a5a" stroke-width="5" stroke-linecap="round"/>
+  <path id="va" d="M-10,-56 L-22,-40 M10,-56 L20,-74" stroke="#c98a5a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M20,-74 L26,-92" stroke="#ddd" stroke-width="2"/>
+ </g>
+</g>
+<!-- Medusa -->
+<g id="med" transform="translate(200,300)">
+ <path d="M-46,40 Q-70,120 -86,200 L86,200 Q70,120 46,40 Q0,56 -46,40Z" fill="url(#robe)"/>
+ <path d="M-30,44 Q0,70 30,44" fill="none" stroke="#e8b33a" stroke-width="3"/>
+ <rect x="-10" y="18" width="20" height="26" fill="#6f9a5f"/>
+ <g id="snakesBack"></g>
+ <ellipse cx="0" cy="-6" rx="34" ry="40" fill="url(#skin)"/>
+ <path d="M-18,-18 Q-10,-24 -3,-18 M3,-18 Q10,-24 18,-18" stroke="#24331c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <circle id="halo1" cx="-11" cy="-8" r="16" fill="url(#eyeg)" opacity=".5"/>
+ <circle id="halo2" cx="11" cy="-8" r="16" fill="url(#eyeg)" opacity=".5"/>
+ <ellipse cx="-11" cy="-8" rx="6" ry="4" fill="#f2ff9a"/><ellipse cx="11" cy="-8" rx="6" ry="4" fill="#f2ff9a"/>
+ <rect x="-12" y="-11" width="2" height="6" fill="#16200e"/><rect x="10" y="-11" width="2" height="6" fill="#16200e"/>
+ <path d="M0,-4 Q-3,6 0,9" stroke="#3f6235" stroke-width="2" fill="none"/>
+ <path id="mouth" d="M-10,18 Q0,22 10,18" stroke="#2a1018" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <g id="snakesFront"></g>
+</g>
+<g id="shield" transform="translate(-80,360)" opacity="0"><circle r="46" fill="#b9862e" stroke="#7a5216" stroke-width="5"/><circle r="34" fill="#e9c46a" opacity=".85"/><circle r="34" fill="#fff6cc" opacity=".35" id="shine"/><path d="M-20,-20 Q-4,-30 14,-22" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>
+<path id="beam" d="" stroke="#e6ff6a" stroke-width="5" opacity="0" fill="none" stroke-linecap="round"/>
+<g id="cracks" opacity="0" stroke="#2b2924" stroke-width="2" fill="none"><path d="M200,262 L194,280 L204,296 L196,318"/><path d="M182,290 L170,302"/><path d="M214,284 L228,300 L224,312"/></g>
+<rect id="flash" x="0" y="0" width="400" height="600" fill="#d8ff5a" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg', $=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// serpientes que salen de la cabeza
+const SN=[];
+const angles=[-160,-140,-120,-100,-80,-60,-40,-20,-150,-110,-70,-30,-90];
+angles.forEach((a,i)=>{
+  const front=i>=8, g=$(front?'snakesFront':'snakesBack');
+  const body=mk('path',{fill:'none',stroke:i%2?'#3f7a3a':'#5c9a3f','stroke-width':front?6:7,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  const belly=mk('path',{fill:'none',stroke:'#c7d96a','stroke-width':1.6,'stroke-linecap':'round',opacity:.7},g);
+  const head=mk('ellipse',{rx:7,ry:4.5,fill:i%2?'#356b31':'#4f8a36'},g);
+  const tongue=mk('path',{stroke:'#d63a3a','stroke-width':1.4,fill:'none'},g);
+  const eye=mk('circle',{r:1.2,fill:'#f2ff9a'},g);
+  SN.push({a:a*Math.PI/180,len:(front?44:62)+((i*37)%20),ph:i*1.3,sp:1.4+(i%3)*.35,body,belly,head,tongue,eye,front});
+});
+const FIN=/fin=1/.test(location.search), FIGHT=/fight=1/.test(location.search), D={t:0,stone:0};
+let HP=+(new URLSearchParams(location.search).get('hp')??1), HURT=0;
+// en la pelea: cada golpe la hace retroceder y la piedra le va subiendo por el cuerpo
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.hp==='number'){HP=Math.max(0,Math.min(1,d.hp));if(d.hit){HURT=.35;S.gaze=Math.max(S.gaze,.4)}}});
+const S={t:0,gaze:0,next:FIN?99:FIGHT?3:4,stone:0,stoneT:0};
+function gaze(){ if(S.gaze<=0){S.gaze=1.2; if(S.stone===0){S.stone=1;S.stoneT=0}} }
+if(!FIN&&!FIGHT)$('stage').addEventListener('click',()=>{gaze();S.next=6});
+let CAM=null;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
+  let t=calm?0:S.t;
+  if(FIN){
+    // derrota: el escudo de Perseo refleja su mirada y Medusa se vuelve piedra
+    D.t+=dt; const T=D.t;
+    const sx=Math.min(1,Math.max(0,(T-.3)/1)); $('shield').setAttribute('transform',`translate(${(-80+sx*170).toFixed(1)},360) rotate(${(-20+sx*20).toFixed(0)})`); $('shield').setAttribute('opacity',sx>0?'1':'0');
+    if(T>1.6&&T<1.7&&S.gaze<=0)S.gaze=1.2;
+    const bo=T>1.7&&T<3.2?Math.min(1,(T-1.7)*3)*(1-Math.max(0,(T-2.7)*2)):0;
+    $('beam').setAttribute('d','M189,292 L90,360 L195,292'); $('beam').setAttribute('opacity',bo.toFixed(2));
+    D.stone=Math.min(1,Math.max(0,(T-2.2)/1.4));
+    if(D.stone>0){ D.frozen=D.frozen??S.t; t=D.frozen+(S.t-D.frozen)*(1-D.stone)*.3 }
+    $('cracks').setAttribute('opacity',Math.min(1,Math.max(0,(T-3.8)*2)).toFixed(2));
+    if(T>4.6){const k=Math.min(1,(T-4.6)/1.2); $('med').style.opacity=(1-k).toFixed(2); $('cracks').style.opacity=(1-k).toFixed(2); D.drop=k*k*160}
+  }
+  for(const s of SN){
+    const r0=s.front?30:34, bx=Math.cos(s.a)*r0*.95, by=Math.sin(s.a)*r0*1.1-6;
+    const ux=Math.cos(s.a), uy=Math.sin(s.a), px=-uy, py=ux;
+    const pts=[];
+    for(let k=0;k<=12;k++){
+      const f=k/12, w=Math.sin(f*5-t*s.sp*3+s.ph)*(3+f*12)*(S.gaze>0?1.6:1);
+      pts.push([bx+ux*s.len*f+px*w, by+uy*s.len*f+py*w]);
+    }
+    const d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+    s.body.setAttribute('d',d); s.belly.setAttribute('d',d);
+    const [hx,hy]=pts[12],[qx,qy]=pts[11], ang=Math.atan2(hy-qy,hx-qx);
+    s.head.setAttribute('cx',hx.toFixed(1));s.head.setAttribute('cy',hy.toFixed(1));
+    s.head.setAttribute('transform',`rotate(${(ang*180/Math.PI).toFixed(0)},${hx.toFixed(1)},${hy.toFixed(1)})`);
+    s.eye.setAttribute('cx',(hx+Math.cos(ang)*2-Math.sin(ang)*2).toFixed(1));s.eye.setAttribute('cy',(hy+Math.sin(ang)*2+Math.cos(ang)*2).toFixed(1));
+    const flick=Math.sin(t*9+s.ph)>.4||S.gaze>0, tl=flick?9:0;
+    const tx=hx+Math.cos(ang)*7, ty=hy+Math.sin(ang)*7, ex=tx+Math.cos(ang)*tl, ey=ty+Math.sin(ang)*tl;
+    s.tongue.setAttribute('d',tl?`M${tx.toFixed(1)},${ty.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} M${ex.toFixed(1)},${ey.toFixed(1)} l${(Math.cos(ang+.5)*3).toFixed(1)},${(Math.sin(ang+.5)*3).toFixed(1)} M${ex.toFixed(1)},${ey.toFixed(1)} l${(Math.cos(ang-.5)*3).toFixed(1)},${(Math.sin(ang-.5)*3).toFixed(1)}`:'');
+  }
+  // respiración y mirada
+  if(FIGHT){HURT=Math.max(0,HURT-dt); D.stone=(1-HP)*.65}
+  const bob=calm||(FIN&&D.stone)?0:Math.sin(S.t*1.3)*4;
+  const shake=HURT>0?Math.sin(S.t*60)*HURT*14:0;
+  $('med').setAttribute('transform',`translate(${(200+shake).toFixed(1)},${(300+bob+(D.drop||0)).toFixed(1)})`);
+  if(FIN||FIGHT){const k=D.stone, mix=(a,b)=>{const p=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'};
+    $('med').style.filter=k?`grayscale(${k}) brightness(${1+k*.15})`:''; }
+  if(!calm){S.next-=dt;if(S.next<=0){gaze();S.next=6+Math.random()*3}}
+  if(S.gaze>0){S.gaze-=dt}
+  const gz=Math.max(0,S.gaze);
+  const hs=.5+gz*.8+Math.sin(S.t*3)*.08;
+  $('halo1').setAttribute('opacity',Math.min(1,hs).toFixed(2));$('halo2').setAttribute('opacity',Math.min(1,hs).toFixed(2));
+  $('halo1').setAttribute('r',(16+gz*20).toFixed(1));$('halo2').setAttribute('r',(16+gz*20).toFixed(1));
+  $('flash').setAttribute('opacity',(gz>.9?(gz-.9)*1.6:0).toFixed(2));
+  $('mouth').setAttribute('d',gz>0?'M-10,17 Q0,26 10,17':'M-10,18 Q0,22 10,18');
+  // el guerrero se vuelve piedra y luego reaparece
+  if(S.stone){
+    S.stoneT+=dt; const k=Math.min(1,S.stoneT/1.2);
+    const col=(a,b)=>{const p=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'};
+    $('vh').setAttribute('fill',col('#c98a5a','#a9a49a'));$('vb').setAttribute('fill',col('#7a3b22','#8f8a80'));
+    $('vl').setAttribute('stroke',col('#c98a5a','#a9a49a'));$('va').setAttribute('stroke',col('#c98a5a','#a9a49a'));
+    if(S.stoneT>4){$('victim').setAttribute('opacity',Math.max(0,1-(S.stoneT-4)).toFixed(2))}
+    if(S.stoneT>5.5){S.stone=0;S.stoneT=0;['vh','vl','va'].forEach(i=>$(i).setAttribute(i==='vh'?'fill':'stroke','#c98a5a'));$('vb').setAttribute('fill','#7a3b22');$('victim').setAttribute('opacity','1')}
+  }
+  // en la pelea el panel es ancho: la cámara sigue al personaje
+  if(FIGHT){const sv=document.querySelector('svg'),w=sv.clientWidth||1,h=sv.clientHeight||1,vis=Math.min(520,400*h/w),fy=290;
+    const vy=Math.max(40,Math.min(560-vis,fy-vis*.55));CAM=CAM==null?vy:CAM+(vy-CAM)*Math.min(1,dt*3);sv.setAttribute('viewBox',`0 ${CAM.toFixed(1)} 400 ${vis.toFixed(1)}`)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

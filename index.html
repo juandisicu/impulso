@@ -339,7 +339,9 @@ function weekRun(i){
   return n;
 }
 const xpOk = i => i === 0 || weekRun(i) >= WEEK_DAYS || docs.get('settings')?.open?.includes(i);
-const unlocked = i => beatenPrev(i) && xpOk(i);
+// Vista previa (Juan, 2026-12-30): todos los jefes abiertos para ver cómo se ve todo. Poner en false para volver a las reglas.
+const PREVIEW = true;
+const unlocked = i => PREVIEW || (beatenPrev(i) && xpOk(i));
 function xpCard(){
   const i = current(), b = BOSSES[i];
   if (i === 0 || wins().has(i) || unlocked(i)) return '';
@@ -460,7 +462,7 @@ function vJefes(){
   const tries = fights().filter(f => f.boss === i && !f.won).length;
   $('#ttl').textContent = beaten ? 'Revancha' : 'Tu próximo jefe';
   $('#sub').textContent = allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`;
-  const locked = !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
+  const locked = !PREVIEW && !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
   return `
   <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${WEEK_KM} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
@@ -508,7 +510,7 @@ function vMini(){
 function vMapa(){
   const w = wins();
   $('#ttl').textContent = 'Mazmorras'; $('#sub').textContent = `${w.size} de ${BOSSES.length} jefes vencidos`;
-  return `<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees, ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
+  return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees, ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 function privacyCard(){
   return `<div class="card" id="privacidad"><h3>Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h3>

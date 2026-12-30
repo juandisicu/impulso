@@ -154,7 +154,7 @@ const MINIS = [
 const ZEUS_EX = ['flexiones','sentadilla','escaladores'];
 const zeusSteps = () => { const out = []; for (let n = 10; n >= 1; n--) ZEUS_EX.forEach((ex, j) => out.push({ex, t:n, rung:n, rest: j === 2 ? 15 : 0})); out.at(-1).rest = 0; return out; };
 const zeusRuns = () => fights().filter(f => f.mode === 'zeus' && f.won).map(f => f.secs).sort((a,b) => a - b);
-const ZEUS = {name:'El Test de Zeus', zeus:true, img:'img/zeus.jpg', c:'#e8b33a', rest:15,
+const ZEUS = {name:'El Test de Zeus', zeus:true, img:'img/zeus.jpg', anim:'zeus-anim.html', c:'#e8b33a', rest:15,
   start:'Mortal, demuestra tu fuerza: 10 flexiones, 10 sentadillas y 10 escaladores. Luego 9, luego 8… hasta 1.',
   mid:'Vas a mitad del monte Olimpo. No te detengas.', low:'¡Siento tu fuerza! Ya casi llegas a la cima.',
   win:'Pasaste mi prueba. Eres digno de sentarte en el Olimpo.', lose:'Vuelve cuando seas más fuerte. Zeus te espera.',
@@ -166,7 +166,7 @@ const TIDE = [3,5,7,9,7,5,3];
 const poseSteps = () => { const out = []; TIDE.forEach((n, w) => { out.push({ex:'burpees', t:n, rung:w, rest:0, lbl:'La ola rompe'}); out.push({ex:'jacks', t:2*n, rung:w, rest:0, lbl:'La espuma'}); out.push({ex:'plancha', t:3*n, rung:w, rest:20, lbl:'Bajo el agua'}); }); out.at(-1).rest = 0; return out; };
 const POSE_TOTAL = TIDE.reduce((a,n) => a + 6*n, 0);
 const poseRuns = () => fights().filter(f => f.mode === 'poseidon' && f.won).map(f => f.secs).sort((a,b) => a - b);
-const POSEIDON = {name:'La Marea de Poseidón', zeus:true, tide:true, img:'img/poseidon.jpg', c:'#1f7fb8', rest:20,
+const POSEIDON = {name:'La Marea de Poseidón', zeus:true, tide:true, img:'img/poseidon.jpg', anim:'poseidon-anim.html', c:'#1f7fb8', rest:20,
   start:'Soy el señor de los mares. Mis olas suben y bajan: 3, 5, 7, 9… y vuelven a bajar. ¿Aguantarás la marea?',
   mid:'La ola más alta ya pasó por encima de ti, y sigues aquí.', low:'La marea baja… pero mi tridente aún te espera.',
   win:'Sobreviviste a la marea. El mar te reconoce como hijo de Poseidón.', lose:'El mar se llevó tu fuerza. Vuelve con la próxima marea.',
@@ -178,7 +178,7 @@ const RIOS = ['Estigia','Aqueronte','Lete','Flegetonte','Cocito'];
 const ARES_N = [4,6,8,10,12];
 const ATENEA_T = [20,30,40,50,60];
 const GODS = [
-  {mode:'olimpo', clock:true, name:'La Subida al Olimpo', short:'Subida al Olimpo', kind:'Contrarreloj', img:'img/zeus.jpg', c:'#e8b33a', pos:'center 30%', rest:20, word:'Etapa',
+  {mode:'olimpo', anim:'olimpo-anim.html', clock:true, name:'La Subida al Olimpo', short:'Subida al Olimpo', kind:'Contrarreloj', img:'img/zeus.jpg', c:'#e8b33a', pos:'center 30%', rest:20, word:'Etapa',
    names:['Las faldas del monte','El bosque de las ninfas','Las rocas de Prometeo','El mar de nubes','La tormenta de rayos','El trono de Zeus'],
    groups:[[20,25],[30,35],[40,45],[50,55],[60,65],[70,75]].map(([n, lim], i) => ({limit:lim, ex:[['escaladores', n, ['Empieza a subir','Entre los árboles','Donde encadenaron a Prometeo','Sobre las nubes','Esquiva los rayos','La cima'][i]]]})),
    desc:'Escala el monte Olimpo a punta de escaladores, contra el reloj. Son 6 etapas: 20 escaladores en 25 segundos, luego 30 en 35, 40 en 45… hasta 70 en 75 en el trono de Zeus. Si se acaba el tiempo, te caes del monte. El reloj empieza cuando la cámara te ve en posición. 20 segundos entre etapas.',
@@ -187,7 +187,7 @@ const GODS = [
    mid:'Ya pasaste las nubes. Desde aquí se ve el mundo de los mortales.', low:'¡Mis rayos caen a tu alrededor! El trono está cerca.',
    win:'Llegaste a la cima del Olimpo. Zeus te abre las puertas.', lose:'Se acabó el tiempo y rodaste montaña abajo. El Olimpo sigue esperando.',
    taunt:['¡Más rápido!','El reloj corre','No mires abajo','Sube, sube, sube']},
-  {mode:'hades', name:'El Descenso al Hades', short:'Descenso al Hades', kind:'Prueba de aguante', img:'img/hades.jpg', c:'#7a3fb8', pos:'center 15%', rest:20, word:'Río',
+  {mode:'hades', anim:'hades-anim.html', name:'El Descenso al Hades', short:'Descenso al Hades', kind:'Prueba de aguante', img:'img/hades.jpg', c:'#7a3fb8', pos:'center 15%', rest:20, word:'Río',
    names:RIOS, groups:RIOS.map(r => ({ex:[['sentadilla',16,'Bajar al río'],['flexiones',8,'Cruzar con Caronte'],['plancha',40,'Aguantar en la orilla']]})),
    desc:'Cruzas los cinco ríos del inframundo: Estigia, Aqueronte, Lete, Flegetonte y Cocito. En cada río: 16 sentadillas, 8 flexiones y 40 segundos de plancha. 20 segundos entre ríos.',
    btn:'Bajar al inframundo',
@@ -195,7 +195,7 @@ const GODS = [
    mid:'Ya cruzaste la mitad de mis ríos. Las almas te miran con envidia.', low:'Cocito ya se ve… pero las sombras no te dejarán salir tan fácil.',
    win:'Saliste del inframundo con vida. Hasta Cerbero te respeta.', lose:'Te quedas en mi reino. Las sombras te dan la bienvenida.',
    taunt:['Las almas no descansan','Caronte espera su moneda','El frío del Estigia te sube por las piernas','Cerbero huele tu miedo']},
-  {mode:'ares', name:'La Furia de Ares', short:'Furia de Ares', kind:'Prueba de guerra', img:'img/ares.jpg', c:'#b8322a', pos:'center 20%', rest:10, word:'Batalla',
+  {mode:'ares', anim:'ares-anim.html', name:'La Furia de Ares', short:'Furia de Ares', kind:'Prueba de guerra', img:'img/ares.jpg', c:'#b8322a', pos:'center 20%', rest:10, word:'Batalla',
    names:ARES_N.map((n, i) => ['Primera sangre','Choque de escudos','La carga','El asedio','Batalla final'][i]),
    groups:ARES_N.map(n => ({ex:[['burpees',n,'Al ataque'],['flexiones',n,'Escudo arriba'],['escaladores',2*n,'Carga']]})),
    desc:'Cinco batallas cada vez más duras. En cada una haces burpees, flexiones y el doble de escaladores: 4, 6, 8, 10 y 12. Solo 10 segundos entre batallas: la guerra no espera.',
@@ -204,7 +204,7 @@ const GODS = [
    mid:'Sigues en pie después de tres batallas. Me empiezas a caer bien.', low:'¡La batalla final se acerca! ¡Pelea como un espartano!',
    win:'Eres un guerrero de verdad. Ares te da un lugar en su ejército.', lose:'Huiste del campo de batalla. La guerra no perdona.',
    taunt:['¡Más rápido, soldado!','La guerra no espera','¡Al ataque!','Los cobardes descansan']},
-  {mode:'atenea', name:'La Estrategia de Atenea', short:'Estrategia de Atenea', kind:'Prueba de control', img:'img/atenea.jpg', c:'#3f8f8a', pos:'center 10%', rest:15, word:'Lección',
+  {mode:'atenea', anim:'atenea-anim.html', name:'La Estrategia de Atenea', short:'Estrategia de Atenea', kind:'Prueba de control', img:'img/atenea.jpg', c:'#3f8f8a', pos:'center 10%', rest:15, word:'Lección',
    names:['La lanza','El escudo','La lechuza','La égida','El Partenón'],
    groups:ATENEA_T.map(t => ({ex:[['sentadilla',10,'Firme como columna'],['jacks',20,'Despliega las alas'],['plancha',t,'El escudo']]})),
    desc:'Cinco lecciones de la diosa de la sabiduría. En cada una: 10 sentadillas, 20 jumping jacks y una plancha que crece: 20, 30, 40, 50 y 60 segundos. 15 segundos entre lecciones. Controla tu respiración.',
@@ -214,7 +214,7 @@ const GODS = [
    win:'Tienes fuerza y cabeza. Atenea te protege con su égida.', lose:'Te faltó paciencia. La sabiduría se gana lección a lección.',
    taunt:['Respira con calma','Control antes que velocidad','La lechuza te observa','Piensa en cada movimiento']}
 ];
-const MORFEO = {mode:'morfeo', warm:true, name:'El Calentamiento de Morfeo', short:'Calentamiento de Morfeo', kind:'Calentamiento', img:'img/morfeo.jpg', c:'#7b6fd0', pos:'center', rest:10, word:'Fase',
+const MORFEO = {mode:'morfeo', anim:'morfeo-anim.html', warm:true, name:'El Calentamiento de Morfeo', short:'Calentamiento de Morfeo', kind:'Calentamiento', img:'img/morfeo.jpg', c:'#7b6fd0', pos:'center', rest:10, word:'Fase',
   names:['El despertar','Entre sueños','Abre los ojos'],
   groups:[
     {ex:[['jacks',15,'Sacude el sueño'],['sentadilla',8,'Despacio, sin rebotar'],['plancha',15,'Respira']]},
@@ -227,7 +227,7 @@ const MORFEO = {mode:'morfeo', warm:true, name:'El Calentamiento de Morfeo', sho
   win:'Tu cuerpo está despierto y listo. Ahora sí: ve a pelear.', lose:'Volviste a dormirte. Calentar te protege de lesiones, inténtalo otra vez.',
   taunt:['Respira profundo','Sin prisa','Muévete suave','Siente cada músculo']};
 const NORSE = [
-  {mode:'thor', name:'El Desafío de Thor', short:'Desafío de Thor', kind:'Hombros', img:'img/thor.jpg', c:'#3a7bd5', pos:'center 25%', rest:30, word:'Ronda',
+  {mode:'thor', anim:'thor-anim.html', name:'El Desafío de Thor', short:'Desafío de Thor', kind:'Hombros', img:'img/thor.jpg', c:'#3a7bd5', pos:'center 25%', rest:30, word:'Ronda',
    names:['El salón de Asgard','El puente Bifröst','La tierra de los gigantes','La serpiente de Midgard'],
    groups:[[10,10,5],[12,12,6],[14,14,7],[16,16,8]].map(([p, l, k]) => ({ex:[['press',p,'Alza el Mjölnir'],['laterales',l,'Desata el trueno'],['pica',k,'Golpe del martillo']]})),
    desc:'Desafío de hombros del dios del trueno. Son 4 rondas, cada una más dura. En cada una haces press de hombros (empuja las manos sobre la cabeza), elevaciones laterales (brazos abiertos hasta los hombros) y flexiones en pica (en V invertida). Empieza con 10, 10 y 5 y termina con 16, 16 y 8. 30 segundos entre rondas. Puedes usar botellas de agua para el press y las elevaciones. Para el press y las elevaciones ponte de frente a la cámara, y para la pica de lado.',
@@ -236,7 +236,7 @@ const NORSE = [
    mid:'¡Ja! Ya cruzaste el Bifröst. Los gigantes empiezan a temblar.', low:'¡La serpiente de Midgard te espera! ¡Levanta ese martillo!',
    win:'¡Eres digno! El Mjölnir se levanta en tus manos.', lose:'El martillo no se movió. Vuelve cuando tus hombros sean de acero.',
    taunt:['¡Más alto!','¡Por Asgard!','Siente el trueno','¡Los hombros arden, sigue!']},
-  {mode:'sleipnir', clock:true, emom:true, name:'El Galope de Sleipnir', short:'Galope de Sleipnir', kind:'Cada minuto', img:'img/sleipnir.jpg', c:'#8a6db8', pos:'center 35%', rest:0, word:'Pata',
+  {mode:'sleipnir', anim:'sleipnir-anim.html', clock:true, emom:true, name:'El Galope de Sleipnir', short:'Galope de Sleipnir', kind:'Cada minuto', img:'img/sleipnir.jpg', c:'#8a6db8', pos:'center 35%', rest:0, word:'Pata',
    names:['Primera pata','Segunda pata','Tercera pata','Cuarta pata','Quinta pata','Sexta pata','Séptima pata','Octava pata'],
    groups:Array.from({length:8}, () => ({limit:60, ex:[['flexiones',5,'Galope'],['sentadilla',8,'Salto'],['escaladores',10,'Carrera']]})),
    desc:'Sleipnir, el caballo de Odín, tiene 8 patas, y cada pata es un minuto. Al empezar cada minuto haces 5 flexiones, 8 sentadillas y 10 escaladores. Si terminas antes, descansas lo que queda del minuto. Si se acaba el minuto y no terminaste, Sleipnir te tumba. Son 8 minutos en total.',
@@ -488,9 +488,11 @@ function warmCard(){
   const g = MORFEO, n = godRuns('morfeo').length, today = fights().some(f => f.mode === 'morfeo' && f.won && f.date === dkey());
   return `<div class="card" style="border-color:${g.c};margin-top:14px;display:flex;gap:12px;align-items:center"><img src="${g.img}" alt="Morfeo" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div class="grow"><b>${g.name}</b><div class="mute">${today ? 'Ya calentaste hoy ✓' : 'Haz esto antes de pelear para no lesionarte · 3-4 min'}${n ? ` · ${n} ${n === 1 ? 'vez' : 'veces'}` : ''}</div></div><button data-god="morfeo" style="background:${g.c};border-color:${g.c};color:#fff">Calentar</button></div>`;
 }
+// imagen o animación de la tarjeta de una prueba
+const godMedia = (g, alt, pos) => g.anim ? `<iframe src="${g.anim}" title="${esc(alt)}" style="display:block;width:100%;aspect-ratio:16/10;border:0"></iframe>` : `<img src="${g.img}" alt="${esc(alt)}" style="aspect-ratio:16/9;object-position:${pos}">`;
 function vNorte(){
   $('#ttl').textContent = 'Dioses nórdicos'; $('#sub').textContent = 'Desafíos de Asgard';
-  return NORSE.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:14px"><img src="${g.img}" alt="${esc(g.name)}" style="aspect-ratio:16/9;object-position:${g.pos}"><div class="shade"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  return NORSE.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:14px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">${g.desc}</p>
   ${planGrid(g.steps().slice(0, 3))}
   <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('') + `<p class="mute" style="margin-top:18px">Pronto: más dioses de Asgard.</p>`;
@@ -499,13 +501,13 @@ function vMini(){
   $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Pruebas de los dioses y retos de un solo ejercicio';
   const zr = zeusRuns(), pr = poseRuns();
   return `${warmCard()}<h2 style="margin-top:14px">Pruebas de los dioses</h2>
-  <div class="hero" style="--bc:#e8b33a"><img src="img/zeus.jpg" alt="Zeus" style="aspect-ratio:16/9;object-position:center 30%"><div class="shade"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  <div class="hero" style="--bc:#e8b33a">${godMedia(ZEUS, 'Zeus', 'center 30%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">10 flexiones, 10 sentadillas y 10 escaladores. Luego 9 de cada uno, luego 8… hasta 1. Sin descanso entre ejercicios, y 15 segundos entre escalones. Gana el mejor tiempo.</p>
   <button class="gold" data-act="zeus" style="width:100%;min-height:60px;font-size:20px">Aceptar el Test de Zeus</button>
-  <div class="hero" style="--bc:#1f7fb8;margin-top:22px"><img src="img/poseidon.jpg" alt="Poseidón" style="aspect-ratio:16/9;object-position:center 20%"><div class="shade"></div><div class="txt"><span class="lvl">Prueba de resistencia</span><h1 style="margin-top:6px">La Marea de Poseidón</h1><span class="mute" style="color:#ddd">${pr.length ? `Mejor tiempo: ${mmss(pr[0])} · ${pr.length} ${pr.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
+  <div class="hero" style="--bc:#1f7fb8;margin-top:22px">${godMedia(POSEIDON, 'Poseidón', 'center 20%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Prueba de resistencia</span><h1 style="margin-top:6px">La Marea de Poseidón</h1><span class="mute" style="color:#ddd">${pr.length ? `Mejor tiempo: ${mmss(pr[0])} · ${pr.length} ${pr.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
   <p style="margin:0 0 10px">Siete olas que suben y bajan: 3, 5, 7, 9, 7, 5 y 3. En cada ola haces burpees (la ola rompe), el doble de jumping jacks (la espuma) y aguantas en plancha 3 segundos por cada burpee (bajo el agua). 20 segundos entre olas.</p>
   <button class="main" data-act="poseidon" style="width:100%;min-height:60px;font-size:20px;background:#1f7fb8;border-color:#1f7fb8">Enfrentar la marea</button>
-  ${GODS.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:22px"><img src="${g.img}" alt="${esc(g.name)}" style="aspect-ratio:16/9;object-position:${g.pos}"><div class="shade"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
+  ${GODS.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:22px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
   <p style="margin:0 0 10px">${g.desc}</p>
   <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('')}
   <h2>Minijuegos</h2>
@@ -629,12 +631,12 @@ function vResult(){
   if (S.result.zeus) {
     const {won, line, secs, dmg, tide, mode} = S.result, g = godOf(mode), zr = g ? godRuns(mode) : tide ? poseRuns() : zeusRuns(), tot = g ? g.total : tide ? POSE_TOTAL : 165;
     if (g?.warm) { $('#ttl').textContent = won ? '¡Cuerpo despierto!' : g.name; $('#sub').textContent = won ? `Calentaste en ${mmss(secs)}` : 'Calentamiento sin terminar';
-      return `<div class="hero" style="--bc:${g.c}"><img src="${g.img}" alt=""><div class="shade"></div><div class="txt"><h1>${won ? 'Listo para pelear' : 'Sigue calentando'}</h1></div></div>
+      return `<div class="hero" style="--bc:${g.c}">${won && g.anim ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${g.img}" alt="">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? 'Listo para pelear' : 'Sigue calentando'}</h1></div></div>
       <div class="say">“${esc(line)}”</div>
       <button class="main" data-act="done" style="width:100%">Ir a pelear con mi jefe</button>
       <button class="ghost" data-god="morfeo" style="width:100%;margin-top:8px">Calentar otra vez</button>`; }
     $('#ttl').textContent = won ? '¡Prueba superada!' : g ? g.name : tide ? 'La Marea de Poseidón' : 'El Test de Zeus'; $('#sub').textContent = won ? `Tiempo: ${mmss(secs)}` : `Hiciste ${dmg} de ${tot}`;
-    return `<div class="hero" style="--bc:${g ? g.c : tide ? '#1f7fb8' : '#e8b33a'}"><img src="${g ? g.img : tide ? 'img/poseidon.jpg' : 'img/zeus.jpg'}" alt=""><div class="shade"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
+    return `<div class="hero" style="--bc:${g ? g.c : tide ? '#1f7fb8' : '#e8b33a'}">${(() => { const gg = g || (tide ? POSEIDON : ZEUS); return won && gg.anim ? `<iframe src="${gg.anim}?fin=1" title="${esc(gg.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${gg.img}" alt="">`; })()}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
     <div class="say">“${esc(line)}”</div>
     <button class="gold" ${g ? `data-god="${mode}"` : `data-act="${tide ? 'poseidon' : 'zeus'}"`} style="width:100%">Intentarlo otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver</button>`;

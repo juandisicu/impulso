@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poseidón</title>
+<style>html,body{margin:0;height:100%;background:#0b2a40;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Poseidón en el mar">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="s1" stop-color="#1a2a48"/><stop offset="1" id="s2" stop-color="#4a6a8a"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7fb8"/><stop offset="1" stop-color="#062038"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fc0c8"/><stop offset="1" stop-color="#4a7a88"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c99a2a"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<g id="rain" stroke="#a8c8e8" stroke-width="1.5" opacity=".5"></g>
+<path id="rainbow" d="M20,330 A180,180 0 0 1 380,330" fill="none" stroke-width="14" opacity="0" stroke="url(#rb)"/>
+<defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".25" stop-color="#ffd84a"/><stop offset=".5" stop-color="#5ad86a"/><stop offset=".75" stop-color="#4aa8ff"/><stop offset="1" stop-color="#a85aff"/></linearGradient></defs>
+<path id="waveBack" d="" fill="#155a88"/>
+<g id="pos" transform="translate(200,330)">
+ <!-- tridente -->
+ <g id="tri" transform="translate(56,-20)"><rect x="-3" y="-150" width="6" height="230" fill="url(#gold)"/><path d="M-26,-150 L-26,-186 L-20,-170 L-20,-156 L-3,-156 L-3,-196 L0,-210 L3,-196 L3,-156 L20,-156 L20,-170 L26,-186 L26,-150Z" fill="url(#gold)" stroke="#8a6a1a" stroke-width="1.5"/></g>
+ <path d="M-50,-46 Q0,-62 50,-46 L42,70 L-42,70Z" fill="url(#skin)" stroke="#2a4a58" stroke-width="2"/>
+ <path d="M-22,-28 Q-10,-18 -2,-28 M2,-28 Q10,-18 22,-28 M-14,6 Q0,12 14,6" stroke="#2a4a58" stroke-width="2" fill="none"/>
+ <path d="M-48,-40 Q-80,-10 -76,30 L-62,30 Q-64,-4 -36,-24Z" fill="url(#skin)"/><circle cx="-69" cy="34" r="9" fill="url(#skin)"/>
+ <path d="M48,-40 Q66,-30 60,-14 L50,-18 Q50,-26 36,-28Z" fill="url(#skin)"/><circle cx="56" cy="-16" r="9" fill="url(#skin)"/>
+ <g transform="translate(0,-78)">
+  <ellipse rx="22" ry="26" fill="url(#skin)"/>
+  <path id="hair" d="" fill="#e9f2f2"/>
+  <path d="M-24,0 Q-28,56 -6,70 Q0,58 6,70 Q28,56 24,0 Q14,18 0,16 Q-14,18 -24,0Z" fill="#e9f2f2"/>
+  <path d="M-14,-6 L-4,-3 M14,-6 L4,-3" stroke="#1a2a30" stroke-width="2.5"/>
+  <circle cx="-8" cy="0" r="2.4" fill="#0a4a6a"/><circle cx="8" cy="0" r="2.4" fill="#0a4a6a"/>
+  <path id="mouth" d="M-6,22 Q0,24 6,22" stroke="#4a6a6a" stroke-width="2" fill="none"/>
+  <path d="M-20,-24 L-14,-40 L-6,-28 L0,-44 L6,-28 L14,-40 L20,-24Z" fill="url(#gold)"/>
+ </g>
+</g>
+<path id="waveFront" d="" fill="url(#sea)"/>
+<path id="foam" d="" fill="none" stroke="#e9f6ff" stroke-width="3" opacity=".7"/>
+<g id="fx" fill="#e9f6ff"></g>
+<rect id="flash" width="400" height="600" fill="#e9f6ff" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const R=[];for(let i=0;i<40;i++)R.push(mk('line',{x1:0,y1:0,x2:-4,y2:14},$('rain')));
+let surge=0;
+K.onTap=()=>{surge=1};K.onHit=()=>{surge=Math.max(surge,.6);for(let i=0;i<5;i++){const el=mk('circle',{r:3},$('fx'));K.part({el,x:100+Math.random()*200,y:400,vx:(Math.random()-.5)*80,vy:-80-Math.random()*60,g:200,life:1})}};
+K.focusY=320;
+let nxt=3;
+const wave=(base,amp,len,ph,t)=>{let d=`M-20,600 L-20,${base}`;for(let x=-20;x<=420;x+=10){d+=` L${x},${(base+Math.sin(x/len+t*2+ph)*amp+Math.sin(x/(len*.6)-t*1.3)*amp*.4).toFixed(1)}`}return d+' L420,600Z'};
+K.update=(t,dt)=>{
+  // tormenta: en la pelea el mar se calma a medida que avanzas; en la victoria sale el arcoíris
+  let storm=1, rise=0, x=200;
+  if(!K.FIN&&!K.FIGHT){nxt-=dt;if(nxt<=0){surge=1;nxt=4+Math.random()*2}}
+  if(K.FIGHT){storm=.25+K.HP*.75;x+=K.hurt>0?Math.sin(K.t*50)*K.hurt*6:0}
+  if(K.FIN){const T=K.T;storm=Math.max(0,1-T/1.6);const k=K.ramp(T,1.2,2.4);$('rainbow').setAttribute('opacity',(k*.7).toFixed(2));
+    $('s1').setAttribute('stop-color',k>.4?'#7ab8e8':'#1a2a48');$('s2').setAttribute('stop-color',k>.4?'#f2e6c0':'#4a6a8a');
+    rise=-K.ramp(T,.3,1.3)*20; if(T>.3&&T<.5&&!K.f){K.f=1;$('flash').setAttribute('opacity','.6')}}
+  surge=Math.max(0,surge-dt*.7); const s=Math.sin(Math.min(1,surge)*Math.PI);
+  R.forEach((r,i)=>{const y=((t*400+i*53)%560)+40, xx=(i*37+t*60)%420;r.setAttribute('transform',`translate(${xx.toFixed(0)},${y.toFixed(0)})`);r.setAttribute('opacity',storm.toFixed(2))});
+  const amp=4+storm*12+s*16;
+  $('waveBack').setAttribute('d',wave(400-s*20,amp*.8,30,1,t));
+  $('waveFront').setAttribute('d',wave(430,amp,40,0,t));
+  let fd='M-20,430';for(let xx=-20;xx<=420;xx+=10)fd+=` L${xx},${(430+Math.sin(xx/40+t*2)*amp+Math.sin(xx/24-t*1.3)*amp*.4-2).toFixed(1)}`;$('foam').setAttribute('d',fd);
+  const bob=Math.sin(t*1.4)*6*storm;
+  $('pos').setAttribute('transform',`translate(${x.toFixed(1)},${(330+bob+rise-s*10).toFixed(1)})`);
+  $('tri').setAttribute('transform',`translate(56,-20) rotate(${(-s*25+(K.FIN?-K.ramp(K.T,.3,1)*15:0)).toFixed(1)})`);
+  let hd='M-24,-6';for(let k=0;k<=8;k++){const a=Math.PI+k*Math.PI/8;hd+=` L${(Math.cos(a)*30+Math.sin(t*3+k)*3*storm).toFixed(1)},${(Math.sin(a)*32-4).toFixed(1)}`}$('hair').setAttribute('d',hd+'Z');
+  $('mouth').setAttribute('d',K.FIN&&K.T>1.4?'M-8,20 Q0,28 8,20':s>.3?'M-8,20 Q0,28 8,20 Q0,24 -8,20Z':'M-6,22 Q0,24 6,22');
+  if(Math.random()<dt*storm*6){const el=mk('circle',{r:2},$('fx'));K.part({el,x:Math.random()*400,y:430,vy:-40,g:120,life:.6})}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+};
+</script>
+</body>
+</html>

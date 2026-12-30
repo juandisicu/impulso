@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zeus</title>
+<style>html,body{margin:0;height:100%;background:#1a2040;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Zeus en el Olimpo">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="s1" stop-color="#1c2350"/><stop offset="1" id="s2" stop-color="#5a6aa8"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffe07a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe07a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3b48a"/><stop offset="1" stop-color="#a87650"/></linearGradient>
+ <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#b9b4a8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c99a2a"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<g id="rays" opacity="0" stroke="#ffe9a0" stroke-width="18" opacity=".0"></g>
+<g id="clouds" fill="#dfe3f2"></g>
+<!-- templo del Olimpo -->
+<g transform="translate(200,250)" fill="#e9e4d6" stroke="#9a937f" stroke-width="1.5" opacity=".85">
+ <path d="M-120,-30 L0,-80 L120,-30Z"/><rect x="-125" y="-30" width="250" height="10"/>
+ <rect x="-110" y="-20" width="14" height="110"/><rect x="-70" y="-20" width="14" height="110"/><rect x="56" y="-20" width="14" height="110"/><rect x="96" y="-20" width="14" height="110"/>
+ <rect x="-130" y="90" width="260" height="12"/>
+</g>
+<!-- trono -->
+<g transform="translate(200,360)"><rect x="-60" y="-110" width="120" height="140" rx="10" fill="url(#gold)" stroke="#8a6a1a" stroke-width="2"/><rect x="-70" y="20" width="140" height="20" fill="#c99a2a"/></g>
+<g id="zeus" transform="translate(200,330)">
+ <path d="M-46,-40 Q0,-56 46,-40 L56,110 L-56,110Z" fill="url(#robe)" stroke="#8a857a" stroke-width="1.5"/>
+ <path d="M-46,-40 Q-10,20 40,110" stroke="#6a7ac8" stroke-width="10" fill="none" opacity=".8"/>
+ <path d="M-44,-34 Q-70,0 -62,34 L-48,34 Q-54,4 -32,-16Z" fill="url(#skin)"/><circle cx="-56" cy="38" r="9" fill="url(#skin)"/>
+ <!-- brazo derecho con el rayo -->
+ <g id="arm" transform="translate(40,-30)">
+  <path d="M0,0 Q30,-10 40,-50 L52,-46 Q44,0 6,14Z" fill="url(#skin)"/><circle cx="46" cy="-52" r="9" fill="url(#skin)"/>
+  <circle id="bglow" cx="46" cy="-92" r="30" fill="url(#glow)"/>
+  <path id="bolt" d="M52,-140 L38,-100 L50,-100 L36,-56 L58,-108 L46,-108 L60,-140Z" fill="#fff3a0" stroke="#e8b33a" stroke-width="2"/>
+ </g>
+ <g transform="translate(0,-72)">
+  <ellipse rx="22" ry="26" fill="url(#skin)"/>
+  <path d="M-24,-2 Q-30,54 0,64 Q30,54 24,-2 Q14,16 0,14 Q-14,16 -24,-2Z" fill="#eeeae2"/>
+  <path d="M-26,-6 Q-30,-34 0,-34 Q30,-34 26,-6 Q16,-20 0,-20 Q-16,-20 -26,-6Z" fill="#eeeae2"/>
+  <path id="brow" d="M-14,-6 L-4,-3 M14,-6 L4,-3" stroke="#3a2a20" stroke-width="2.5"/>
+  <circle cx="-8" cy="0" r="2.4" fill="#2a4a8a"/><circle cx="8" cy="0" r="2.4" fill="#2a4a8a"/>
+  <path id="mouth" d="M-6,20 Q0,22 6,20" stroke="#8a7a6a" stroke-width="2" fill="none"/>
+  <g id="crown" opacity="0" transform="translate(0,-60)"><path d="M-24,4 Q0,-10 24,4" stroke="#e8b33a" stroke-width="4" fill="none"/>
+   <g fill="#c9a83a"><ellipse cx="-20" cy="0" rx="5" ry="2.5" transform="rotate(-30,-20,0)"/><ellipse cx="-10" cy="-5" rx="5" ry="2.5" transform="rotate(-15,-10,-5)"/><ellipse cx="0" cy="-7" rx="5" ry="2.5"/><ellipse cx="10" cy="-5" rx="5" ry="2.5" transform="rotate(15,10,-5)"/><ellipse cx="20" cy="0" rx="5" ry="2.5" transform="rotate(30,20,0)"/></g></g>
+ </g>
+</g>
+<g id="aguila" transform="translate(320,140)"><path id="wing" d="" fill="#3a2a1a"/><circle cx="0" cy="-4" r="4" fill="#efe6d2"/></g>
+<g id="strikes" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linejoin="round"></g>
+<g id="fx"></g>
+<rect id="flash" width="400" height="600" fill="#fffbe0" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const CL=[];for(let i=0;i<7;i++)CL.push(mk('ellipse',{cx:i*70,cy:430+(i%3)*16,rx:80,ry:22,opacity:.9},$('clouds')));
+for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2;mk('line',{x1:200,y1:200,x2:200+Math.cos(a)*400,y2:200+Math.sin(a)*400},$('rays'))}
+let throwT=0;
+function strike(x){let px=x+(Math.random()-.5)*60,py=40,d=`M${px|0},${py}`;while(py<440){px+=(Math.random()-.5)*36;py+=34;d+=` L${px|0},${py}`}const el=mk('path',{d},$('strikes'));K.part({el,x:0,y:0,life:.3});$('flash').setAttribute('opacity','.45')}
+K.onTap=()=>{throwT=1;strike(80+Math.random()*240)};
+K.onHit=()=>{if(Math.random()<.5)strike(60+Math.random()*280)};
+K.focusY=260;
+let nxt=3;
+K.update=(t,dt)=>{
+  CL.forEach((c,i)=>c.setAttribute('cx',(((t*(5+i*2)+i*80)%560)-80).toFixed(1)));
+  const w=Math.sin(t*5)*12;$('wing').setAttribute('d',`M-26,${(w).toFixed(0)} Q-10,-10 0,0 Q10,-10 26,${(w).toFixed(0)} Q10,4 0,4 Q-10,4 -26,${w.toFixed(0)}Z`);
+  $('aguila').setAttribute('transform',`translate(${(320+Math.sin(t*.4)*40).toFixed(0)},${(140+Math.sin(t*.9)*10).toFixed(0)})`);
+  let armR=Math.sin(t*1.2)*5, glow=30+Math.sin(t*6)*4, x=200;
+  if(!K.FIN&&!K.FIGHT){nxt-=dt;if(nxt<=0){throwT=1;strike(80+Math.random()*240);nxt=4+Math.random()*2}}
+  if(K.FIGHT){const p=1-K.HP;glow=30+p*50+Math.sin(t*8)*6;armR=-p*20;x+=K.hurt>0?Math.sin(K.t*50)*K.hurt*6:0}
+  if(throwT>0){throwT-=dt*1.5;armR=-Math.sin((1-throwT)*Math.PI)*40}
+  if(K.FIN){const T=K.T;
+    // victoria: Zeus lanza el rayo al cielo, se abren las nubes y te da la corona de laurel
+    armR=-K.ramp(T,0,.6)*45; glow=30+K.ramp(T,0,1)*70;
+    if(T>1&&!K.thrown){K.thrown=1;for(let i=0;i<4;i++)setTimeout(()=>strike(60+Math.random()*280),i*120);$('flash').setAttribute('opacity','.9')}
+    $('bolt').setAttribute('opacity',T>1?'0':'1');
+    const k=K.ramp(T,1.2,2.6);$('rays').setAttribute('opacity',(k*.35).toFixed(2));$('rays').setAttribute('transform',`rotate(${(T*6).toFixed(1)},200,200)`);
+    $('s1').setAttribute('stop-color',k>.5?'#f2c66a':'#1c2350');$('s2').setAttribute('stop-color',k>.5?'#ffe9b0':'#5a6aa8');
+    const c=K.ramp(T,2.4,3.4);$('crown').setAttribute('opacity',c.toFixed(2));$('crown').setAttribute('transform',`translate(0,${(-60+c*30).toFixed(1)})`);
+    $('mouth').setAttribute('d',c>.5?'M-8,18 Q0,26 8,18':'M-6,20 Q0,22 6,20');
+    if(T>2.6&&Math.random()<dt*10){const el=mk('circle',{r:2.5,fill:'#ffe07a'},$('fx'));K.part({el,x:200+(Math.random()-.5)*200,y:60,vy:40+Math.random()*40,vx:(Math.random()-.5)*20,life:3})}
+  }
+  $('arm').setAttribute('transform',`translate(40,-30) rotate(${armR.toFixed(1)})`);
+  $('bglow').setAttribute('r',glow.toFixed(1));
+  $('zeus').setAttribute('transform',`translate(${x.toFixed(1)},330)`);
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+};
+</script>
+</body>
+</html>

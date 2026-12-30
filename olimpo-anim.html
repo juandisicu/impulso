@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subida al Olimpo</title>
+<style>html,body{margin:0;height:100%;background:#2a3a6a;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Subida al monte Olimpo">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98a2c"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient>
+ <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8a7a"/><stop offset="1" stop-color="#4a3e34"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffe07a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<circle id="sun" cx="300" cy="110" r="36" fill="#fff3c4"/><circle cx="300" cy="110" r="90" fill="url(#glow)" opacity=".5"/>
+<path d="M-20,560 L80,300 L130,350 L200,110 L270,330 L320,280 L420,560Z" fill="url(#mt)"/>
+<path d="M170,190 L200,110 L230,190 Q215,180 200,195 Q185,180 170,190Z" fill="#fff"/>
+<!-- templo en la cima -->
+<g transform="translate(200,108)" fill="#f4efe2" stroke="#9a937f" stroke-width="1"><path d="M-26,-6 L0,-20 L26,-6Z"/><rect x="-24" y="-6" width="48" height="3"/><rect x="-20" y="-3" width="4" height="18"/><rect x="-8" y="-3" width="4" height="18"/><rect x="4" y="-3" width="4" height="18"/><rect x="16" y="-3" width="4" height="18"/></g>
+<!-- sendero en zigzag con 6 etapas -->
+<path id="path" d="M60,520 L250,460 L120,400 L260,340 L150,280 L240,220 L200,130" fill="none" stroke="#e8d4a8" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<g id="marks"></g>
+<g id="clouds" fill="#fff4dc" opacity=".85"></g>
+<g id="bolts" fill="none" stroke="#fff6c8" stroke-width="3"></g>
+<!-- escalador -->
+<g id="hero"><circle cy="-30" r="6" fill="#c98a5a"/><path id="body" d="" stroke="#a8321e" stroke-width="5" stroke-linecap="round" fill="none"/><path id="limbs" d="" stroke="#c98a5a" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+<g id="flag" opacity="0" transform="translate(206,100)"><rect x="0" y="-40" width="2.5" height="40" fill="#5a3a20"/><path id="cloth" d="" fill="#e8b33a"/></g>
+<g id="fx"></g>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const P=$('path'), L=P.getTotalLength();
+const marks=[0,1,2,3,4,5,6].map(i=>{const pt=P.getPointAtLength(L*i/6);return mk('circle',{cx:pt.x,cy:pt.y,r:5,fill:'#fff3c4',stroke:'#8a6a1a','stroke-width':1.5},$('marks'))});
+const CL=[];for(let i=0;i<4;i++)CL.push(mk('ellipse',{cx:i*120,cy:180+i*70,rx:60,ry:12},$('clouds')));
+let prog=0;
+K.onHit=()=>{};K.onTap=()=>{};
+K.update=(t,dt)=>{
+  CL.forEach((c,i)=>c.setAttribute('cx',(((t*(10+i*4)+i*130)%560)-80).toFixed(1)));
+  // en la tarjeta sube y vuelve a empezar; en la pelea sube según cuánto llevas; en la victoria llega a la cima
+  const want=K.FIGHT?1-K.HP:K.FIN?Math.min(1,.82+K.T*.12):(t*.06)%1;
+  prog+=(want-prog)*Math.min(1,dt*(K.FIGHT?2:8)); if(!K.FIGHT&&!K.FIN&&want<prog-.5)prog=want;
+  const pt=P.getPointAtLength(L*prog), pt2=P.getPointAtLength(Math.min(L,L*prog+2)), dir=pt2.x>=pt.x?1:-1;
+  const step=Math.sin(t*10)*(K.FIN&&prog>.99?0:1);
+  $('hero').setAttribute('transform',`translate(${pt.x.toFixed(1)},${(pt.y-4).toFixed(1)}) scale(${dir*1.7},1.7)`);
+  $('body').setAttribute('d','M0,-24 L0,-8');
+  const up=K.FIN&&prog>.99;
+  $('limbs').setAttribute('d',`M0,-8 L${(-4+step*4).toFixed(1)},4 M0,-8 L${(4-step*4).toFixed(1)},4 M0,-20 L${up?-6:(6+step*2).toFixed(1)},${up?-36:-14} M0,-20 L${up?6:(-4-step*2).toFixed(1)},${up?-36:-12}`);
+  marks.forEach((m,i)=>m.setAttribute('fill',prog>=i/6-.01?'#e8b33a':'#fff3c4'));
+  K.focusY=pt.y;
+  if(K.FIGHT&&K.hurt>.3&&Math.random()<.3){}
+  if(K.FIN&&prog>.99){$('flag').setAttribute('opacity','1');const w=Math.sin(t*6)*3;$('cloth').setAttribute('d',`M2,-40 Q14,${(-38+w).toFixed(1)} 26,-36 Q14,${(-30+w).toFixed(1)} 2,-28Z`);
+    if(Math.random()<dt*14){const el=mk('circle',{r:2.5,fill:['#ffe07a','#ff7a5a','#7ad8ff'][Math.random()*3|0]},$('fx'));K.part({el,x:200+(Math.random()-.5)*60,y:100,vx:(Math.random()-.5)*120,vy:-60-Math.random()*60,g:160,life:1.6})}}
+};
+</script>
+</body>
+</html>

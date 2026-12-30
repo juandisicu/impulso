@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ares</title>
+<style>html,body{margin:0;height:100%;background:#3a1410;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Ares en el campo de batalla">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0f0a"/><stop offset=".7" stop-color="#c94a1a"/><stop offset="1" stop-color="#f29a4a"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d89a6a"/><stop offset="1" stop-color="#8a5a3a"/></linearGradient>
+ <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c66a"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<circle cx="200" cy="420" r="80" fill="#ffd27a" opacity=".5"/>
+<!-- ejército en el horizonte -->
+<g id="army" fill="#2a0e0a"></g>
+<path d="M0,470 Q200,440 400,470 L400,600 L0,600Z" fill="#2a120a"/>
+<g id="smoke" fill="#5a3a30"></g>
+<g id="ares" transform="translate(200,340)">
+ <!-- capa -->
+ <path id="cape" d="" fill="#8a1a14"/>
+ <path d="M-26,60 L-32,128 L-16,128 L-10,64Z M26,60 L32,128 L16,128 L10,64Z" fill="url(#skin)"/>
+ <path d="M-34,124 h22 v8 h-22Z M12,124 h22 v8 h-22Z" fill="url(#bronze)"/>
+ <path d="M-36,40 L36,40 L32,70 L-32,70Z" fill="#6a1a14"/><path d="M-36,40 L-30,70 M-20,40 L-16,70 M-4,40 L-2,70 M12,40 L14,70 M28,40 L30,70" stroke="url(#bronze)" stroke-width="3"/>
+ <!-- coraza -->
+ <path d="M-44,-44 Q0,-58 44,-44 L36,42 Q0,50 -36,42Z" fill="url(#bronze)" stroke="#5a3a10" stroke-width="2"/>
+ <path d="M-20,-24 Q-10,-14 -2,-24 M2,-24 Q10,-14 20,-24 M-14,6 Q0,12 14,6" stroke="#8a5a1a" stroke-width="2" fill="none"/>
+ <path id="dent" d="M10,0 l6,4 l-3,6" stroke="#3a2010" stroke-width="2" fill="none" opacity="0"/>
+ <!-- lanza -->
+ <g id="spear" transform="translate(52,-20)"><rect x="-2.5" y="-130" width="5" height="220" fill="#5a3a20"/><path d="M0,-150 L-9,-126 L9,-126Z" fill="#c9ccd6"/></g>
+ <path d="M44,-40 Q66,-20 56,-14 L48,-18 Q50,-26 36,-30Z" fill="url(#skin)"/><circle cx="52" cy="-16" r="8" fill="url(#skin)"/>
+ <!-- escudo -->
+ <g id="shield" transform="translate(-52,10)"><circle r="40" fill="url(#bronze)" stroke="#5a3a10" stroke-width="4"/><circle r="28" fill="none" stroke="#8a5a1a" stroke-width="2"/>
+  <path d="M-12,-12 Q0,-22 12,-12 Q14,0 0,16 Q-14,0 -12,-12Z" fill="#8a1a14"/><path id="sdent" d="M14,8 l8,6 l-4,8 M-20,-6 l-8,4" stroke="#3a2010" stroke-width="2.5" fill="none" opacity="0"/></g>
+ <!-- casco -->
+ <g transform="translate(0,-74)">
+  <ellipse rx="20" ry="24" fill="url(#skin)"/>
+  <path d="M-24,4 Q-26,-30 0,-32 Q26,-30 24,4 L16,4 L16,-8 L6,-8 L6,20 L-6,20 L-6,-8 L-16,-8 L-16,4Z" fill="url(#bronze)" stroke="#5a3a10" stroke-width="1.5"/>
+  <path id="crest" d="" fill="#c91a14"/>
+  <circle cx="-10" cy="-2" r="2.2" fill="#1a0a06"/><circle cx="10" cy="-2" r="2.2" fill="#1a0a06"/>
+  <path id="mouth" d="M-5,14 L5,14" stroke="#5a2a1a" stroke-width="2"/>
+ </g>
+</g>
+<g id="fx"></g>
+<rect id="flash" width="400" height="600" fill="#fff2c8" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+for(let i=0;i<26;i++){const x=i*16;mk('path',{d:`M${x},462 l3,-14 l3,14Z M${x+3},448 l0,-18`,stroke:'#2a0e0a','stroke-width':1.5},$('army'))}
+let thrust=0;
+K.onTap=()=>{thrust=1};K.onHit=()=>{thrust=Math.max(thrust,.5);$('flash').setAttribute('opacity','.25')};
+K.focusY=300;let nxt=2.5;
+K.update=(t,dt)=>{
+  if(!K.FIN&&!K.FIGHT){nxt-=dt;if(nxt<=0){thrust=1;nxt=3+Math.random()*2}}
+  thrust=Math.max(0,thrust-dt*1.6);const s=Math.sin(Math.min(1,thrust)*Math.PI);
+  let x=200,y=340+Math.sin(t*1.6)*3,sp=-8-s*30,sh=0,rot=0;
+  if(K.FIGHT){const w=1-K.HP;x+=K.hurt>0?Math.sin(K.t*50)*K.hurt*12:0;y+=w*10;rot=w*4;
+    $('sdent').setAttribute('opacity',Math.min(1,w*2).toFixed(2));$('dent').setAttribute('opacity',(w>.5?1:0))}
+  if(K.FIN){const T=K.T;
+    // victoria: Ares clava la lanza en el suelo y te saluda con el escudo en alto
+    sp=K.lerp(-8,0,K.ramp(T,0,.6));const k=K.ramp(T,.8,1.6);sh=k;
+    $('mouth').setAttribute('d',k>.5?'M-6,12 Q0,18 6,12':'M-5,14 L5,14');
+    if(T>.6&&!K.f){K.f=1;$('flash').setAttribute('opacity','.5');for(let i=0;i<12;i++){const el=mk('circle',{r:4},$('smoke'));K.part({el,x:252+(Math.random()-.5)*20,y:470,vx:(Math.random()-.5)*60,vy:-30-Math.random()*30,life:1.5,grow:10,r0:4,op:.7})}}
+    if(T>1.6&&Math.random()<dt*10){const el=mk('circle',{r:2.5,fill:['#ffe07a','#ff5a3a'][Math.random()*2|0]},$('fx'));K.part({el,x:200+(Math.random()-.5)*300,y:60,vy:50+Math.random()*40,vx:(Math.random()-.5)*20,life:3})}
+  }
+  $('ares').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+  $('spear').setAttribute('transform',`translate(${(52+s*14).toFixed(1)},${(-20-s*6).toFixed(1)}) rotate(${sp.toFixed(1)})`);
+  $('shield').setAttribute('transform',`translate(${(-52+sh*10).toFixed(1)},${(10-sh*70).toFixed(1)}) rotate(${(-sh*20).toFixed(1)})`);
+  const cw=Math.sin(t*4)*4;$('crest').setAttribute('d',`M-6,-30 Q${(-30+cw).toFixed(1)},-58 ${(-4+cw).toFixed(1)},-64 Q${(26+cw).toFixed(1)},-60 ${(30+cw).toFixed(1)},-30 Q12,-44 -6,-30Z`);
+  const c=Math.sin(t*3)*6;$('cape').setAttribute('d',`M-40,-40 Q-70,40 ${(-80+c).toFixed(1)},120 L${(60+c).toFixed(1)},120 Q50,40 40,-40Z`);
+  if(Math.random()<dt*2){const el=mk('circle',{r:6},$('smoke'));K.part({el,x:Math.random()*400,y:470,vy:-20,vx:5,life:3,grow:8,r0:6,op:.4})}
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
+};
+</script>
+</body>
+</html>

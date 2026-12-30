@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descenso al Hades</title>
+<style>html,body{margin:0;height:100%;background:#120a1a;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Caronte cruza los ríos del inframundo">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="s1" stop-color="#140a1e"/><stop offset="1" id="s2" stop-color="#3a1a4a"/></linearGradient>
+ <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6a"/><stop offset="1" stop-color="#0a0614"/></linearGradient>
+ <radialGradient id="lamp"><stop offset="0" stop-color="#9affc8"/><stop offset="1" stop-color="#9affc8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="exit"><stop offset="0" stop-color="#fff6d0"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#bg)"/>
+<circle id="light" cx="200" cy="120" r="10" fill="url(#exit)" opacity="0"/>
+<!-- rocas de la caverna -->
+<path d="M0,40 L400,40 L400,120 Q350,170 300,130 Q250,180 200,140 Q150,180 100,130 Q50,170 0,120Z" fill="#0a0610"/>
+<path d="M0,600 L0,300 Q30,280 50,330 L60,600Z M400,600 L400,300 Q370,280 350,330 L340,600Z" fill="#0a0610"/>
+<!-- Hades al fondo -->
+<g id="hades" transform="translate(200,250)" opacity=".75">
+ <path d="M-40,0 Q0,-14 40,0 L54,110 L-54,110Z" fill="#1a1022"/>
+ <ellipse cx="0" cy="-26" rx="16" ry="19" fill="#6a5a7a"/>
+ <path d="M-18,-20 Q-22,20 0,28 Q22,20 18,-20 Q10,-10 0,-12 Q-10,-10 -18,-20Z" fill="#1a1022"/>
+ <path d="M-16,-40 L-10,-54 L-4,-42 L0,-58 L4,-42 L10,-54 L16,-40Z" fill="#4a3a5a"/>
+ <circle id="he1" cx="-6" cy="-28" r="2.5" fill="#9affc8"/><circle id="he2" cx="6" cy="-28" r="2.5" fill="#9affc8"/>
+ <path d="M44,-10 L44,110 M38,-14 L44,-30 L50,-14" stroke="#4a3a5a" stroke-width="4" fill="none"/>
+</g>
+<g id="souls" fill="#bfe8ff"></g>
+<!-- ríos (5 franjas) -->
+<g id="rivers"></g>
+<!-- barca de Caronte -->
+<g id="boat">
+ <path d="M-50,0 L50,0 L38,16 L-38,16Z" fill="#3a2414" stroke="#1a0e06" stroke-width="2"/>
+ <path d="M-50,0 Q-58,-8 -54,-16" stroke="#3a2414" stroke-width="4" fill="none"/>
+ <g transform="translate(-24,0)"><path d="M-10,0 L-6,-34 L6,-34 L10,0Z" fill="#14101a"/><circle cy="-40" r="7" fill="#14101a"/><circle cx="2" cy="-40" r="2" fill="#9affc8"/>
+  <path id="oar" d="M0,-26 L30,20" stroke="#6a4a2a" stroke-width="3"/></g>
+ <g transform="translate(16,0)"><circle cy="-30" r="6" fill="#c98a5a"/><path d="M0,-24 L0,-6 M0,-20 L-6,-10 M0,-20 L6,-12 M0,-6 L-4,0 M0,-6 L4,0" stroke="#a8321e" stroke-width="4" stroke-linecap="round"/></g>
+ <circle cx="40" cy="-14" r="16" fill="url(#lamp)" opacity=".7"/><rect x="38" y="-16" width="4" height="6" fill="#9affc8"/><path d="M40,-16 L40,0" stroke="#3a2414" stroke-width="2"/>
+</g>
+<g id="names" fill="#d8c8ff" font-family="sans-serif" font-weight="800" font-size="11" opacity=".75"></g>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const NAMES=['Estigia','Aqueronte','Lete','Flegetonte','Cocito'], COLORS=['#2a1a5a','#1a2a5a','#2a3a6a','#5a1a1a','#1a3a4a'];
+const RV=NAMES.map((n,i)=>{const y=330+i*44;const p=mk('path',{fill:COLORS[i],opacity:.92},$('rivers'));const tx=mk('text',{x:62,y:y+30},$('names'));tx.textContent=n;return {p,y}});
+let prog=0;
+K.onHit=()=>{for(let i=0;i<2;i++){const el=mk('circle',{r:3},$('souls'));K.part({el,x:200+(Math.random()-.5)*120,y:500,vy:-40-Math.random()*20,vx:(Math.random()-.5)*20,life:2,op:.7})}};
+K.update=(t,dt)=>{
+  RV.forEach((r,i)=>{let d=`M0,${r.y}`;for(let x=0;x<=400;x+=20)d+=` L${x},${(r.y+Math.sin(x/30+t*(1.5+i*.3)+i)*3).toFixed(1)}`;r.p.setAttribute('d',d+` L400,${r.y+48} L0,${r.y+48}Z`)});
+  // la barca baja por los 5 ríos; en la victoria sube hacia la luz de la salida
+  const want=K.FIGHT?1-K.HP:K.FIN?1:(t*.05)%1;
+  prog+=(want-prog)*Math.min(1,dt*(K.FIGHT?2:6)); if(!K.FIGHT&&!K.FIN&&want<prog-.5)prog=want;
+  let y=330+Math.min(4,prog*5)*44+6+Math.sin(t*2)*2, x=200+Math.sin(prog*Math.PI*5)*70;
+  if(K.FIN){const T=K.T;const k=K.ramp(T,.8,2.8);y=K.lerp(y,150,k);x=K.lerp(x,200,k);
+    $('light').setAttribute('opacity',K.ramp(T,.3,1.5).toFixed(2));$('light').setAttribute('r',(10+K.ramp(T,.3,2.5)*180).toFixed(0));
+    $('hades').setAttribute('opacity',(.75*(1-K.ramp(T,1,2))).toFixed(2));
+    $('s1').setAttribute('stop-color',T>2.4?'#5a4a6a':'#140a1e')}
+  $('boat').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${K.FIN&&K.T>.8?Math.max(.4,1-K.ramp(K.T,.8,2.8)*.6):1})`);
+  $('oar').setAttribute('transform',`rotate(${(Math.sin(t*3)*20).toFixed(1)})`);
+  K.focusY=y-30;
+  const g=K.FIGHT?(K.hurt>0?'#ff6a6a':'#9affc8'):'#9affc8';$('he1').setAttribute('fill',g);$('he2').setAttribute('fill',g);
+  if(Math.random()<dt*2){const el=mk('circle',{r:2.5},$('souls'));K.part({el,x:Math.random()*400,y:330+Math.random()*200,vy:-15,vx:(Math.random()-.5)*10,life:3,op:.5})}
+};
+</script>
+</body>
+</html>

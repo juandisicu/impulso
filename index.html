@@ -29,6 +29,33 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 button{font:inherit;font-weight:800;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.main{background:var(--red);border-color:var(--red);color:#fff}
 button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
+#intro{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#3a2a1a,#120d09);padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+#intro .book{max-width:520px;margin:0 auto}
+#intro .top{display:flex;justify-content:space-between;align-items:center;color:#d9c39a;font-family:Georgia,'Times New Roman',serif;font-style:italic;min-height:40px}
+#intro .top .ghost{color:#d9c39a}
+#intro .page{background:linear-gradient(180deg,#f6ead0,#ecdcb8);color:#3a2616;border-radius:6px 18px 18px 6px;padding:18px 18px 12px;box-shadow:inset 10px 0 18px -10px #0007,0 10px 30px #0008;font-family:Georgia,'Times New Roman',serif;animation:turn .55s ease both;transform-origin:left center}
+@keyframes turn{from{opacity:0;transform:perspective(900px) rotateY(-28deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#intro .page{animation:none}}
+#intro .pic{border:3px double #8a6a3a;border-radius:6px;overflow:hidden;margin-bottom:14px}
+#intro .pic iframe{display:block;width:100%;aspect-ratio:1/1;border:0;pointer-events:none}
+#intro .tx{font-size:19px;line-height:1.55;margin:0 0 10px}
+#intro .cap::first-letter{float:left;font-size:58px;line-height:.9;padding:4px 8px 0 0;color:#8a2a12;font-weight:700}
+#intro .pn{text-align:center;color:#8a6a3a;font-size:14px;margin-top:6px}
+#intro .lb{display:block;font-weight:700;margin:14px 0 6px}
+#intro input{width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:2px solid #8a6a3a;background:#fffaf0;color:#3a2616}
+#intro .gods{display:grid;gap:8px;margin-top:8px}
+#intro .gods button{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:10px 12px;background:#fffaf0;color:#3a2616;border:2px solid #c9b48a;font-family:inherit;font-weight:400}
+#intro .gods button.on{border-color:var(--gc);box-shadow:0 0 0 3px var(--gc)}
+#intro .gods .gi{font-size:30px;flex:none}
+#intro .gods small{display:block;color:#6a5236;font-size:14px;margin-top:2px}
+#intro .rules{background:#fffaf0;border:1px solid #c9b48a;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.45}
+#intro .rules ul{margin:6px 0 0;padding-left:18px}
+.legend{background:linear-gradient(180deg,#f6ead0,#ecdcb8);color:#3a2616;border-color:#c9b48a;font-family:Georgia,'Times New Roman',serif}
+.legend h3{color:#3a2616}.legend .mute{color:#7a6246}
+.legend details{border-top:1px solid #c9b48a;padding:8px 0}.legend summary{cursor:pointer;font-weight:700}
+.legend .lk{border-top:1px solid #c9b48a;padding:8px 0}
+.legend p{line-height:1.55}
+.legend button{background:#fffaf0;color:#3a2616;border-color:#c9b48a}
 button.ghost{background:none;border:0;color:var(--gold);padding:0 8px}
 button:disabled{opacity:.45}
 input{font:inherit;font-size:16px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0005;color:var(--ink);width:100%}
@@ -332,14 +359,25 @@ const XP_KM = 10; // 10 XP por kilómetro (los pasos viejos valen 1 XP cada 100)
 const totalXP = () => Math.floor(all('day').reduce((a,d) => a + (+d.km || 0) * XP_KM + (+d.steps || 0) / 100, 0));
 const fkm = n => (Math.round(n*10)/10).toLocaleString('es');
 const beatenPrev = i => i === 0 || wins().has(i - 1);
-const WEEK_KM = 5, WEEK_DAYS = 7;
+const WEEK_DAYS = 7;
+// el héroe: nombre y dios protector (se guarda como tus otros datos)
+const hero = () => docs.get('hero') || null;
+const patron = () => PATRONS.find(p => p.id === hero()?.god) || null;
+const wkKm = () => patron()?.id === 'hermes' ? 4 : 5;
+const PATRONS = [
+  {id:'zeus', n:'Zeus', ico:'⚡', c:'#e8b33a', pw:'Rayo del cielo', d:'Los jefes empiezan con 10% menos de vida.', ex:'flexiones', base:20, line:'Tu fuerza me recuerda a mis rayos'},
+  {id:'atenea', n:'Atenea', ico:'🦉', c:'#7a8fb8', pw:'Sabiduría', d:'15 segundos más de descanso entre sets.', ex:'plancha', base:45, line:'Pensaste cada golpe. Así se gana'},
+  {id:'ares', n:'Ares', ico:'⚔️', c:'#c0392b', pw:'Grito de guerra', d:'Las 3 primeras repeticiones de cada ejercicio valen doble.', ex:'burpees', base:12, line:'¡Eso es sangre de guerrero!'},
+  {id:'poseidon', n:'Poseidón', ico:'🔱', c:'#1f7fb8', pw:'Marea', d:'En la plancha el tiempo corre 25% más rápido.', ex:'jacks', base:40, line:'Fuiste como una ola que no se detiene'},
+  {id:'hermes', n:'Hermes', ico:'🪽', c:'#2a9fa8', pw:'Sandalias aladas', d:'Para abrir mazmorras basta con 4 km al día (en vez de 5).', ex:'escaladores', base:30, line:'Rápido como mis sandalias'}
+];
 const winDate = i => fights().filter(f => f.boss === i && f.won).map(f => f.date).sort()[0];
 function weekRun(i){
   // días seguidos con 5 km o más, contando solo desde que venciste al jefe anterior
   if (i === 0) return WEEK_DAYS;
   const from = winDate(i - 1); if (!from) return 0;
-  let d = new Date(); if (kmOn(dkey(d)) < WEEK_KM) d.setDate(d.getDate() - 1);
-  let n = 0; while (dkey(d) >= from && kmOn(dkey(d)) >= WEEK_KM && n < WEEK_DAYS) { n++; d.setDate(d.getDate() - 1); }
+  let d = new Date(); if (kmOn(dkey(d)) < wkKm()) d.setDate(d.getDate() - 1);
+  let n = 0; while (dkey(d) >= from && kmOn(dkey(d)) >= wkKm() && n < WEEK_DAYS) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
 const xpOk = i => i === 0 || weekRun(i) >= WEEK_DAYS || docs.get('settings')?.open?.includes(i);
@@ -351,11 +389,11 @@ function xpCard(){
   if (i === 0 || wins().has(i) || unlocked(i)) return '';
   const n = weekRun(i);
   const dots = Array.from({length:WEEK_DAYS}, (_,k) => `<i style="display:block;height:12px;border-radius:6px;background:${k < n ? 'var(--ok)' : '#0005'}"></i>`).join('');
-  return `<div class="card"><div class="row"><h3 class="grow">Semana de ${WEEK_KM} km</h3><b>${n} / ${WEEK_DAYS} días</b></div>
+  return `<div class="card"><div class="row"><h3 class="grow">Semana de ${wkKm()} km</h3><b>${n} / ${WEEK_DAYS} días</b></div>
   <div style="display:grid;grid-template-columns:repeat(${WEEK_DAYS},minmax(0,1fr));gap:6px;margin:10px 0">${dots}</div>
-  <p class="mute" style="margin:0">Para abrir ${esc(b.dungeon)} haz ${WEEK_KM} km o más cada día durante ${WEEK_DAYS} días seguidos. Si un día no llegas, la cuenta vuelve a cero.</p></div>`;
+  <p class="mute" style="margin:0">Para abrir ${esc(b.dungeon)} haz ${wkKm()} km o más cada día durante ${WEEK_DAYS} días seguidos. Si un día no llegas, la cuenta vuelve a cero.</p></div>`;
 }
-const kmGoal = () => WEEK_KM;
+const kmGoal = () => wkKm();
 const kmOn = k => +(docs.get('d-' + k)?.km) || 0;
 function stepsCard(){
   const k = dkey(), n = kmOn(k), g = kmGoal(), p = Math.min(100, n/g*100);
@@ -410,7 +448,7 @@ function vWalk(){
   <div class="count" id="wdist" style="margin-top:24px">${fkm(G.dist/1000)}<small> km</small></div>
   <div class="stats" style="margin-top:16px">
     <div class="stat"><span class="mute">Tiempo</span><b id="wtime">${mmss((Date.now()-G.t0)/1000)}</b></div>
-    <div class="stat"><span class="mute">Hoy en total</span><b id="wxp">${fkm(kmOn(dkey()) + G.dist/1000)} / ${WEEK_KM} km</b></div>
+    <div class="stat"><span class="mute">Hoy en total</span><b id="wxp">${fkm(kmOn(dkey()) + G.dist/1000)} / ${wkKm()} km</b></div>
   </div>
   <p class="mute" id="wacc">${G.acc == null ? 'Buscando señal de GPS…' : G.acc > 35 ? 'Señal de GPS débil, sal a un lugar abierto' : 'GPS listo'}</p>
   <p class="mute">Deja esta pantalla abierta y el teléfono desbloqueado mientras caminas o corres. Si cierras la app, se pausa.</p>
@@ -420,7 +458,7 @@ function vWalk(){
 function paintWalk(){
   const d = $('#wdist'); if (!d) return;
   d.firstChild.textContent = fkm(G.dist/1000);
-  $('#wxp').textContent = `${fkm(kmOn(dkey()) + G.dist/1000)} / ${WEEK_KM} km`;
+  $('#wxp').textContent = `${fkm(kmOn(dkey()) + G.dist/1000)} / ${wkKm()} km`;
   $('#wacc').textContent = G.acc == null ? 'Buscando señal de GPS…' : G.acc > 35 ? 'Señal de GPS débil, sal a un lugar abierto' : 'GPS listo';
 }
 setInterval(() => { const e = $('#wtime'); if (e && (G.on || G.resume)) e.textContent = mmss((Date.now()-G.t0)/1000); }, 1000);
@@ -469,18 +507,18 @@ function vJefes(){
   const i = S.view ?? current(), b = BOSSES[i], beaten = wins().has(i), allDone = wins().size === BOSSES.length;
   const tries = fights().filter(f => f.boss === i && !f.won).length;
   $('#ttl').textContent = beaten ? 'Revancha' : 'Tu próximo jefe';
-  $('#sub').textContent = allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`;
+  $('#sub').textContent = (hero() ? `${hero().name}${patron() ? ' · ' + patron().ico + ' protegido por ' + patron().n : ''} · ` : '') + (allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`);
   const locked = !PREVIEW && !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
   return `
   <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
-    <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${WEEK_KM} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
+    <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${wkKm()} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
-  ${warmCard()}
+  ${retoCard()}${warmCard()}
   <h3 style="margin:16px 0 8px">La pelea</h3>
   ${planGrid(bossSteps(b).slice(0, 4))}
   <p style="text-align:center;font-weight:800;margin:4px 0">× ${SETS} sets seguidos</p>
   <p class="mute">Son ${SETS} sets seguidos: los 4 ejercicios sin parar, uno tras otro. Solo descansas ${b.rest} segundos entre sets. La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida.</p>
-  ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Para entrar haz ${WEEK_KM} km al día durante ${WEEK_DAYS} días seguidos. Llevas ${run} de ${WEEK_DAYS}. ¡Sal a caminar o a correr!</p></div>`
+  ${locked ? `<div class="card" style="border-color:var(--gold)"><h3>La mazmorra está cerrada</h3><p style="margin:6px 0 0">Para entrar haz ${wkKm()} km al día durante ${WEEK_DAYS} días seguidos. Llevas ${run} de ${WEEK_DAYS}. ¡Sal a caminar o a correr!</p></div>`
   : `<button class="main" data-fight="${i}" style="width:100%;min-height:64px;font-size:22px">Pelear con ${esc(b.name)}</button>`}
  ${S.view != null && S.view !== current() ? `<button class="ghost" data-act="back" style="width:100%;margin-top:6px">Volver a mi jefe actual</button>` : ''}
   ${stepsCard()}
@@ -521,7 +559,7 @@ function vMini(){
 function vMapa(){
   const w = wins();
   $('#ttl').textContent = 'Mazmorras'; $('#sub').textContent = `${w.size} de ${BOSSES.length} jefes vencidos`;
-  return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${SETS} sets de ${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees y ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
+  return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${wkKm()} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${SETS} sets de ${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees y ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 function privacyCard(){
   return `<div class="card" id="privacidad"><h3>Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h3>
@@ -557,6 +595,7 @@ function vProgreso(){
   const days = new Set(fs.map(f => f.date));
   const cal = Array.from({length:28}, (_,i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = dkey(d); return `<i title="${k}" style="display:block;aspect-ratio:1;border-radius:6px;background:${days.has(k)?'var(--red)':'#0005'}"></i>`; }).join('');
   return `
+  ${legendCard()}
   <div class="stats" style="margin-top:12px">
     <div class="stat"><span class="mute">Racha</span><b>${streak()}</b><span class="mute">días seguidos</span></div>
     <div class="stat"><span class="mute">Jefes vencidos</span><b>${wins().size} / ${BOSSES.length}</b></div>
@@ -572,7 +611,7 @@ function vProgreso(){
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
   ${privacyCard()}
-  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
+  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'reto') { const p = PATRONS.find(x => x.id === f.god); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${p?.c || '#555'};flex:none;display:grid;place-items:center;font-size:28px">${p?.ico || '★'}</div><div class="grow"><b>Reto de ${esc(p?.n || 'tu dios')}: ${f.won ? 'cumplido' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${f.mini === 'plancha' ? 'segundos' : 'reps'}</div></div></li>`; } if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
   <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro, un vaso griego con Zeus y Tifón y la estatua de Poseidón de Copenhague, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
 
@@ -583,7 +622,7 @@ function begin(who, steps, extra){
   C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null; C.cdEnd = 0;
   render(); scrollTo(0,0);
 }
-const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]), {boss:i, mode:'boss'});
+const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]).map(st => patron()?.id === 'zeus' ? {...st, t:Math.max(1, Math.round(st.t * 0.9))} : st), {boss:i, mode:'boss'});
 const startMini = id => { const m = MINIS.find(x => x.id === id), t = miniTarget(m); begin(miniWho(m), Array.from({length:4}, () => ({ex:id, t})), {boss:-1, mode:'mini', mini:id}); };
 const bossNow = () => F.who;
 const tgt = () => F.steps[F.round].t;
@@ -591,7 +630,9 @@ const exNow = () => F.steps[F.round].ex;
 function say(t){ F.said = t; const e = $('#fsay'); if (e) e.textContent = '“' + t + '”'; }
 function hit(n){
   const b = bossNow(), H = F.H;
-  F.dmg += n; F.count += n; F.done[exNow()] = (F.done[exNow()] || 0) + n;
+  F.done[exNow()] = (F.done[exNow()] || 0) + n;
+  if (patron()?.id === 'ares' && F.mode === 'boss' && EX[exNow()].unit === 'reps' && F.count < 3) n = Math.min(2, tgt() - F.count);
+  F.dmg += n; F.count += n;
   const left = H - F.dmg;
   if (!F.half && left <= H/2) { F.half = true; say(b.mid); }
   else if (!F.quarter && left <= H/4) { F.quarter = true; say(b.low); }
@@ -607,7 +648,7 @@ function nextRound(){
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
-  F.rest = prev.rest ?? bossNow().rest; F.restEnd = Date.now() + F.rest*1000;
+  F.rest = prev.rest ?? bossNow().rest; if (F.rest > 0 && F.mode === 'boss' && patron()?.id === 'atenea') F.rest += 15; F.restEnd = Date.now() + F.rest*1000;
   if (F.who.emom) {
     // cada minuto: si terminas antes, descansas lo que queda del minuto; el siguiente minuto empieza solo
     const st = F.steps[F.round];
@@ -625,9 +666,10 @@ function nextRound(){
 function finish(won){
   const b = bossNow();
   if (C.on) camStop();
-  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
+  if (won && F.reto) put(retoKey(), {kind:'reto', won:true, god:patron()?.id});
+  if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, god:F.reto ? patron()?.id : undefined, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
   const i = F.boss, mini = F.mini, zeus = !!F.who.zeus, tide = F.mode === 'poseidon', mode = F.mode, secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
-  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, line: won ? b.win : b.lose};
+  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
@@ -644,6 +686,13 @@ function vResult(){
     <button class="gold" ${g ? `data-god="${mode}"` : `data-act="${tide ? 'poseidon' : 'zeus'}"`} style="width:100%">Intentarlo otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver</button>`;
   }
+  if (S.result.reto) {
+    const {won, line, dmg} = S.result, p = patron();
+    $('#ttl').textContent = won ? '¡Reto cumplido!' : 'Reto sin terminar'; $('#sub').textContent = p ? `Reto de ${p.n}` : '';
+    return `<div class="card" style="border-color:${p?.c};text-align:center;padding:28px 16px"><div style="font-size:52px">${p?.ico || ''}</div><h1>${won ? 'Tu dios está orgulloso' : 'Hiciste ' + dmg}</h1><p>${esc(p ? p.n + ': «' + line + '»' : line)}</p>${won ? '<p class="mute">Mañana tendrás un reto nuevo.</p>' : ''}</div>
+    ${won ? '' : '<button class="main" data-act="reto" style="width:100%">Intentar otra vez</button>'}
+    <button class="ghost" data-act="done" style="width:100%;margin-top:8px">Volver</button>`;
+  }
   if (S.result.mini) {
     const {mini, won, line} = S.result, m = MINIS.find(x => x.id === mini);
     $('#ttl').textContent = won ? '¡Ganaste!' : 'Minijuego terminado'; $('#sub').textContent = EX[mini].n;
@@ -656,6 +705,7 @@ function vResult(){
   $('#ttl').textContent = won ? '¡Victoria!' : 'Huiste'; $('#sub').textContent = won ? `Venciste a ${b.name}` : `${b.name} sigue en pie`;
   return `<div class="hero" style="--bc:${b.c}">${won && b.anim ? `<iframe src="${b.anim}?fin=1" title="Derrota de ${esc(b.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? 'Derrotado' : esc(b.name) + ' gana'}</h1></div></div>
   <div class="say">“${esc(line)}”</div>
+  ${won ? `<div class="card legend"><div class="mute" style="font-size:13px;text-transform:uppercase;letter-spacing:.06em">Nuevo capítulo de tu leyenda</div><h3 style="margin:4px 0 6px">Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ${CHAPTERS[i][0]}</h3><p style="margin:0">${tale(CHAPTERS[i][1])}</p>${patron() ? `<p style="margin:10px 0 0"><i>${patron().ico} ${patron().n}: «${esc(patron().line)}, ${esc(hero().name)}.»</i></p>` : ''}</div>` : ''}
   ${won && nx ? `<p>Desbloqueaste a <b>${esc(nx.name)}</b>. Racha: ${streak()} ${streak()===1?'día':'días'}.</p>` : won ? '<p>Venciste a todos los jefes del Olimpo. Eres leyenda.</p>' : '<p>Lo que hiciste cuenta para tu racha. Vuelve cuando quieras.</p>'}
   <button class="main" data-act="done" style="width:100%">${won && nx ? 'Ver a ' + esc(nx.name) : 'Continuar'}</button>`;
 }
@@ -973,7 +1023,7 @@ function loop(){
     const okNow = C.tilt > 45 && a > 135;
     if (okNow) C.okT = now;
     const ok = okNow || (C.okT && now - C.okT < 1000);
-    if (ok && C.prevT) F.plankT += Math.min(0.2, (now - C.prevT)/1000);
+    if (ok && C.prevT) F.plankT += Math.min(0.2, (now - C.prevT)/1000) * (patron()?.id === 'poseidon' ? 1.25 : 1);
     C.prevT = now;
     C.msg = ok ? '¡Aguanta! El tiempo corre' : C.tilt <= 45 ? 'Ponte en posición de plancha' : 'Pon el cuerpo recto, ni muy arriba ni muy abajo';
     const gained = Math.floor(F.plankT) - F.count;
@@ -1027,6 +1077,7 @@ document.addEventListener('click', ev => {
     case 'walk': case 'walkgo': return walkStart();
     case 'walkend': return walkStop(true);
     case 'walkcancel': G.dist = 0; return walkStop(false);
+    case 'reto': S.result = null; return startReto();
     case 'zeus': S.result = null; return startZeus();
     case 'poseidon': S.result = null; return startPoseidon();
     case 'minidone': S.result = null; S.tab = S.back || 'mini'; return render();
@@ -1041,7 +1092,93 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('focusout', ev => { if (/steps|sgoal/.test(ev.target.id)) setTimeout(() => { if (!F && !/INPUT/.test(document.activeElement?.tagName)) { const y = scrollY; render(); scrollTo(0, y); } }, 800); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && C.on) { camStop(); render(); } });
+
+/* ---------- El cuento de entrada y tu leyenda ---------- */
+const TALE = [
+  {anim:'cronos-anim.html', t:'Había una vez, cuando los dioses todavía vivían en el Olimpo, un mundo en paz. Muy abajo, en lo más profundo de la tierra, en un lugar llamado Tártaro, dormían encadenados los monstruos más terribles de los mitos.'},
+  {anim:'tifon-anim.html', t:'Pero una noche, Cronos, el titán del tiempo, rompió las cadenas. Las puertas del Tártaro se abrieron y los monstruos salieron uno por uno: Ícaro, enloquecido por el sol; Medusa, la de la mirada de piedra; el Minotauro, Cerbero, la Hidra… y detrás de todos, Tifón, el padre de los monstruos.'},
+  {anim:'zeus-anim.html', t:'Los dioses pelearon, pero estaban cansados y débiles. Entonces Zeus miró hacia la tierra buscando a alguien distinto. No a un dios ni a un rey, sino a un mortal con algo que ellos ya habían perdido: las ganas de moverse y de no rendirse.'},
+  {anim:'olimpo-anim.html', t:'Y te encontró a ti. «No necesitas espada», te dijo. «Tu cuerpo será tu arma. Cada sentadilla, cada flexión, cada burpee será un golpe contra los monstruos. Si te rindes, ellos ganan. Si aguantas, tu leyenda avanza.»'},
+  {name:true},
+  {god:true},
+  {end:true}
+];
+const CHAPTERS = [
+  ['Las alas de cera', 'En los acantilados de Creta, {n} vio a Ícaro volar cada vez más alto, riéndose del sol. Golpe a golpe, {n} lo obligó a subir y subir, hasta que la cera de sus alas se derritió. Ícaro cayó al mar y la primera puerta del Tártaro se cerró.'],
+  ['La mirada de piedra', 'En la cueva de las estatuas, todos los que miraban a Medusa se volvían piedra. {n} peleó con la mirada en el suelo, contando cada repetición, hasta que las serpientes de su cabeza se cansaron. Al final, Medusa se convirtió en su propia estatua.'],
+  ['El laberinto', 'El Minotauro esperaba en el centro del laberinto de Cnosos. Sin hilo y sin mapa, {n} lo encontró siguiendo sus rugidos y lo venció a fuerza de piernas. Por primera vez en siglos, el laberinto quedó en silencio.'],
+  ['Las tres cabezas', 'Cerbero cuidaba las puertas del Hades: tres cabezas y tres veces la furia. Pero {n} no venía a escapar del inframundo, venía a cerrarles el paso a los monstruos. Set tras set, las tres cabezas se durmieron a la vez.'],
+  ['El pantano de Lerna', 'Por cada cabeza que caía, a la Hidra le nacían dos. {n} entendió que a la Hidra no se le gana con un golpe fuerte, sino con no parar nunca. Cuando terminó el último set, ya no le quedaban cabezas.'],
+  ['El titán del tiempo', 'Cronos, el que rompió las cadenas, quiso detener el tiempo para que {n} nunca terminara la pelea. Pero cada repetición empujaba el reloj otra vez hacia adelante. El titán volvió a su prisión en el abismo del Tártaro.'],
+  ['El padre de los monstruos', 'En la cima del Olimpo, Tifón cubrió el cielo de fuego y tormenta. Los dioses miraban sin poder ayudar. Pero {n} ya no era el mortal del principio. Con el último golpe, Tifón cayó y las puertas del Tártaro se cerraron para siempre. Desde ese día, en el Olimpo se cuenta la leyenda de {n}.']
+];
+const tale = (txt, h = hero()) => esc(txt).replaceAll('{n}', `<b>${esc(h?.name || 'el héroe')}</b>`);
+const introSeen = () => { try { return !!localStorage.getItem(LS + '-intro') || !!hero(); } catch { return true; } };
+let TI = 0, tName = '', tGod = '';
+function showIntro(i = 0){
+  TI = i; let o = document.getElementById('intro');
+  if (!o) {
+    tName = hero()?.name || ''; tGod = hero()?.god || '';
+    o = document.createElement('div'); o.id = 'intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'El cuento de Impulso');
+    document.body.appendChild(o);
+    o.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.tg) { tGod = d.tg; return showIntro(TI); }
+      if (d.in === 'next') { const pg = TALE[TI]; if (pg.name && !tName.trim()) return; if (pg.god && !tGod) return; return TI < TALE.length - 1 ? showIntro(TI + 1) : closeIntro(); }
+      if (d.in === 'prev') return showIntro(Math.max(0, TI - 1));
+      if (d.in === 'skip') return showIntro(TALE.findIndex(p => p.name)); });
+    o.addEventListener('input', ev => { if (ev.target.id === 'tname') { tName = ev.target.value.slice(0, 24); const b = o.querySelector('[data-in=next]'); if (b) b.disabled = !tName.trim(); } });
+    o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tname' && tName.trim()) showIntro(TI + 1); });
+  }
+  const pg = TALE[i], pat = PATRONS.find(p => p.id === tGod), story = !pg.name && !pg.god && !pg.end;
+  let body;
+  if (story) body = `<div class="pic"><iframe src="${pg.anim}" title="Ilustración del cuento" tabindex="-1"></iframe></div><p class="tx${i ? '' : ' cap'}">${esc(pg.t)}</p>`;
+  else if (pg.name) body = `<p class="tx cap">Pero antes de partir, el rey de los dioses te hizo una pregunta: «¿Cómo te llamas, mortal? Quiero saber qué nombre contarán las leyendas.»</p>
+    <label for="tname" class="lb">Tu nombre de héroe</label><input id="tname" value="${esc(tName)}" maxlength="24" autocomplete="off" placeholder="Escribe tu nombre">`;
+  else if (pg.god) body = `<p class="tx cap">«Ningún héroe viaja solo, ${esc(tName)}», dijo Zeus. «Elige al dios que te protegerá. Te dará un poder en las peleas y cada día te pondrá un reto.»</p>
+    <div class="gods">${PATRONS.map(p => `<button data-tg="${p.id}" class="${tGod === p.id ? 'on' : ''}" style="--gc:${p.c}" aria-pressed="${tGod === p.id}"><span class="gi">${p.ico}</span><span class="gt"><b>${p.n}</b> · ${p.pw}<small>${p.d}</small></span></button>`).join('')}</div>`;
+  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, bajo la protección de ${pat ? `${pat.ico} ${pat.n}` : 'los dioses'}. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
+    <div class="rules"><b>Cómo se juega</b><ul>
+    <li>Pon el teléfono en el piso, apoyado contra algo, y aléjate hasta que se vea tu cuerpo. La cámara cuenta sola; cuando estés en posición oirás 3, 2, 1, ¡ya!</li>
+    <li>El video no se graba ni sale de tu teléfono.</li>
+    <li>Cada jefe se vence haciendo su rutina 3 veces seguidas. Antes, calienta con Morfeo.</li>
+    <li>Para abrir la siguiente mazmorra camina ${pat?.id === 'hermes' ? 4 : 5} km al día durante 7 días.</li>
+    <li>En Minijuegos y Nórdicos están las pruebas de los dioses.</li></ul></div>`;
+  const last = i === TALE.length - 1, can = pg.name ? !!tName.trim() : pg.god ? !!tGod : true;
+  o.innerHTML = `<div class="book"><div class="top"><span>Impulso · El cuento</span>${story ? '<button data-in="skip" class="ghost">Saltar</button>' : ''}</div>
+    <div class="page" key="${i}">${body}<div class="pn">— ${i + 1} —</div></div>
+    <div class="row" style="gap:10px;margin-top:14px">${i ? '<button data-in="prev" style="flex:1">Atrás</button>' : ''}<button data-in="next" class="gold" style="flex:2" ${can ? '' : 'disabled'}>${last ? 'Comenzar mi leyenda' : pg.name || pg.god ? 'Continuar' : 'Pasar la página'}</button></div></div>`;
+  o.scrollTop = 0;
+  if (pg.name) setTimeout(() => o.querySelector('#tname')?.focus(), 50);
+}
+function closeIntro(){
+  if (tName.trim() && tGod) put('hero', {kind:'hero', name:tName.trim(), god:tGod, since:dkey()});
+  try { localStorage.setItem(LS + '-intro', '1'); } catch {}
+  document.getElementById('intro')?.remove(); render(); scrollTo(0, 0);
+}
+document.addEventListener('click', ev => { if (ev.target.closest('[data-act=intro]')) showIntro(0); });
+// la leyenda: un capítulo por cada jefe vencido
+function legendCard(){
+  const w = wins(), h = hero();
+  return `<div class="card legend"><h3>📜 La leyenda de ${esc(h?.name || 'tu héroe')}</h3>
+  ${CHAPTERS.map(([t, x], i) => w.has(i) ? `<details><summary>Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ${t}</summary><p>${tale(x)}</p></details>` : `<div class="mute lk">Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ??? <small>(vence a ${esc(BOSSES[i].name)})</small></div>`).join('')}
+  <button data-act="intro" style="width:100%;margin-top:10px">Volver a leer el cuento</button></div>`;
+}
+// el reto del día de tu dios
+const retoKey = () => 'r-' + dkey();
+const retoT = p => { const d = new Date(), n = (d.getDate() + d.getMonth()) % 4; return Math.round(p.base * (1 + n * 0.25)); };
+function retoCard(){
+  const p = patron(); if (!p) return `<div class="card" style="border-color:var(--gold)"><b>📜 Empieza tu leyenda</b><p style="margin:6px 0 10px">Lee el cuento, elige tu nombre de héroe y el dios que te protegerá.</p><button class="gold" data-act="intro" style="width:100%">Leer el cuento</button></div>`;
+  const done = docs.get(retoKey())?.won, t = retoT(p), ex = EX[p.ex];
+  return `<div class="card" style="border-color:${p.c}"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">${p.ico}</div><div class="grow"><b>Reto de ${p.n} para hoy</b><div class="mute">${t} ${ex.unit === 'seg' ? 'segundos de plancha' : ex.n.toLowerCase()} · tu poder: ${p.pw}</div></div>
+  ${done ? '<b style="color:var(--ok)">✓ Hecho</b>' : `<button class="gold" data-act="reto">Aceptar</button>`}</div></div>`;
+}
+function startReto(){
+  const p = patron(); if (!p) return; const t = retoT(p);
+  begin({name:`Reto de ${p.n}`, mini:true, img:'', c:p.c, rest:0, start:`${hero().name}, hoy quiero ver ${t} ${EX[p.ex].unit === 'seg' ? 'segundos de plancha' : EX[p.ex].n.toLowerCase()}. ¿Te atreves?`, mid:'¡Vas por la mitad!', low:'¡Ya casi!', taunt:['¡Sigue!', '¡No pares!'], win:`${p.line}, ${hero().name}.`, lose:'Mañana te espero otra vez.'}, [{ex:p.ex, t}], {boss:-1, mode:'reto', mini:p.ex, reto:true});
+}
+
 render();
+if (!introSeen()) showIntro(0);
 }
 </script>
 </body>

@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hero{position:relative;border-radius:22px;overflow:hidden;margin:14px 0;border:2px solid var(--bc)}
 .hero img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d 100%)}
-.hero .txt{position:absolute;left:16px;right:16px;bottom:14px}
+.hero .txt{position:absolute;left:16px;right:16px;bottom:14px;pointer-events:none}
 .hero .lvl{display:inline-block;background:var(--bc);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:99px}
 .say{background:#f6efe6;color:#1b1206;border-radius:16px;padding:12px 14px;font-weight:600;position:relative;margin:12px 0}
 .say::before{content:"";position:absolute;top:-8px;left:28px;border:8px solid transparent;border-top:0;border-bottom-color:#f6efe6}
@@ -271,7 +271,7 @@ const miniWho = m => { const t = miniTarget(m), n = EX[m.id].n, u = m.id === 'pl
   lose:'Se acabó el minijuego. La próxima lo logras.', taunt:['¡Sigue así!','No pares ahora','Respira y dale'] }; };
 const ORDER = ['sentadilla','flexiones','burpees','plancha'];
 const BOSSES = [
-  {name:'Ícaro', dungeon:'Los acantilados de Creta', xp:0, img:'img/icaro.jpg', c:'#c98a12', plan:[20,10,10,30], rest:30,
+  {name:'Ícaro', dungeon:'Los acantilados de Creta', xp:0, img:'img/icaro.jpg', anim:'icaro-anim.html', c:'#c98a12', plan:[20,10,10,30], rest:30,
    start:'¿Crees que puedes alcanzarme? Yo vuelo, tú apenas te levantas del suelo.',
    mid:'Mis alas se derriten… ¡pero tus piernas también!', low:'¡El sol quema! No… ¡no puede ser!',
    win:'Volé demasiado alto sin esfuerzo. Tú subiste paso a paso. Me venciste.', lose:'Lo sabía. Te quedaste en el suelo.',
@@ -446,7 +446,7 @@ function vJefes(){
   $('#sub').textContent = allDone ? '¡Venciste a todos los jefes! Puedes pelear las revanchas.' : `Racha de peleas: ${streak()} ${streak()===1?'día':'días'}`;
   const locked = !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
   return `
-  <div class="hero" style="--bc:${b.c}"><img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}"><div class="shade"></div>
+  <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${WEEK_KM} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
   ${warmCard()}
@@ -522,7 +522,7 @@ function vProgreso(){
 let F = null;   // pelea en curso
 function begin(who, steps, extra){
   F = {who, steps, H:steps.reduce((a,s) => a + s.t, 0), round:0, count:0, done:{}, dmg:0, t0:Date.now(), rest:0, said:who.start, plankT:0, half:false, quarter:false, ...extra};
-  C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
+  C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null;
   render(); scrollTo(0,0);
 }
 const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]), {boss:i, mode:'boss'});
@@ -543,7 +543,7 @@ function hit(n){
   if (F.count >= tgt()) nextRound(); else paintFight();
 }
 function nextRound(){
-  F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {};
+  F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null;
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
@@ -640,29 +640,29 @@ const POSES = {
   pi2:{h:[28,80], l:[[36,74,60,40],[60,40,72,62,84,86],[36,74,24,70,26,86]]}
 };
 const GUIDE = {
-  sentadilla:{view:'De lado', dist:'2 metros', phone:'Apoya el teléfono en el suelo o en una silla, parado (vertical).', poses:['sq1','sq2'], caps:['De pie','Abajo'],
+  sentadilla:{view:'De lado', dist:'2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['sq1','sq2'], caps:['De pie','Abajo'],
     steps:['Ponte de lado a la cámara, que se vea de la cabeza a los pies.','Quédate de pie y quieto un segundo hasta que diga "¡Listo!".','Baja llevando la cadera atrás hasta que el muslo quede paralelo al suelo.','Sube hasta quedar de pie: ahí cuenta 1.']},
-  flexiones:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, acostado o apoyado contra algo, mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
-    steps:['Ponte de lado a la cámara, que se vean tus brazos y tu cuerpo.','Empieza arriba con los brazos estirados y quédate quieto un segundo.','Dobla los codos y baja el pecho.','Empuja hasta estirar los brazos: ahí cuenta 1.']},
-  burpees:{view:'De lado', dist:'2.5 metros', phone:'Teléfono vertical en una silla o mesa baja, que se vea también el salto.', poses:['sq1','fx1','bp3'], caps:['De pie','Al suelo','Salta'],
+  flexiones:{view:'De frente', dist:'1 metro', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, frente a tu cabeza y mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
+    steps:['Ponte en posición de flexión mirando al teléfono, que se vean tu cabeza, tus hombros y tus manos.','Empieza arriba con los brazos estirados y quédate quieto un segundo hasta que diga "¡Listo!".','Dobla los codos y baja el pecho hacia el piso.','Empuja hasta estirar los brazos: ahí cuenta 1.']},
+  burpees:{view:'De lado', dist:'2.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['sq1','fx1','bp3'], caps:['De pie','Al suelo','Salta'],
     steps:['Ponte de lado, que se vea todo tu cuerpo, también con los brazos arriba.','Empieza de pie.','Baja al suelo en posición de plancha.','Levántate y salta con los brazos arriba: cuenta al terminar el salto.']},
-  plancha:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['pl1'], caps:['Cuerpo recto'],
+  plancha:{view:'De lado', dist:'1.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['pl1'], caps:['Cuerpo recto'],
     steps:['Ponte de lado a la cámara.','Apóyate en los antebrazos y las puntas de los pies.','Cuerpo recto de la cabeza a los pies: ni la cadera arriba ni hundida.','El tiempo corre solo mientras estás en posición.']},
-  escaladores:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['fx1','es2'], caps:['Plancha','Rodilla al pecho'],
+  escaladores:{view:'De lado', dist:'1.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['fx1','es2'], caps:['Plancha','Rodilla al pecho'],
     steps:['Ponte de lado, en plancha con los brazos estirados.','Quédate quieto un segundo hasta que diga "¡Listo!".','Lleva una rodilla al pecho y regrésala atrás.','Alterna piernas: cada rodilla cuenta 1.']},
-  jacks:{view:'De frente', dist:'2.5 metros', phone:'Teléfono vertical en una silla o mesa, mirando de frente a ti.', poses:['jk1','jk2'], caps:['Cerrado','Abierto'],
+  jacks:{view:'De frente', dist:'2.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, mirando de frente a ti.', poses:['jk1','jk2'], caps:['Cerrado','Abierto'],
     steps:['Ponte de frente a la cámara, que se vea todo tu cuerpo con los brazos arriba.','Empieza con los pies juntos y los brazos abajo.','Salta abriendo las piernas y subiendo los brazos sobre la cabeza.','Vuelve a cerrar: ahí cuenta 1.']},
-  curlb:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu1','cu2'], caps:['Brazo estirado','Hasta la mitad'],
+  curlb:{view:'De lado', dist:'1.5 a 2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['cu1','cu2'], caps:['Brazo estirado','Hasta la mitad'],
     steps:['Ponte de pie, de lado, con una pesa o botella en la mano.','Empieza con el brazo estirado.','Sube solo hasta que el antebrazo quede horizontal (codo en L).','Vuelve a estirar: cuenta 1.']},
-  curla:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu2','cu3'], caps:['Codo en L','Arriba'],
+  curla:{view:'De lado', dist:'1.5 a 2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['cu2','cu3'], caps:['Codo en L','Arriba'],
     steps:['De lado a la cámara, con el codo pegado al cuerpo.','Empieza con el codo en L (antebrazo horizontal).','Sube la mano hasta el hombro.','Baja solo hasta la L, sin estirar: cuenta 1.']},
-  curl:{view:'De lado', dist:'1.5 a 2 metros', phone:'Teléfono vertical a la altura de la cintura, de lado a ti.', poses:['cu1','cu3'], caps:['Abajo','Arriba'],
+  curl:{view:'De lado', dist:'1.5 a 2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['cu1','cu3'], caps:['Abajo','Arriba'],
     steps:['De lado a la cámara, con el codo pegado al cuerpo.','Empieza con el brazo estirado.','Sube la mano hasta el hombro.','Baja hasta estirar del todo: cuenta 1.']},
-  press:{view:'De frente', dist:'2 metros', phone:'Teléfono vertical en una mesa, mirando de frente, que se vea de la cintura para arriba con los brazos estirados.', poses:['pr1','pr2'], caps:['Manos en hombros','Arriba'],
+  press:{view:'De frente', dist:'2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, mirando de frente a ti.', poses:['pr1','pr2'], caps:['Manos en hombros','Arriba'],
     steps:['Ponte de frente a la cámara.','Empieza con las manos a la altura de los hombros.','Empuja las manos hasta arriba de la cabeza.','Baja otra vez a los hombros: cuenta 1.']},
-  laterales:{view:'De frente', dist:'2 metros', phone:'Teléfono vertical en una mesa, mirando de frente.', poses:['la1','la2'], caps:['Brazos abajo','A los lados'],
+  laterales:{view:'De frente', dist:'2 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, mirando de frente a ti.', poses:['la1','la2'], caps:['Brazos abajo','A los lados'],
     steps:['Ponte de frente, con los brazos abajo pegados al cuerpo.','Sube los brazos abiertos hacia los lados.','Para cuando lleguen a la altura de los hombros.','Baja despacio: cuenta 1.']},
-  pica:{view:'De lado', dist:'1.5 metros', phone:'Teléfono en el suelo, mirando hacia ti.', poses:['pi1','pi2'], caps:['V invertida','Cabeza abajo'],
+  pica:{view:'De lado', dist:'1.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['pi1','pi2'], caps:['V invertida','Cabeza abajo'],
     steps:['Ponte de lado, con manos y pies en el suelo y la cadera arriba (una V al revés).','Empieza con los brazos estirados.','Dobla los codos y lleva la cabeza hacia el suelo, entre las manos.','Empuja hasta estirar: cuenta 1.']}
 };
 function figSVG(key, c){
@@ -770,7 +770,7 @@ function loop(){
   const torsoVis = Math.max(vis(11), vis(12)) + Math.max(vis(23), vis(24));
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
-  const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : side.vis / 3;
+  const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : exNow() === 'flexiones' ? (Math.max(vis(11), vis(12)) + Math.max(vis(15), vis(16))) / 2 : side.vis / 3;
   if (need < (P.mode === 'tilt' || P.mode === 'climb' || /flexiones|plancha/.test(exNow()) ? 0.35 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(exNow()) ? 'tu brazo completo' : /press|laterales/.test(exNow()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; return; }
   // flexiones: usa el brazo que más se dobla de los que se ven (más fácil de detectar)
   const raw = exNow() === 'flexiones' ? Math.min(...P.joints.filter(j => j.reduce((a2, i) => a2 + vis(i), 0) / 3 > 0.55).map(j => ang(...j.map(px))).concat(ang(...side.j.map(px)))) : ang(...side.j.map(px));
@@ -784,11 +784,14 @@ function loop(){
     ? (wY < noseY - 0.25 * T ? 'high' : (wTop > shY - 0.45 * T && wY < shY + 0.5 * T) ? 'low' : 'mid')
     : (wY < shY + 0.2 * T && wSpan > 2.2 * shW ? 'high' : wTop > shY + 0.6 * T ? 'low' : 'mid');
   const hipUp = hp_.y < sh.y - 0.3 * T;
+  // flexiones de frente (teléfono en el piso frente a la cabeza): distancia vertical hombros→manos, medida en anchos de hombro
+  const pushRaw = ((L[15].y + L[16].y) / 2 - (L[11].y + L[12].y) / 2) * H / shW;
+  const pushR = exNow() === 'flexiones' ? (C.pr = C.pr == null ? pushRaw : C.pr * 0.5 + pushRaw * 0.5) : 0;
   const hipA = l => l ? ang(px(11), px(23), px(25)) : ang(px(12), px(24), px(26));
   // Antes de contar, hay que estar quieto en la posición inicial ~1 segundo
   const START = {
     sentadilla:[C.tilt < 40 && a > P.high, 'Ponte de pie, de lado a la cámara'],
-    flexiones:[C.tilt > 40 && a > P.high, 'Ponte en posición de flexión con los brazos estirados'],
+    flexiones:[pushR > 0.5, 'Ponte en posición de flexión, de frente al teléfono, con los brazos estirados'],
     burpees:[C.tilt < 30, 'Ponte de pie para empezar'],
     plancha:[true, ''],
     escaladores:[C.tilt > 55 && hipA(true) > 140 && hipA(false) > 140, 'Ponte en plancha con los brazos estirados'],
@@ -801,11 +804,19 @@ function loop(){
     pica:[hipUp && a > 150, 'Ponte en V invertida: manos en el suelo, cadera arriba, de lado a la cámara']
   }[exNow()];
   if (!C.armed) {
+    if (exNow() === 'flexiones') C.r0 = pushR > 0.5 ? Math.max(pushR, (C.r0 || 0) * 0.97) : 0;
     if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); } } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
-  if (P.mode === 'arms') {
+  if (exNow() === 'flexiones') {
+    // arriba: hombros lejos de las manos (como al empezar). abajo: los hombros bajan hacia las manos.
+    if (C.phase === 'up') C.r0 = Math.max(pushR, (C.r0 || pushR) * 0.9995);
+    const rel = pushR / (C.r0 || 1);
+    if (C.phase === 'up' && rel < 0.65) { C.phase = 'down'; C.msg = '¡Bien! Ahora empuja'; }
+    else if (C.phase === 'down' && rel > 0.85) { C.phase = 'up'; C.msg = '¡Golpe!'; msg.textContent = C.msg; return hit(1); }
+    else if (C.phase === 'up') C.msg = rel < 0.8 ? 'Baja un poco más el pecho' : 'Dobla los brazos y baja el pecho';
+  } else if (P.mode === 'arms') {
     // press: de los hombros hasta arriba de la cabeza. laterales: brazos abajo hasta la altura de los hombros.
     if (C.tilt > 35) { C.phase = 'up'; C.msg = 'Quédate de pie y derecho'; msg.textContent = C.msg; return; }
     const tip = P.kind === 'press' ? 'Empuja las manos hasta arriba de la cabeza' : 'Sube los brazos abiertos hasta la altura de los hombros';

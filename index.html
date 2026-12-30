@@ -135,7 +135,10 @@ const EX = {
   burpees:{n:'Burpees', one:'burpee', unit:'reps', cam:true},
   plancha:{n:'Plancha', one:'plancha', unit:'seg', cam:true},
   escaladores:{n:'Escaladores', one:'escalador', unit:'reps', cam:true},
-  jacks:{n:'Jumping jacks', one:'jumping jack', unit:'reps', cam:true}
+  jacks:{n:'Jumping jacks', one:'jumping jack', unit:'reps', cam:true},
+  curlb:{n:'Curl abajo', one:'curl', unit:'reps', cam:true},
+  curla:{n:'Curl arriba', one:'curl', unit:'reps', cam:true},
+  curl:{n:'Curl completo', one:'curl', unit:'reps', cam:true}
 };
 const MINIS = [
   {id:'sentadilla', c:'#e5482d', base:15}, {id:'flexiones', c:'#2f7fd8', base:10},
@@ -196,8 +199,33 @@ const GODS = [
    win:'Tienes fuerza y cabeza. Atenea te protege con su égida.', lose:'Te faltó paciencia. La sabiduría se gana lección a lección.',
    taunt:['Respira con calma','Control antes que velocidad','La lechuza te observa','Piensa en cada movimiento']}
 ];
-GODS.forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
-const godOf = mode => GODS.find(g => g.mode === mode);
+const EXTRA = [
+  {mode:'curl21', name:'Los 21 de bíceps', short:'Los 21', kind:'Reto de brazos', img:'img/ares.jpg', c:'#d6336c', pos:'center 45%', rest:45, word:'Serie',
+   names:['Serie 1','Serie 2','Serie 3','Serie 4'],
+   groups:[1,2,3,4].map(() => ({ex:[['curlb',7,'7 abajo'],['curla',7,'7 arriba'],['curl',7,'7 completas']]})),
+   desc:'Curl de bíceps en tres partes: 7 de abajo hasta la mitad, 7 de la mitad hasta el hombro y 7 completas, sin soltar. Son 4 series de 21 con 45 segundos de descanso. Usa mancuernas, botellas de agua o una mochila con peso. Ponte de lado a la cámara.',
+   btn:'Hacer los 21',
+   start:'Veintiuno sin soltar: 7 abajo, 7 arriba y 7 completas. Que ardan esos brazos.',
+   mid:'Ya vas a la mitad. Los brazos queman, eso es que funciona.', low:'¡Última serie! Aprieta el bíceps hasta el final.',
+   win:'¡Brazos de semidiós! Superaste los 21.', lose:'Los brazos se rindieron hoy. Vuelve más fuerte.',
+   taunt:['Que arda','Codos pegados al cuerpo','Sin balancearte','Aprieta arriba']},
+  {mode:'militar', name:'La Prueba Militar', short:'Prueba Militar', kind:'Reto de recluta', img:'img/ares.jpg', c:'#5b6b2f', pos:'center 30%', rest:30, word:'Fase',
+   names:['Diana','Pista de obstáculos','Arrastre','Asalto','Prueba final'],
+   groups:[
+     {ex:[['jacks',30,'Calentar'],['sentadilla',20,'Firmes'],['flexiones',10,'¡Al suelo!']]},
+     {ex:[['burpees',10,'Saltar el muro'],['escaladores',30,'Trepar la red'],['sentadilla',20,'Cuclillas']]},
+     {ex:[['plancha',45,'Pecho a tierra'],['flexiones',15,'Arrastre'],['escaladores',30,'Bajo el alambre']]},
+     {ex:[['burpees',15,'¡Asalto!'],['jacks',30,'Moverse'],['sentadilla',25,'Cubrirse']]},
+     {ex:[['flexiones',20,'Por la patria'],['plancha',60,'Aguantar la posición'],['burpees',10,'Último esfuerzo']]}],
+   desc:'Entrenamiento de recluta en 5 fases: Diana, Pista de obstáculos, Arrastre, Asalto y Prueba final. Mezcla jumping jacks, sentadillas, flexiones, burpees, escaladores y plancha. 30 segundos entre fases. El sargento no acepta excusas.',
+   btn:'¡Presentarse, recluta!',
+   start:'¡Recluta, a formar! Cinco fases. Aquí nadie se rinde y nadie se queda atrás.',
+   mid:'¡Vas a mitad de la pista! ¡No le he dado permiso de cansarse!', low:'¡Última fase, recluta! ¡Demuestre de qué está hecho!',
+   win:'¡Prueba superada! Bienvenido a la tropa, soldado.', lose:'¡Abandonó la prueba! Mañana a las cinco en punto otra vez.',
+   taunt:['¡Más rápido, recluta!','¡No le escucho!','¿Eso es todo lo que tiene?','¡Sin quejarse!']}
+];
+[...GODS, ...EXTRA].forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
+const godOf = mode => [...GODS, ...EXTRA].find(g => g.mode === mode);
 const godRuns = mode => fights().filter(f => f.mode === mode && f.won).map(f => f.secs).sort((a,b) => a - b);
 const startGod = mode => { const g = godOf(mode); begin(g, g.steps(), {boss:-1, mode}); };
 const miniLevel = id => fights().filter(f => f.mode === 'mini' && f.mini === id && f.won).length;
@@ -405,6 +433,7 @@ function vMini(){
   <p style="margin:0 0 10px">${g.desc}</p>
   <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('')}
   <h2>Minijuegos</h2>
+  ${EXTRA.map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${g.c};border-color:${g.c}">${g.btn}</button></div>`; }).join('')}
   <ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
   <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>`;
 }
@@ -556,7 +585,11 @@ const POSE = {
   burpees:{joints:[[11,23,27],[12,24,28]], mode:'tilt'},
   plancha:{joints:[[11,23,27],[12,24,28]], mode:'hold'},
   escaladores:{joints:[[11,23,25],[12,24,26]], mode:'climb'},
-  jacks:{joints:[[11,23,27],[12,24,28]], mode:'jack'}
+  jacks:{joints:[[11,23,27],[12,24,28]], mode:'jack'},
+  // curl 21: codo estirado ~170°, a mitad ~90°, arriba ~40°
+  curlb:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:145, lo:100, tip:'Sube solo hasta la mitad y vuelve a estirar'},
+  curla:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:80, lo:55, tip:'Desde la mitad, sube hasta el hombro', noStraight:true},
+  curl:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:145, lo:55, tip:'Recorrido completo: brazo estirado hasta el hombro'}
 };
 const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 const C = {on:false, stream:null, lm:null, raf:0, phase:'up', min:180, ema:null, msg:'', last:-1, loading:false, err:''};
@@ -612,7 +645,7 @@ function loop(){
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
   const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : side.vis / 3;
-  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (exNow() === 'flexiones' ? 'tu brazo completo' : 'todo tu cuerpo'); C.armT = 0; return; }
+  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl/.test(exNow()) ? 'tu brazo completo' : 'todo tu cuerpo'); C.armT = 0; return; }
   const raw = ang(...side.j.map(px));
   C.ema = C.ema == null ? raw : C.ema * 0.5 + raw * 0.5;
   const a = C.ema, now = performance.now();
@@ -626,14 +659,27 @@ function loop(){
     burpees:[C.tilt < 30, 'Ponte de pie para empezar'],
     plancha:[true, ''],
     escaladores:[C.tilt > 55 && hipA(true) > 140 && hipA(false) > 140, 'Ponte en plancha con los brazos estirados'],
-    jacks:[C.tilt < 30 && wrDown && ankD < 1.3 * shW, 'Ponte de frente, pies juntos y brazos abajo']
+    jacks:[C.tilt < 30 && wrDown && ankD < 1.3 * shW, 'Ponte de frente, pies juntos y brazos abajo'],
+    curlb:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado'],
+    curla:[C.tilt < 30 && a > 75 && a < 115, 'Sube el antebrazo hasta la mitad (codo en L)'],
+    curl:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado']
   }[exNow()];
   if (!C.armed) {
     if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
-  if (P.mode === 'climb') {
+  if (P.mode === 'curl') {
+    // curl 21: cada parte tiene su recorrido. Cuenta al llegar a 'lo' (doblado) y volver a 'hi'.
+    if (C.tilt > 35) { C.phase = 'up'; C.msg = 'Quédate de pie y derecho'; msg.textContent = C.msg; return; }
+    if (P.noStraight && a > 135) { C.phase = 'up'; C.msg = 'No estires el brazo: trabaja de la mitad para arriba'; msg.textContent = C.msg; return; }
+    if (C.phase === 'up' && a < P.hi - 10) C.phase = 'down';
+    if (C.phase === 'down') {
+      if (a <= P.lo) { C.phase = 'top'; C.msg = 'Ahora baja'; }
+      else if (a > P.hi) { C.phase = 'up'; C.msg = P.tip; }
+    } else if (C.phase === 'top' && a > P.hi) { C.phase = 'up'; C.msg = '¡Bien!'; msg.textContent = C.msg; return hit(1); }
+    else if (C.phase === 'up') C.msg = P.tip;
+  } else if (P.mode === 'climb') {
     // escaladores: cada rodilla que llega al pecho y vuelve atrás es 1
     if (C.tilt < 45) { C.msg = 'Mantén la posición de plancha'; msg.textContent = C.msg; return; }
     for (const [l, k] of [[true, 25], [false, 26]]) {

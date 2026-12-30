@@ -376,7 +376,7 @@ async function walkStart(){
     G.last = pt; paintWalk();
   }, e => {
     if (e.code !== 1) { G.acc = 999; return paintWalk(); }   // sin señal por un rato: seguimos esperando
-    G.err = 'No hay permiso de ubicación. En esta página de Claude el GPS no funciona: usa tu versión propia en Safari y permite la ubicación.';
+    G.err = 'No hay permiso de ubicación. Abre la app en Safari y permite la ubicación (Ajustes › Privacidad › Localización).';
     walkStop(false);
   }, {enableHighAccuracy:true, maximumAge:0});
 }
@@ -519,7 +519,7 @@ function privacyCard(){
   <p style="margin:12px 0 4px"><b>🗄️ Dónde se guarda</b></p>
   <ul style="margin:0;padding-left:20px">
     <li><b>En tu teléfono.</b> Se guarda en el "almacenamiento local" de tu navegador (localStorage), que es parecido a las cookies pero <b>no se envía a ningún servidor</b>. Solo lo puede leer esta app en este teléfono y en este navegador.</li>
-    <li>${cloudOk ? 'Además, como estás usando la app desde Claude, hay una <b>copia en una base de datos privada de Claude</b> ligada a tu cuenta. Solo tú la ves, y te sirve para no perder el progreso si cambias de teléfono.' : '<b>En la versión de tu página (Vercel) no hay base de datos:</b> todo vive solo en tu teléfono. Si la abres desde Claude, se guarda además una copia privada ligada a tu cuenta de Claude.'}</li>
+    <li>${cloudOk ? 'Además hay una <b>copia privada en la nube</b> ligada a tu cuenta, que solo tú ves, para que no pierdas el progreso si cambias de teléfono.' : '<b>No hay base de datos:</b> todo vive solo en tu teléfono.'}</li>
     <li>Si borras los datos de sitios web de Safari (Ajustes › Safari › Avanzado › Datos de sitios web), se borra tu progreso de este teléfono.</li>
   </ul>
   <p class="mute" style="margin:12px 0 0">No hay anuncios ni rastreadores. El único contacto con otro servicio es el tipo de letra, que se descarga de Google Fonts como en muchas páginas, y eso no incluye nada tuyo.</p></div>`;

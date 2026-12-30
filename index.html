@@ -56,6 +56,14 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
 .legend .lk{border-top:1px solid #c9b48a;padding:8px 0}
 .legend p{line-height:1.55}
 .legend button{background:#fffaf0;color:#3a2616;border-color:#c9b48a}
+.pet{position:relative;width:72px;height:72px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--cc) 35%,transparent),transparent 70%)}
+.pet span{font-size:46px;filter:saturate(var(--sat)) drop-shadow(0 3px 4px #0006);animation:petb var(--sp) ease-in-out infinite;display:block}
+.pet[data-m=low] span{animation-name:petl}.pet[data-m=zz] span{animation:none;transform:rotate(-80deg) translateY(10px);filter:grayscale(1) brightness(.7)}
+.pet i{position:absolute;top:-4px;right:-2px;font-style:normal;font-weight:800;color:var(--mute);font-size:13px;animation:petz 2.4s ease-in-out infinite}
+@keyframes petb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.04)}}
+@keyframes petl{0%,100%{transform:translateY(2px) rotate(-4deg)}50%{transform:translateY(4px) rotate(4deg) scale(.97)}}
+@keyframes petz{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.pet span,.pet i{animation:none}}
 .ar{--ac-muted:#a59a8b;--ac-base:#19150f;color:var(--ink);background:var(--ac-base);border:1px solid var(--line);padding:18px 18px 16px;border-radius:20px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 .ar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ar-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.ar-label svg{color:var(--ac-muted)}
@@ -414,11 +422,11 @@ const hero = () => docs.get('hero') || null;
 const patron = () => PATRONS.find(p => p.id === hero()?.god) || null;
 const wkKm = () => patron()?.id === 'hermes' ? 6 : 5;
 const PATRONS = [
-  {id:'zeus', n:'Zeus', ico:'⚡', c:'#e8b33a', pw:'El juicio de Zeus', d:'Los jefes tienen 10% más de vida.', ex:'flexiones', base:20, line:'Quizá sí mereces el Olimpo'},
-  {id:'atenea', n:'Atenea', ico:'🦉', c:'#7a8fb8', pw:'La prueba de Atenea', d:'Descansas 10 segundos menos entre sets.', ex:'plancha', base:45, line:'Aprendes rápido, mortal'},
-  {id:'ares', n:'Ares', ico:'⚔️', c:'#c0392b', pw:'La sed de Ares', d:'Cada ejercicio de los jefes pide 3 repeticiones más.', ex:'burpees', base:12, line:'Todavía no me impresionas… pero casi'},
-  {id:'poseidon', n:'Poseidón', ico:'🔱', c:'#1f7fb8', pw:'El peso del mar', d:'En la plancha el tiempo corre 25% más lento.', ex:'jacks', base:40, line:'El mar no logró hundirte'},
-  {id:'hermes', n:'Hermes', ico:'🪽', c:'#2a9fa8', pw:'El camino de Hermes', d:'Para abrir cada mazmorra caminas 6 km al día en vez de 5.', ex:'escaladores', base:30, line:'Sigues caminando. Bien'}
+  {id:'zeus', an:'el águila', ai:'🦅', n:'Zeus', ico:'⚡', c:'#e8b33a', pw:'El juicio de Zeus', d:'Los jefes tienen 10% más de vida.', ex:'flexiones', base:20, line:'Quizá sí mereces el Olimpo'},
+  {id:'atenea', an:'la lechuza', ai:'🦉', n:'Atenea', ico:'🦉', c:'#7a8fb8', pw:'La prueba de Atenea', d:'Descansas 10 segundos menos entre sets.', ex:'plancha', base:45, line:'Aprendes rápido, mortal'},
+  {id:'ares', an:'el jabalí', ai:'🐗', n:'Ares', ico:'⚔️', c:'#c0392b', pw:'La sed de Ares', d:'Cada ejercicio de los jefes pide 3 repeticiones más.', ex:'burpees', base:12, line:'Todavía no me impresionas… pero casi'},
+  {id:'poseidon', an:'el delfín', ai:'🐬', n:'Poseidón', ico:'🔱', c:'#1f7fb8', pw:'El peso del mar', d:'En la plancha el tiempo corre 25% más lento.', ex:'jacks', base:40, line:'El mar no logró hundirte'},
+  {id:'hermes', an:'la tortuga', ai:'🐢', n:'Hermes', ico:'🪽', c:'#2a9fa8', pw:'El camino de Hermes', d:'Para abrir cada mazmorra caminas 6 km al día en vez de 5.', ex:'escaladores', base:30, line:'Sigues caminando. Bien'}
 ];
 const winDate = i => fights().filter(f => f.boss === i && f.won && isBossF(f)).map(f => f.date).sort()[0];
 function weekRun(i){
@@ -623,7 +631,7 @@ function vJefes(){
   <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${wkKm()} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
-  ${retoCard()}${warmCard()}
+  ${compCard()}${retoCard()}${warmCard()}
   ${helpersCard(i, locked)}
   <h3 style="margin:16px 0 8px">La pelea contra ${esc(b.name)}</h3>
   ${planGrid(curse(bossSteps(b)).slice(0, 4))}
@@ -746,6 +754,35 @@ const curse = steps => steps.map(st => { const g = patron()?.id;
   if (g === 'zeus') return {...st, t:Math.round(st.t * 1.1)};
   if (g === 'ares' && EX[st.ex].unit === 'reps') return {...st, t:st.t + 3};
   return st; });
+// el compañero: el animal sagrado de tu dios. Empieza con 100 de fuerza, pierde 20 por día sin ayuda
+// (el primer día no pierde) y gana con cada pelea (30 si ganas, 10 si lo intentaste), la penitencia (+15) y cada km (+4).
+const COMP_DECAY = 20;
+function compStrength(at = Date.now()){
+  const h = hero(); if (!h || !patron()) return null;
+  const since = h.since || dkey(), gain = {};
+  fights().forEach(f => { if (f.date >= since) gain[f.date] = (gain[f.date] || 0) + (f.won ? 30 : f.dmg > 0 ? 10 : 0) + (f.mode === 'reto' && f.won ? 15 : 0); });
+  let s = 100; const d = new Date(since + 'T00:00:00'), today = dkey(new Date(at));
+  for (let k = 0; k < 4000; k++) { const key = dkey(d);
+    const part = key === since ? 0 : key === today ? (at - new Date(key + 'T00:00:00').getTime()) / 864e5 : 1;
+    s = Math.max(0, Math.min(100, s - COMP_DECAY * part + (gain[key] || 0) + 4 * kmOn(key)));
+    if (key >= today) break; d.setDate(d.getDate() + 1); }
+  return Math.round(s);
+}
+const compMood = s => s >= 80 ? ['fuerte', 'Está lleno de energía.'] : s >= 50 ? ['bien', 'Está bien, pero quiere que entrenes hoy.'] : s >= 20 ? ['cansado', 'Se está quedando sin fuerzas. ¡Ayúdalo entrenando!'] : s > 0 ? ['muy débil', 'Casi no puede moverse. Necesita que pelees hoy.'] : ['dormido', 'Se quedó sin fuerza y se durmió. Entrena para despertarlo.'];
+function compNote(){
+  const p = patron(), s = compStrength(), s0 = S.result?.cs0; if (s == null || s0 == null) return '';
+  const d = s - s0; if (d <= 0 && s < 100) return '';
+  return `<div class="card comp" style="border-color:${p.c};text-align:center"><div style="font-size:40px">${p.ai}</div><b>${d > 0 ? `+${d} de fuerza para ${p.an}` : `${p.an.charAt(0).toUpperCase() + p.an.slice(1)} ya está al máximo`}</b><div class="mute">Fuerza ${s} / 100</div></div>`;
+}
+function compCard(){
+  const p = patron(), s = compStrength(); if (s == null) return '';
+  const [m, tip] = compMood(s), cap = p.an.charAt(0).toUpperCase() + p.an.slice(1);
+  return `<div class="card comp" style="border-color:${p.c};--cc:${p.c}"><div class="row" style="gap:14px;align-items:center">
+    <div class="pet" data-m="${s >= 50 ? 'ok' : s > 0 ? 'low' : 'zz'}" style="--sp:${(1.2 + (100 - s) / 40).toFixed(2)}s;--sat:${(0.25 + s / 133).toFixed(2)}" aria-hidden="true"><span>${p.ai}</span>${s ? '' : '<i>z z z</i>'}</div>
+    <div class="grow"><b>${cap} de ${p.n}</b> <span class="mute">· ${m}</span>
+      <div class="bar" style="height:12px;margin:6px 0 4px"><i style="width:${s}%;background:${s >= 50 ? 'var(--ok)' : s >= 20 ? 'var(--gold)' : 'var(--red)'}"></i></div>
+      <div class="mute" style="font-size:13px">Fuerza ${s} / 100. ${tip}</div></div></div></div>`;
+}
 const startFight = i => begin(BOSSES[i], curse(bossSteps(BOSSES[i])), {boss:i, mode:'boss'});
 const startMini = id => { const m = MINIS.find(x => x.id === id), t = miniTarget(m); begin(miniWho(m), Array.from({length:4}, () => ({ex:id, t})), {boss:-1, mode:'mini', mini:id}); };
 const bossNow = () => F.who;
@@ -787,12 +824,12 @@ function nextRound(){
   render();
 }
 function finish(won){
-  const b = bossNow();
+  const b = bossNow(), cs0 = compStrength();
   if (C.on) camStop();
   if (won && F.reto) put(retoKey(), {kind:'reto', won:true, god:patron()?.id});
   if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, helper:F.helper ?? undefined, god:F.reto ? patron()?.id : undefined, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
   const helper = F.helper, i = F.boss, mini = F.mini, zeus = !!F.who.zeus, tide = F.mode === 'poseidon', mode = F.mode, secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
-  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', helper, line: won ? b.win : b.lose};
+  S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', helper, cs0, line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
@@ -1185,7 +1222,7 @@ function render(){
   $('#nav').classList.toggle('hide', inFight);
   if (F) $('#app').innerHTML = vFight();
   else if (G.on || G.resume) $('#app').innerHTML = vWalk();
-  else if (S.result) $('#app').innerHTML = vResult();
+  else if (S.result) $('#app').innerHTML = vResult() + compNote();
   else $('#app').innerHTML = ({jefes:vJefes, mini:vMini, norte:vNorte, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
   drawNav();
   ribAfterRender();
@@ -1266,14 +1303,15 @@ function showIntro(i = 0){
   if (story) body = `<div class="pic"><iframe src="${pg.anim}" title="Ilustración del cuento" tabindex="-1"></iframe></div><p class="tx${i ? '' : ' cap'}">${esc(pg.t)}</p>`;
   else if (pg.name) body = `<p class="tx cap">Pero antes de partir, el rey de los dioses te hizo una pregunta: «¿Cómo te llamas, mortal? Quiero saber qué nombre contarán las leyendas.»</p>
     <label for="tname" class="lb">Tu nombre de héroe</label><input id="tname" value="${esc(tName)}" maxlength="24" autocomplete="off" placeholder="Escribe tu nombre">`;
-  else if (pg.god) body = `<p class="tx cap">«${esc(tName)}», dijo Zeus, «los dioses no confían en los mortales. Si quieres un lugar en el Olimpo, tendrás que cargar un castigo divino hasta el final del camino. Elige qué dios te lo impondrá. Cada día, además, te pedirá una penitencia.»</p>
-    <div class="gods">${PATRONS.map(p => `<button data-tg="${p.id}" class="${tGod === p.id ? 'on' : ''}" style="--gc:${p.c}" aria-pressed="${tGod === p.id}"><span class="gi">${p.ico}</span><span class="gt"><b>${p.n}</b> · ${p.pw}<small>${p.d}</small></span></button>`).join('')}</div>`;
-  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, cargando ${pat ? `${pat.ico} ${pat.pw.toLowerCase()}` : 'un castigo de los dioses'}. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro, protegido por sus ayudantes. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
+  else if (pg.god) body = `<p class="tx cap">«${esc(tName)}», dijo Zeus, «los dioses no confían en los mortales. Si quieres un lugar en el Olimpo, tendrás que cargar un castigo divino hasta el final del camino. Elige qué dios te lo impondrá. Cada día te pedirá una penitencia, y te dará su animal sagrado como compañero: empezará fuerte, pero si dejas de entrenar irá perdiendo su fuerza poco a poco.»</p>
+    <div class="gods">${PATRONS.map(p => `<button data-tg="${p.id}" class="${tGod === p.id ? 'on' : ''}" style="--gc:${p.c}" aria-pressed="${tGod === p.id}"><span class="gi">${p.ico}</span><span class="gt"><b>${p.n}</b> · ${p.pw}<small>${p.d}</small><small>Te acompaña ${p.an} ${p.ai}</small></span></button>`).join('')}</div>`;
+  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, cargando ${pat ? `${pat.ico} ${pat.pw.toLowerCase()}` : 'un castigo de los dioses'}. A su lado iba ${pat ? `${pat.an} ${pat.ai}` : 'su compañero'}, fuerte como nunca. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro, protegido por sus ayudantes. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
     <div class="rules"><b>Cómo se juega</b><ul>
     <li>Pon el teléfono en el piso, apoyado contra algo, y aléjate hasta que se vea tu cuerpo. La cámara cuenta sola; cuando estés en posición oirás 3, 2, 1, ¡ya!</li>
     <li>El video no se graba ni sale de tu teléfono.</li>
     <li>Antes de cada jefe hay que vencer a sus dos ayudantes. El jefe se vence haciendo su rutina 3 veces seguidas. Calienta antes con Morfeo.</li>
     <li>Para abrir la siguiente mazmorra camina ${pat?.id === 'hermes' ? 6 : 5} km al día durante 7 días.</li>
+    <li>Tu compañero pierde fuerza cada día que no entrenas. Pelear, cumplir la penitencia y caminar le devuelven la fuerza.</li>
     <li>En Minijuegos y Nórdicos están las pruebas de los dioses.</li></ul></div>`;
   const last = i === TALE.length - 1, can = pg.name ? !!tName.trim() : pg.god ? !!tGod : true;
   o.innerHTML = `<div class="book"><div class="top"><span>Impulso · El cuento</span>${story ? '<button data-in="skip" class="ghost">Saltar</button>' : ''}</div>

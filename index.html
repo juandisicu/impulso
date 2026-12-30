@@ -638,7 +638,7 @@ setInterval(() => {
 /* ---------- Cámara: cuenta sentadillas y flexiones ---------- */
 const POSE = {
   sentadilla:{joints:[[23,25,27],[24,26,28]], low:100, high:160, short:'Baja más, hasta que el muslo quede paralelo'},
-  flexiones:{joints:[[11,13,15],[12,14,16]], low:95, high:155, short:'Baja más el pecho'},
+  flexiones:{joints:[[11,13,15],[12,14,16]], low:118, high:140, short:'Dobla un poco más los brazos'},
   burpees:{joints:[[11,23,27],[12,24,28]], mode:'tilt'},
   plancha:{joints:[[11,23,27],[12,24,28]], mode:'hold'},
   escaladores:{joints:[[11,23,25],[12,24,26]], mode:'climb'},
@@ -705,8 +705,9 @@ function loop(){
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
   const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : side.vis / 3;
-  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(exNow()) ? 'tu brazo completo' : /press|laterales/.test(exNow()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; return; }
-  const raw = ang(...side.j.map(px));
+  if (need < (P.mode === 'tilt' || P.mode === 'climb' || exNow() === 'flexiones' ? 0.35 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(exNow()) ? 'tu brazo completo' : /press|laterales/.test(exNow()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; return; }
+  // flexiones: usa el brazo que más se dobla de los que se ven (más fácil de detectar)
+  const raw = exNow() === 'flexiones' ? Math.min(...P.joints.filter(j => j.reduce((a2, i) => a2 + vis(i), 0) / 3 > 0.55).map(j => ang(...j.map(px))).concat(ang(...side.j.map(px)))) : ang(...side.j.map(px));
   C.ema = C.ema == null ? raw : C.ema * 0.5 + raw * 0.5;
   const a = C.ema, now = performance.now();
   const shW = Math.abs(L[11].x - L[12].x) * W || 1, ankD = Math.abs(L[27].x - L[28].x) * W;
@@ -721,7 +722,7 @@ function loop(){
   // Antes de contar, hay que estar quieto en la posición inicial ~1 segundo
   const START = {
     sentadilla:[C.tilt < 40 && a > P.high, 'Ponte de pie, de lado a la cámara'],
-    flexiones:[C.tilt > 60 && a > P.high, 'Ponte en posición de flexión con los brazos estirados'],
+    flexiones:[C.tilt > 40 && a > P.high, 'Ponte en posición de flexión con los brazos estirados'],
     burpees:[C.tilt < 30, 'Ponte de pie para empezar'],
     plancha:[true, ''],
     escaladores:[C.tilt > 55 && hipA(true) > 140 && hipA(false) > 140, 'Ponte en plancha con los brazos estirados'],
@@ -796,9 +797,9 @@ function loop(){
     paintFight();
   } else {
     // sentadillas solo cuentan con el torso más o menos derecho; flexiones solo acostado
-    const posOk = exNow() === 'sentadilla' ? C.tilt < 55 : exNow() === 'pica' ? hipUp : C.tilt > 55;
+    const posOk = exNow() === 'sentadilla' ? C.tilt < 55 : exNow() === 'pica' ? hipUp : C.tilt > 40;
     if (!posOk) { C.phase = 'up'; C.msg = exNow() === 'sentadilla' ? 'Mantén el pecho arriba' : exNow() === 'pica' ? 'Sube la cadera, en V invertida' : 'Ponte en posición de flexión'; msg.textContent = C.msg; return; }
-    if (C.phase === 'up' && a < P.high - 15) { C.phase = 'down'; C.min = a; }
+    if (C.phase === 'up' && a < P.high - (exNow() === 'flexiones' ? 8 : 15)) { C.phase = 'down'; C.min = a; }
     if (C.phase === 'down') {
       C.min = Math.min(C.min, a);
       if (C.min <= P.low) C.msg = '¡Bien! Ahora sube';

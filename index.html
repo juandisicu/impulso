@@ -755,14 +755,17 @@ function loop(){
   let res; try { res = C.lm.detectForVideo(v, t); } catch { return; }
   if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
   const g = cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
-  const L = res.landmarks?.[0], msg = $('#cmsg');
-  if (!L) { msg.textContent = 'No te veo. Aléjate un poco.'; return; }
+  const raw0 = res.landmarks?.[0], msg = $('#cmsg');
+  if (!raw0) { C.sm = null; msg.textContent = 'No te veo. Aléjate un poco.'; return; }
+  // suaviza los puntos para que el muñequito no tiemble
+  C.sm = raw0.map((p, i) => { const q = C.sm?.[i]; return q ? {x:q.x*0.45 + p.x*0.55, y:q.y*0.45 + p.y*0.55, visibility:p.visibility} : {...p}; });
+  const L = C.sm;
   const W = cv.width, H = cv.height;
   const px = i => ({x:L[i].x*W, y:L[i].y*H}), vis = i => L[i].visibility ?? 1;
   const side = P.joints.map(j => ({j, vis: j.reduce((a,i) => a + vis(i), 0)})).sort((a,b) => b.vis - a.vis)[0];
   g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.7)';
-  for (const [a,b] of BONES) { g.beginPath(); g.moveTo(L[a].x*W, L[a].y*H); g.lineTo(L[b].x*W, L[b].y*H); g.stroke(); }
-  g.strokeStyle = bossNow().c; g.lineWidth = 8; g.beginPath(); side.j.forEach((i,k) => k ? g.lineTo(L[i].x*W, L[i].y*H) : g.moveTo(L[i].x*W, L[i].y*H)); g.stroke();
+  for (const [a,b] of BONES) { if ((L[a].visibility ?? 1) < 0.5 || (L[b].visibility ?? 1) < 0.5) continue; g.beginPath(); g.moveTo(L[a].x*W, L[a].y*H); g.lineTo(L[b].x*W, L[b].y*H); g.stroke(); }
+  g.strokeStyle = bossNow().c; g.lineWidth = 8; g.beginPath(); const chain = side.j.flatMap((i, k) => (i === 23 || i === 24) && side.j[k+1] === i + 4 ? [i, i + 2] : [i]); chain.filter(i => (L[i].visibility ?? 1) >= 0.5).forEach((i,k) => k ? g.lineTo(L[i].x*W, L[i].y*H) : g.moveTo(L[i].x*W, L[i].y*H)); g.stroke();
   if (F.rest > 0) { msg.textContent = 'Descansando…'; C.armT = 0; return; }
   // Inclinación del torso (0 = de pie, 90 = acostado), usando los dos lados que se vean
   const pick = (l, r) => vis(l) >= vis(r) ? l : r;

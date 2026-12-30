@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Impulso">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres, medidos con el GPS o anotados, abren mazmorras: 5 km al día durante una semana. También hay minijuegos de un solo ejercicio, como escaladores o jumping jacks, donde ganas al completar 4 series. Parecido a un juego de rol de fitness.">
+<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres, medidos con el GPS o anotados, abren mazmorras: 5 km al día durante una semana. También hay minijuegos de un solo ejercicio, como escaladores o jumping jacks, donde ganas al completar 4 series, y pruebas especiales como el Test de Zeus y la Marea de Poseidón. Parecido a un juego de rol de fitness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -151,6 +151,18 @@ const ZEUS = {name:'El Test de Zeus', zeus:true, img:'img/zeus.jpg', c:'#e8b33a'
   win:'Pasaste mi prueba. Eres digno de sentarte en el Olimpo.', lose:'Vuelve cuando seas más fuerte. Zeus te espera.',
   taunt:['El rayo no descansa','Más fuerte','Los dioses te miran']};
 const startZeus = () => begin(ZEUS, zeusSteps(), {boss:-1, mode:'zeus'});
+// La Marea de Poseidón: las olas suben y bajan (3,5,7,9,7,5,3). Cada ola: burpees (la ola rompe),
+// el doble de jumping jacks (la espuma) y plancha "bajo el agua" de 3 segundos por cada burpee.
+const TIDE = [3,5,7,9,7,5,3];
+const poseSteps = () => { const out = []; TIDE.forEach((n, w) => { out.push({ex:'burpees', t:n, rung:w, rest:0, lbl:'La ola rompe'}); out.push({ex:'jacks', t:2*n, rung:w, rest:0, lbl:'La espuma'}); out.push({ex:'plancha', t:3*n, rung:w, rest:20, lbl:'Bajo el agua'}); }); out.at(-1).rest = 0; return out; };
+const POSE_TOTAL = TIDE.reduce((a,n) => a + 6*n, 0);
+const poseRuns = () => fights().filter(f => f.mode === 'poseidon' && f.won).map(f => f.secs).sort((a,b) => a - b);
+const POSEIDON = {name:'La Marea de Poseidón', zeus:true, tide:true, img:'img/poseidon.jpg', c:'#1f7fb8', rest:20,
+  start:'Soy el señor de los mares. Mis olas suben y bajan: 3, 5, 7, 9… y vuelven a bajar. ¿Aguantarás la marea?',
+  mid:'La ola más alta ya pasó por encima de ti, y sigues aquí.', low:'La marea baja… pero mi tridente aún te espera.',
+  win:'Sobreviviste a la marea. El mar te reconoce como hijo de Poseidón.', lose:'El mar se llevó tu fuerza. Vuelve con la próxima marea.',
+  taunt:['Siente el oleaje','Una ola más','El mar no se cansa','Respira antes de hundirte']};
+const startPoseidon = () => begin(POSEIDON, poseSteps(), {boss:-1, mode:'poseidon'});
 const miniLevel = id => fights().filter(f => f.mode === 'mini' && f.mini === id && f.won).length;
 const miniTarget = (m, lvl = miniLevel(m.id)) => Math.round(m.base * (1 + 0.2 * lvl));
 const miniWho = m => { const t = miniTarget(m), n = EX[m.id].n, u = m.id === 'plancha' ? 'segundos' : n.toLowerCase(); return {
@@ -320,7 +332,8 @@ function planGrid(steps, F, mini){
 }
 function zeusGrid(){
   const rung = F.steps[F.round].rung, base = F.steps.findIndex(s => s.rung === rung);
-  return `<p class="mute" style="margin:0 0 6px">Escalón ${11 - rung} de 10</p><div class="plan" style="grid-template-columns:repeat(3,minmax(0,1fr))">${F.steps.slice(base, base + 3).map((st, j) => { const i = base + j, cls = i < F.round ? 'done' : i === F.round ? 'now' : ''; return `<div class="${cls}"><b>${st.t}</b><span>${EX[st.ex].n}</span></div>`; }).join('')}</div>`;
+  const head = F.who.tide ? `Ola ${rung + 1} de ${TIDE.length} · ${TIDE.map((n, w) => `<b style="color:${w === rung ? 'var(--gold)' : w < rung ? 'var(--ok)' : 'inherit'}">${n}</b>`).join(' ')}` : `Escalón ${11 - rung} de 10`;
+  return `<p class="mute" style="margin:0 0 6px">${head}</p><div class="plan" style="grid-template-columns:repeat(3,minmax(0,1fr))">${F.steps.slice(base, base + 3).map((st, j) => { const i = base + j, cls = i < F.round ? 'done' : i === F.round ? 'now' : ''; return `<div class="${cls}"><b>${st.t}${st.ex === 'plancha' ? 's' : ''}</b><span>${st.lbl || EX[st.ex].n}</span></div>`; }).join('')}</div>`;
 }
 function vJefes(){
   const i = S.view ?? current(), b = BOSSES[i], beaten = wins().has(i), allDone = wins().size === BOSSES.length;
@@ -342,11 +355,15 @@ function vJefes(){
   ${xpCard()}`;
 }
 function vMini(){
-  $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Un solo ejercicio, 4 series. Gana y sube de nivel.';
-  const zr = zeusRuns();
-  return `<div class="hero" style="--bc:#e8b33a"><img src="img/zeus.jpg" alt="Zeus" style="aspect-ratio:16/9;object-position:center 30%"><div class="shade"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Pruebas de los dioses y retos de un solo ejercicio';
+  const zr = zeusRuns(), pr = poseRuns();
+  return `<h2 style="margin-top:14px">Pruebas de los dioses</h2>
+  <div class="hero" style="--bc:#e8b33a"><img src="img/zeus.jpg" alt="Zeus" style="aspect-ratio:16/9;object-position:center 30%"><div class="shade"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">10 flexiones, 10 sentadillas y 10 escaladores. Luego 9 de cada uno, luego 8… hasta 1. Sin descanso entre ejercicios, y 15 segundos entre escalones. Gana el mejor tiempo.</p>
   <button class="gold" data-act="zeus" style="width:100%;min-height:60px;font-size:20px">Aceptar el Test de Zeus</button>
+  <div class="hero" style="--bc:#1f7fb8;margin-top:22px"><img src="img/poseidon.jpg" alt="Poseidón" style="aspect-ratio:16/9;object-position:center 20%"><div class="shade"></div><div class="txt"><span class="lvl">Prueba de resistencia</span><h1 style="margin-top:6px">La Marea de Poseidón</h1><span class="mute" style="color:#ddd">${pr.length ? `Mejor tiempo: ${mmss(pr[0])} · ${pr.length} ${pr.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
+  <p style="margin:0 0 10px">Siete olas que suben y bajan: 3, 5, 7, 9, 7, 5 y 3. En cada ola haces burpees (la ola rompe), el doble de jumping jacks (la espuma) y aguantas en plancha 3 segundos por cada burpee (bajo el agua). 20 segundos entre olas.</p>
+  <button class="main" data-act="poseidon" style="width:100%;min-height:60px;font-size:20px;background:#1f7fb8;border-color:#1f7fb8">Enfrentar la marea</button>
   <h2>Minijuegos</h2>
   <ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
   <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>`;
@@ -376,8 +393,8 @@ function vProgreso(){
     <div class="stat"><span class="mute">Km esta semana</span><b>${fkm(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return kmOn(dkey(d)); }).reduce((a,b) => a+b, 0))}</b><span class="mute">últimos 7 días</span></div>
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
-  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
-  <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro y un vaso griego con Zeus y Tifón, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
+  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
+  <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro, un vaso griego con Zeus y Tifón y la estatua de Poseidón de Copenhague, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
 
 /* ---------- La pelea ---------- */
@@ -410,6 +427,7 @@ function nextRound(){
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
   F.rest = prev.rest ?? bossNow().rest; F.restEnd = Date.now() + F.rest*1000;
+  if (F.who.tide) { const st = F.steps[F.round]; say(prev.rest ? `Pasó la ola. Viene una de ${TIDE[st.rung]}…` : st.ex === 'plancha' ? `¡Bajo el agua! Aguanta ${st.t} segundos en plancha.` : `¡La espuma! ${st.t} jumping jacks.`); return render(); }
   if (F.who.zeus) { say(prev.rest ? `¡Escalón de ${prev.rung} listo! Ahora ${tgt()} de cada uno.` : `Ahora ${tgt()} ${EX[exNow()].n.toLowerCase()}. ¡Sin parar!`); return render(); }
   say(F.who.mini ? `¡Serie ${F.round} lista! Descansa… ahora la serie ${F.round + 1} de 4.` : `Descansa si quieres… ahora vienen ${tgt()} ${EX[exNow()].unit === 'seg' ? 'segundos de plancha' : EX[exNow()].n.toLowerCase()}.`);
   render();
@@ -418,17 +436,17 @@ function finish(won){
   const b = bossNow();
   if (C.on) camStop();
   if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
-  const i = F.boss, mini = F.mini, zeus = F.mode === 'zeus', secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
-  S.result = {i, mini, zeus, secs, dmg, won, line: won ? b.win : b.lose};
+  const i = F.boss, mini = F.mini, zeus = F.mode === 'zeus' || F.mode === 'poseidon', tide = F.mode === 'poseidon', secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
+  S.result = {i, mini, zeus, tide, secs, dmg, won, line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
   if (S.result.zeus) {
-    const {won, line, secs, dmg} = S.result, zr = zeusRuns();
-    $('#ttl').textContent = won ? '¡Prueba superada!' : 'El Test de Zeus'; $('#sub').textContent = won ? `Tiempo: ${mmss(secs)}` : `Hiciste ${dmg} de 165 repeticiones`;
-    return `<div class="hero" style="--bc:#e8b33a"><img src="img/zeus.jpg" alt=""><div class="shade"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
+    const {won, line, secs, dmg, tide} = S.result, zr = tide ? poseRuns() : zeusRuns(), tot = tide ? POSE_TOTAL : 165;
+    $('#ttl').textContent = won ? '¡Prueba superada!' : tide ? 'La Marea de Poseidón' : 'El Test de Zeus'; $('#sub').textContent = won ? `Tiempo: ${mmss(secs)}` : `Hiciste ${dmg} de ${tot}`;
+    return `<div class="hero" style="--bc:${tide ? '#1f7fb8' : '#e8b33a'}"><img src="${tide ? 'img/poseidon.jpg' : 'img/zeus.jpg'}" alt=""><div class="shade"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
     <div class="say">“${esc(line)}”</div>
-    <button class="gold" data-act="zeus" style="width:100%">Intentarlo otra vez</button>
+    <button class="gold" data-act="${tide ? 'poseidon' : 'zeus'}" style="width:100%">Intentarlo otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver</button>`;
   }
   if (S.result.mini) {
@@ -610,7 +628,7 @@ function loop(){
     if (ok && C.prevT) F.plankT += Math.min(0.2, (now - C.prevT)/1000);
     C.prevT = now;
     C.msg = ok ? '¡Aguanta! El tiempo corre' : C.tilt <= 60 ? 'Ponte en posición de plancha' : 'Pon el cuerpo recto, ni muy arriba ni muy abajo';
-    const gained = Math.floor(F.plankT) - (F.done.plancha || 0);
+    const gained = Math.floor(F.plankT) - F.count;
     if (gained > 0) { msg.textContent = C.msg; return hit(gained); }
     paintFight();
   } else {
@@ -660,6 +678,7 @@ document.addEventListener('click', ev => {
     case 'walkend': return walkStop(true);
     case 'walkcancel': G.dist = 0; return walkStop(false);
     case 'zeus': S.result = null; return startZeus();
+    case 'poseidon': S.result = null; return startPoseidon();
     case 'minidone': S.result = null; S.tab = 'mini'; return render();
     case 'done': S.result = null; S.view = null; S.tab = 'jefes'; return render();
   }

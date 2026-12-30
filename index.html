@@ -68,6 +68,9 @@ nav svg{width:24px;height:24px}
 .tap{width:100%;min-height:96px;font-size:26px;border-radius:22px;margin-top:12px}
 .cam{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:46vh;margin:12px auto 0}
 .cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .cd{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 24px #000c;pointer-events:none}
+.cam .cd.on{display:grid;animation:cdpop .35s ease-out}
+@keyframes cdpop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
 .cam .msg{position:absolute;left:10px;right:10px;bottom:10px;color:#fff;font-weight:800;text-shadow:0 1px 6px #000}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;max-width:90vw;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -494,6 +497,33 @@ function vMapa(){
   $('#ttl').textContent = 'Mazmorras'; $('#sub').textContent = `${w.size} de ${BOSSES.length} jefes vencidos`;
   return `<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${WEEK_KM} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees, ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
+function privacyCard(){
+  return `<div class="card" id="privacidad"><h3>Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h3>
+  <p style="margin:8px 0 4px"><b>📷 La cámara</b></p>
+  <ul style="margin:0;padding-left:20px">
+    <li>El video se analiza <b>dentro de tu teléfono</b>, en el momento. Un programa de detección de posturas (MediaPipe, de Google) que viene con la app encuentra 33 puntos de tu cuerpo, como hombros, codos, caderas y rodillas, y con sus ángulos cuenta las repeticiones.</li>
+    <li><b>No se graba nada.</b> No se guardan fotos ni videos, y la imagen no se envía a ningún servidor, ni a nosotros, ni a Google, ni a nadie. Cada cuadro del video se usa y se descarta al instante.</li>
+    <li>Lo único que queda es el número: cuántas repeticiones o segundos hiciste.</li>
+    <li>La cámara se apaga al terminar la pelea, al salir de la app o al cambiar de pestaña.</li>
+  </ul>
+  <p style="margin:12px 0 4px"><b>📍 El GPS (caminatas)</b></p>
+  <ul style="margin:0;padding-left:20px">
+    <li>Tu ubicación se usa solo para medir la distancia mientras caminas. Se guardan los kilómetros del día, <b>no tu ruta</b> ni los lugares por donde pasaste.</li>
+  </ul>
+  <p style="margin:12px 0 4px"><b>💾 Qué se guarda</b></p>
+  <ul style="margin:0;padding-left:20px">
+    <li>Tus peleas y pruebas: fecha, cuál fue, cuántas repeticiones hiciste, si ganaste y el tiempo.</li>
+    <li>Los kilómetros de cada día y tu meta.</li>
+    <li>Nada más: ni tu nombre, ni tu correo, ni fotos.</li>
+  </ul>
+  <p style="margin:12px 0 4px"><b>🗄️ Dónde se guarda</b></p>
+  <ul style="margin:0;padding-left:20px">
+    <li><b>En tu teléfono.</b> Se guarda en el "almacenamiento local" de tu navegador (localStorage), que es parecido a las cookies pero <b>no se envía a ningún servidor</b>. Solo lo puede leer esta app en este teléfono y en este navegador.</li>
+    <li>${cloudOk ? 'Además, como estás usando la app desde Claude, hay una <b>copia en una base de datos privada de Claude</b> ligada a tu cuenta. Solo tú la ves, y te sirve para no perder el progreso si cambias de teléfono.' : '<b>En la versión de tu página (Vercel) no hay base de datos:</b> todo vive solo en tu teléfono. Si la abres desde Claude, se guarda además una copia privada ligada a tu cuenta de Claude.'}</li>
+    <li>Si borras los datos de sitios web de Safari (Ajustes › Safari › Avanzado › Datos de sitios web), se borra tu progreso de este teléfono.</li>
+  </ul>
+  <p class="mute" style="margin:12px 0 0">No hay anuncios ni rastreadores. El único contacto con otro servicio es el tipo de letra, que se descarga de Google Fonts como en muchas páginas, y eso no incluye nada tuyo.</p></div>`;
+}
 function vProgreso(){
   const fs = fights(), tot = {sentadilla:0, flexiones:0, burpees:0, plancha:0, escaladores:0, jacks:0};
   fs.forEach(f => Object.keys(tot).forEach(k => tot[k] += f.done?.[k] || 0));
@@ -514,6 +544,7 @@ function vProgreso(){
     <div class="stat"><span class="mute">Km esta semana</span><b>${fkm(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return kmOn(dkey(d)); }).reduce((a,b) => a+b, 0))}</b><span class="mute">últimos 7 días</span></div>
   </div>
   <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
+  ${privacyCard()}
   <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } const b = BOSSES[f.boss]; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
   <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro, un vaso griego con Zeus y Tifón y la estatua de Poseidón de Copenhague, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
@@ -522,7 +553,7 @@ function vProgreso(){
 let F = null;   // pelea en curso
 function begin(who, steps, extra){
   F = {who, steps, H:steps.reduce((a,s) => a + s.t, 0), round:0, count:0, done:{}, dmg:0, t0:Date.now(), rest:0, said:who.start, plankT:0, half:false, quarter:false, ...extra};
-  C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null;
+  C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null; C.cdEnd = 0;
   render(); scrollTo(0,0);
 }
 const startFight = i => begin(BOSSES[i], bossSteps(BOSSES[i]), {boss:i, mode:'boss'});
@@ -543,7 +574,7 @@ function hit(n){
   if (F.count >= tgt()) nextRound(); else paintFight();
 }
 function nextRound(){
-  F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null;
+  F.round++; F.count = 0; F.plankT = 0; F.stepEnd = 0; C.phase = 'up'; C.ema = null; C.tilt = null; C.prevT = 0; C.msg = ''; C.armed = false; C.armT = 0; C.baseY = null; C.legs = {}; C.r0 = 0; C.pr = null; C.cdEnd = 0;
   if (F.round >= F.steps.length) return finish(true);
   if (exNow() === 'plancha') F.plankLine = true;
   const prev = F.steps[F.round - 1];
@@ -608,8 +639,9 @@ function vFight(){
     <button class="gold tap" data-act="skiprest">${b.mini ? 'Siguiente serie' : b.zeus ? 'Siguiente escalón' : 'Seguir peleando'}</button>` : `
     <div class="exname">${ex.n}</div>
     <div class="count" id="fcount">${k==='plancha' ? Math.floor(F.plankT) : F.count}<small> / ${target}${k==='plancha'?' s':''}</small></div>`}
-  <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="msg" id="cmsg">${esc(C.msg)}</div></div>
+  <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="msg" id="cmsg">${esc(C.msg)}</div><div class="cd" id="ccd"></div></div>
   ${C.on ? '' : `<button class="main tap" data-act="cam" ${C.loading?'disabled':''}>${C.loading ? 'Preparando cámara…' : 'Encender cámara'}</button>`}
+  <p class="mute" style="text-align:center;font-size:13px;margin:6px 0 0">🔒 El video se analiza solo en tu teléfono: no se graba ni se envía a ningún lado.</p>
   ${C.err ? `<p class="mute">${esc(C.err)}</p>` : ''}
   ${GUIDE[k] ? `<details class="card" style="margin-top:12px" ${F.count === 0 && !C.armed ? 'open' : ''}><summary style="font-weight:700;cursor:pointer">¿Cómo me pongo? · ${ex.n}</summary>${guideHTML(k, b.c)}</details>` : ''}
   <button class="ghost" data-act="flee" style="width:100%;margin-top:16px">${b.mini || b.zeus ? 'Abandonar' : 'Huir de la pelea'}</button>
@@ -719,6 +751,8 @@ const POSE = {
 };
 const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 const C = {on:false, stream:null, lm:null, raf:0, phase:'up', min:180, ema:null, msg:'', last:-1, loading:false, err:''};
+const showCd = t => { const e = $('#ccd'); if (e) { e.textContent = t; e.classList.toggle('on', !!t); } };
+const speak = t => { try { if (!t || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.1; speechSynthesis.speak(u); } catch {} };
 const ang = (a,b,c) => { const r = Math.atan2(c.y-b.y, c.x-b.x) - Math.atan2(a.y-b.y, a.x-b.x); let d = Math.abs(r*180/Math.PI); return d > 180 ? 360 - d : d; };
 async function camStart(){
   if (C.on || C.loading) return;
@@ -766,7 +800,7 @@ function loop(){
   g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.7)';
   for (const [a,b] of BONES) { if ((L[a].visibility ?? 1) < 0.5 || (L[b].visibility ?? 1) < 0.5) continue; g.beginPath(); g.moveTo(L[a].x*W, L[a].y*H); g.lineTo(L[b].x*W, L[b].y*H); g.stroke(); }
   g.strokeStyle = bossNow().c; g.lineWidth = 8; g.beginPath(); const chain = side.j.flatMap((i, k) => (i === 23 || i === 24) && side.j[k+1] === i + 4 ? [i, i + 2] : [i]); chain.filter(i => (L[i].visibility ?? 1) >= 0.5).forEach((i,k) => k ? g.lineTo(L[i].x*W, L[i].y*H) : g.moveTo(L[i].x*W, L[i].y*H)); g.stroke();
-  if (F.rest > 0) { msg.textContent = 'Descansando…'; C.armT = 0; return; }
+  if (F.rest > 0) { msg.textContent = 'Descansando…'; C.armT = 0; if (C.cdEnd) { C.cdEnd = 0; showCd(''); } return; }
   // Inclinación del torso (0 = de pie, 90 = acostado), usando los dos lados que se vean
   const pick = (l, r) => vis(l) >= vis(r) ? l : r;
   const sh = px(pick(11,12)), hp_ = px(pick(23,24));
@@ -808,7 +842,16 @@ function loop(){
   }[exNow()];
   if (!C.armed) {
     if (exNow() === 'flexiones') C.r0 = pushR > 0.5 ? Math.max(pushR, (C.r0 || 0) * 0.97) : 0;
-    if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); } } else C.msg = 'Quieto…'; }
+    if (C.cdEnd) {
+      // cuenta regresiva 3, 2, 1, ¡ya!
+      const left = C.cdEnd - now, n = left > 0 ? Math.ceil(left / 1000) : 0;
+      if (n !== C.cdN) { C.cdN = n; showCd(n ? String(n) : '¡Ya!'); speak(n ? ['', 'uno', 'dos', 'tres'][n] : '¡ya!'); try { navigator.vibrate?.(n ? 40 : 150); } catch {} }
+      if (left <= 0) {
+        C.armed = true; C.cdEnd = 0; C.phase = 'up'; C.msg = '¡Ya! Empieza'; setTimeout(() => showCd(''), 700);
+        if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); }
+      } else C.msg = 'Prepárate…';
+    }
+    else if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
@@ -920,7 +963,8 @@ document.addEventListener('click', ev => {
   switch (D.act) {
     case 'back': S.view = null; return render();
     case 'skiprest': F.rest = 0; say(bossNow().taunt[1] || '¡Ven!'); return render();
-    case 'cam': return C.on || C.loading ? (camStop(), render()) : camStart();
+    case 'cam': try { if (!C.on) speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {}
+      return C.on || C.loading ? (camStop(), render()) : camStart();
     case 'flee': camStop(); return finish(false);
     case 'walk': case 'walkgo': return walkStart();
     case 'walkend': return walkStop(true);

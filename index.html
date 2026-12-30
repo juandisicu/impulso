@@ -54,8 +54,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .list li:last-child{border:0}
 .list img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
 .locked img{filter:grayscale(1) brightness(.35)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#0d0b0a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{border:0;border-radius:0;background:none;min-height:62px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0d0b0a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;background:none;min-height:62px;font-size:11.5px;padding:0 2px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
 nav button[aria-current=page]{color:var(--gold)}
 nav svg{width:24px;height:24px}
 .fight{padding-top:calc(10px + env(safe-area-inset-top))}
@@ -138,7 +138,10 @@ const EX = {
   jacks:{n:'Jumping jacks', one:'jumping jack', unit:'reps', cam:true},
   curlb:{n:'Curl abajo', one:'curl', unit:'reps', cam:true},
   curla:{n:'Curl arriba', one:'curl', unit:'reps', cam:true},
-  curl:{n:'Curl completo', one:'curl', unit:'reps', cam:true}
+  curl:{n:'Curl completo', one:'curl', unit:'reps', cam:true},
+  press:{n:'Press de hombros', one:'press', unit:'reps', cam:true},
+  laterales:{n:'Elevaciones laterales', one:'elevación', unit:'reps', cam:true},
+  pica:{n:'Flexiones en pica', one:'flexión en pica', unit:'reps', cam:true}
 };
 const MINIS = [
   {id:'sentadilla', c:'#e5482d', base:15}, {id:'flexiones', c:'#2f7fd8', base:10},
@@ -208,7 +211,30 @@ const GODS = [
    win:'Tienes fuerza y cabeza. Atenea te protege con su égida.', lose:'Te faltó paciencia. La sabiduría se gana lección a lección.',
    taunt:['Respira con calma','Control antes que velocidad','La lechuza te observa','Piensa en cada movimiento']}
 ];
-const EXTRA = [
+const MORFEO = {mode:'morfeo', warm:true, name:'El Calentamiento de Morfeo', short:'Calentamiento de Morfeo', kind:'Calentamiento', img:'img/morfeo.jpg', c:'#7b6fd0', pos:'center', rest:10, word:'Fase',
+  names:['El despertar','Entre sueños','Abre los ojos'],
+  groups:[
+    {ex:[['jacks',15,'Sacude el sueño'],['sentadilla',8,'Despacio, sin rebotar'],['plancha',15,'Respira']]},
+    {ex:[['escaladores',16,'Lento y suave'],['sentadilla',10,'Baja controlado'],['jacks',20,'Sube el ritmo']]},
+    {ex:[['plancha',20,'Activa el abdomen'],['escaladores',20,'Un poco más rápido'],['jacks',25,'¡Ya estás despierto!']]}],
+  desc:'Antes de pelear, despierta el cuerpo para no lesionarte. Son 3 fases suaves de jumping jacks, sentadillas lentas, escaladores y plancha corta. Dura unos 3 o 4 minutos. Hazlo despacio: aquí no importa la velocidad, sino calentar músculos y articulaciones.',
+  btn:'Calentar con Morfeo',
+  start:'Shhh… todavía estás medio dormido. Soy Morfeo. Despertemos tu cuerpo poco a poco, sin prisa.',
+  mid:'Ya sientes el calor en las piernas. El sueño se va.', low:'Casi despierto del todo. Una fase más.',
+  win:'Tu cuerpo está despierto y listo. Ahora sí: ve a pelear.', lose:'Volviste a dormirte. Calentar te protege de lesiones, inténtalo otra vez.',
+  taunt:['Respira profundo','Sin prisa','Muévete suave','Siente cada músculo']};
+const NORSE = [
+  {mode:'thor', name:'El Desafío de Thor', short:'Desafío de Thor', kind:'Hombros', img:'img/thor.jpg', c:'#3a7bd5', pos:'center 25%', rest:30, word:'Ronda',
+   names:['El salón de Asgard','El puente Bifröst','La tierra de los gigantes','La serpiente de Midgard'],
+   groups:[[10,10,5],[12,12,6],[14,14,7],[16,16,8]].map(([p, l, k]) => ({ex:[['press',p,'Alza el Mjölnir'],['laterales',l,'Desata el trueno'],['pica',k,'Golpe del martillo']]})),
+   desc:'Desafío de hombros del dios del trueno. Son 4 rondas, cada una más dura. En cada una haces press de hombros (empuja las manos sobre la cabeza), elevaciones laterales (brazos abiertos hasta los hombros) y flexiones en pica (en V invertida). Empieza con 10, 10 y 5 y termina con 16, 16 y 8. 30 segundos entre rondas. Puedes usar botellas de agua para el press y las elevaciones. Para el press y las elevaciones ponte de frente a la cámara, y para la pica de lado.',
+   btn:'Aceptar el desafío',
+   start:'¡Soy Thor, hijo de Odín! Solo quien tenga hombros de acero puede levantar mi martillo. ¿Eres digno?',
+   mid:'¡Ja! Ya cruzaste el Bifröst. Los gigantes empiezan a temblar.', low:'¡La serpiente de Midgard te espera! ¡Levanta ese martillo!',
+   win:'¡Eres digno! El Mjölnir se levanta en tus manos.', lose:'El martillo no se movió. Vuelve cuando tus hombros sean de acero.',
+   taunt:['¡Más alto!','¡Por Asgard!','Siente el trueno','¡Los hombros arden, sigue!']}
+];
+const EXTRA = [MORFEO,
   {mode:'curl21', name:'Los 21 de bíceps', short:'Los 21', kind:'Reto de brazos', img:'img/ares.jpg', c:'#d6336c', pos:'center 45%', rest:45, word:'Serie',
    names:['Serie 1','Serie 2','Serie 3','Serie 4'],
    groups:[1,2,3,4].map(() => ({ex:[['curlb',7,'7 abajo'],['curla',7,'7 arriba'],['curl',7,'7 completas']]})),
@@ -233,10 +259,10 @@ const EXTRA = [
    win:'¡Prueba superada! Bienvenido a la tropa, soldado.', lose:'¡Abandonó la prueba! Mañana a las cinco en punto otra vez.',
    taunt:['¡Más rápido, recluta!','¡No le escucho!','¿Eso es todo lo que tiene?','¡Sin quejarse!']}
 ];
-[...GODS, ...EXTRA].forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
-const godOf = mode => [...GODS, ...EXTRA].find(g => g.mode === mode);
+[...GODS, ...EXTRA, ...NORSE].forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
+const godOf = mode => [...GODS, ...EXTRA, ...NORSE].find(g => g.mode === mode);
 const godRuns = mode => fights().filter(f => f.mode === mode && f.won).map(f => f.secs).sort((a,b) => a - b);
-const startGod = mode => { const g = godOf(mode); begin(g, g.steps(), {boss:-1, mode}); };
+const startGod = mode => { const g = godOf(mode); S.back = NORSE.includes(g) ? 'norte' : 'mini'; begin(g, g.steps(), {boss:-1, mode}); };
 const miniLevel = id => fights().filter(f => f.mode === 'mini' && f.mini === id && f.won).length;
 const miniTarget = (m, lvl = miniLevel(m.id)) => Math.round(m.base * (1 + 0.2 * lvl));
 const miniWho = m => { const t = miniTarget(m), n = EX[m.id].n, u = m.id === 'plancha' ? 'segundos' : n.toLowerCase(); return {
@@ -395,10 +421,11 @@ let tt; function toast(t){ const e = $('#toast'); e.textContent = t; e.classList
 const ICONS = {
   jefes:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',
   mini:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  norte:'<path d="M5 4h10v6H5zM10 10v11M15 7h3"/>',
   mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
   progreso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
-const TABS = [['jefes','Pelear'],['mini','Minijuegos'],['mapa','Mazmorras'],['progreso','Progreso']];
+const TABS = [['jefes','Pelear'],['mini','Minijuegos'],['norte','Nórdicos'],['mapa','Mazmorras'],['progreso','Progreso']];
 const drawNav = () => { $('#nav').innerHTML = TABS.map(([id,n]) => `<button data-tab="${id}" ${S.tab===id?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[id]}</svg>${n}</button>`).join(''); };
 
 function planGrid(steps, F, mini){
@@ -422,6 +449,7 @@ function vJefes(){
   <div class="hero" style="--bc:${b.c}"><img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}"><div class="shade"></div>
     <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${WEEK_KM} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
+  ${warmCard()}
   <h3 style="margin:16px 0 8px">La pelea</h3>
   ${planGrid(bossSteps(b))}
   <p class="mute">La cámara cuenta todo: cada repetición y cada segundo de plancha le quita 1 de vida. Descansas ${b.rest} segundos entre ejercicios.</p>
@@ -431,10 +459,21 @@ function vJefes(){
   ${stepsCard()}
   ${xpCard()}`;
 }
+function warmCard(){
+  const g = MORFEO, n = godRuns('morfeo').length, today = fights().some(f => f.mode === 'morfeo' && f.won && f.date === dkey());
+  return `<div class="card" style="border-color:${g.c};margin-top:14px;display:flex;gap:12px;align-items:center"><img src="${g.img}" alt="Morfeo" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div class="grow"><b>${g.name}</b><div class="mute">${today ? 'Ya calentaste hoy ✓' : 'Haz esto antes de pelear para no lesionarte · 3-4 min'}${n ? ` · ${n} ${n === 1 ? 'vez' : 'veces'}` : ''}</div></div><button data-god="morfeo" style="background:${g.c};border-color:${g.c};color:#fff">Calentar</button></div>`;
+}
+function vNorte(){
+  $('#ttl').textContent = 'Dioses nórdicos'; $('#sub').textContent = 'Desafíos de Asgard';
+  return NORSE.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:14px"><img src="${g.img}" alt="${esc(g.name)}" style="aspect-ratio:16/9;object-position:${g.pos}"><div class="shade"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  <p style="margin:0 0 10px">${g.desc}</p>
+  ${planGrid(g.steps().slice(0, 3))}
+  <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('') + `<p class="mute" style="margin-top:18px">Pronto: más dioses de Asgard.</p>`;
+}
 function vMini(){
   $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Pruebas de los dioses y retos de un solo ejercicio';
   const zr = zeusRuns(), pr = poseRuns();
-  return `<h2 style="margin-top:14px">Pruebas de los dioses</h2>
+  return `${warmCard()}<h2 style="margin-top:14px">Pruebas de los dioses</h2>
   <div class="hero" style="--bc:#e8b33a"><img src="img/zeus.jpg" alt="Zeus" style="aspect-ratio:16/9;object-position:center 30%"><div class="shade"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">10 flexiones, 10 sentadillas y 10 escaladores. Luego 9 de cada uno, luego 8… hasta 1. Sin descanso entre ejercicios, y 15 segundos entre escalones. Gana el mejor tiempo.</p>
   <button class="gold" data-act="zeus" style="width:100%;min-height:60px;font-size:20px">Aceptar el Test de Zeus</button>
@@ -445,7 +484,7 @@ function vMini(){
   <p style="margin:0 0 10px">${g.desc}</p>
   <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('')}
   <h2>Minijuegos</h2>
-  ${EXTRA.map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${g.c};border-color:${g.c}">${g.btn}</button></div>`; }).join('')}
+  ${EXTRA.filter(g => !g.warm).map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${g.c};border-color:${g.c}">${g.btn}</button></div>`; }).join('')}
   <ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
   <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>`;
 }
@@ -525,6 +564,11 @@ function finish(won){
 function vResult(){
   if (S.result.zeus) {
     const {won, line, secs, dmg, tide, mode} = S.result, g = godOf(mode), zr = g ? godRuns(mode) : tide ? poseRuns() : zeusRuns(), tot = g ? g.total : tide ? POSE_TOTAL : 165;
+    if (g?.warm) { $('#ttl').textContent = won ? '¡Cuerpo despierto!' : g.name; $('#sub').textContent = won ? `Calentaste en ${mmss(secs)}` : 'Calentamiento sin terminar';
+      return `<div class="hero" style="--bc:${g.c}"><img src="${g.img}" alt=""><div class="shade"></div><div class="txt"><h1>${won ? 'Listo para pelear' : 'Sigue calentando'}</h1></div></div>
+      <div class="say">“${esc(line)}”</div>
+      <button class="main" data-act="done" style="width:100%">Ir a pelear con mi jefe</button>
+      <button class="ghost" data-god="morfeo" style="width:100%;margin-top:8px">Calentar otra vez</button>`; }
     $('#ttl').textContent = won ? '¡Prueba superada!' : g ? g.name : tide ? 'La Marea de Poseidón' : 'El Test de Zeus'; $('#sub').textContent = won ? `Tiempo: ${mmss(secs)}` : `Hiciste ${dmg} de ${tot}`;
     return `<div class="hero" style="--bc:${g ? g.c : tide ? '#1f7fb8' : '#e8b33a'}"><img src="${g ? g.img : tide ? 'img/poseidon.jpg' : 'img/zeus.jpg'}" alt=""><div class="shade"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
     <div class="say">“${esc(line)}”</div>
@@ -602,7 +646,10 @@ const POSE = {
   // curl 21: codo estirado ~170°, a mitad ~90°, arriba ~40°
   curlb:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:145, lo:100, tip:'Sube solo hasta la mitad y vuelve a estirar'},
   curla:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:80, lo:55, tip:'Desde la mitad, sube hasta el hombro', noStraight:true},
-  curl:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:145, lo:55, tip:'Recorrido completo: brazo estirado hasta el hombro'}
+  curl:{joints:[[11,13,15],[12,14,16]], mode:'curl', hi:145, lo:55, tip:'Recorrido completo: brazo estirado hasta el hombro'},
+  press:{joints:[[11,13,15],[12,14,16]], mode:'arms', kind:'press'},
+  laterales:{joints:[[11,13,15],[12,14,16]], mode:'arms', kind:'lat'},
+  pica:{joints:[[11,13,15],[12,14,16]], low:100, high:150, short:'Baja más la cabeza hacia el suelo'}
 };
 const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 const C = {on:false, stream:null, lm:null, raf:0, phase:'up', min:180, ema:null, msg:'', last:-1, loading:false, err:''};
@@ -658,12 +705,18 @@ function loop(){
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
   const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : side.vis / 3;
-  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl/.test(exNow()) ? 'tu brazo completo' : 'todo tu cuerpo'); C.armT = 0; return; }
+  if (need < (P.mode === 'tilt' || P.mode === 'climb' ? 0.4 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(exNow()) ? 'tu brazo completo' : /press|laterales/.test(exNow()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; return; }
   const raw = ang(...side.j.map(px));
   C.ema = C.ema == null ? raw : C.ema * 0.5 + raw * 0.5;
   const a = C.ema, now = performance.now();
   const shW = Math.abs(L[11].x - L[12].x) * W || 1, ankD = Math.abs(L[27].x - L[28].x) * W;
   const wrUp = Math.max(L[15].y, L[16].y) < Math.min(L[11].y, L[12].y), wrDown = Math.min(L[15].y, L[16].y) > Math.max(L[11].y, L[12].y);
+  // hombros (Thor): posición de las muñecas respecto a hombros y nariz, de frente a la cámara
+  const T = Math.hypot(sh.x - hp_.x, sh.y - hp_.y) || 1, shY = Math.min(L[11].y, L[12].y) * H, wY = Math.max(L[15].y, L[16].y) * H, wTop = Math.min(L[15].y, L[16].y) * H, noseY = L[0].y * H, wSpan = Math.abs(L[15].x - L[16].x) * W;
+  const armPos = P.mode !== 'arms' ? '' : P.kind === 'press'
+    ? (wY < noseY - 0.25 * T ? 'high' : (wTop > shY - 0.45 * T && wY < shY + 0.5 * T) ? 'low' : 'mid')
+    : (wY < shY + 0.2 * T && wSpan > 2.2 * shW ? 'high' : wTop > shY + 0.6 * T ? 'low' : 'mid');
+  const hipUp = hp_.y < sh.y - 0.3 * T;
   const hipA = l => l ? ang(px(11), px(23), px(25)) : ang(px(12), px(24), px(26));
   // Antes de contar, hay que estar quieto en la posición inicial ~1 segundo
   const START = {
@@ -675,14 +728,24 @@ function loop(){
     jacks:[C.tilt < 30 && wrDown && ankD < 1.3 * shW, 'Ponte de frente, pies juntos y brazos abajo'],
     curlb:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado'],
     curla:[C.tilt < 30 && a > 75 && a < 115, 'Sube el antebrazo hasta la mitad (codo en L)'],
-    curl:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado']
+    curl:[C.tilt < 30 && a > 145, 'Ponte de pie, de lado, con el brazo estirado'],
+    press:[C.tilt < 30 && armPos === 'low', 'Ponte de frente con las manos a la altura de los hombros'],
+    laterales:[C.tilt < 30 && armPos === 'low', 'Ponte de frente con los brazos abajo, pegados al cuerpo'],
+    pica:[hipUp && a > 150, 'Ponte en V invertida: manos en el suelo, cadera arriba, de lado a la cámara']
   }[exNow()];
   if (!C.armed) {
     if (START[0]) { C.armT = C.armT || now; if (now - C.armT > 800) { C.armed = true; C.phase = 'up'; C.msg = '¡Listo! Empieza'; if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); } } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
-  if (P.mode === 'curl') {
+  if (P.mode === 'arms') {
+    // press: de los hombros hasta arriba de la cabeza. laterales: brazos abajo hasta la altura de los hombros.
+    if (C.tilt > 35) { C.phase = 'up'; C.msg = 'Quédate de pie y derecho'; msg.textContent = C.msg; return; }
+    const tip = P.kind === 'press' ? 'Empuja las manos hasta arriba de la cabeza' : 'Sube los brazos abiertos hasta la altura de los hombros';
+    if (C.phase === 'up' && armPos === 'high') { C.phase = 'top'; C.msg = 'Ahora baja controlado'; }
+    else if (C.phase === 'top' && armPos === 'low') { C.phase = 'up'; C.msg = '¡Trueno!'; msg.textContent = C.msg; return hit(1); }
+    else if (C.phase === 'up') C.msg = tip;
+  } else if (P.mode === 'curl') {
     // curl 21: cada parte tiene su recorrido. Cuenta al llegar a 'lo' (doblado) y volver a 'hi'.
     if (C.tilt > 35) { C.phase = 'up'; C.msg = 'Quédate de pie y derecho'; msg.textContent = C.msg; return; }
     if (P.noStraight && a > 135) { C.phase = 'up'; C.msg = 'No estires el brazo: trabaja de la mitad para arriba'; msg.textContent = C.msg; return; }
@@ -733,8 +796,8 @@ function loop(){
     paintFight();
   } else {
     // sentadillas solo cuentan con el torso más o menos derecho; flexiones solo acostado
-    const posOk = exNow() === 'sentadilla' ? C.tilt < 55 : C.tilt > 55;
-    if (!posOk) { C.phase = 'up'; C.msg = exNow() === 'sentadilla' ? 'Mantén el pecho arriba' : 'Ponte en posición de flexión'; msg.textContent = C.msg; return; }
+    const posOk = exNow() === 'sentadilla' ? C.tilt < 55 : exNow() === 'pica' ? hipUp : C.tilt > 55;
+    if (!posOk) { C.phase = 'up'; C.msg = exNow() === 'sentadilla' ? 'Mantén el pecho arriba' : exNow() === 'pica' ? 'Sube la cadera, en V invertida' : 'Ponte en posición de flexión'; msg.textContent = C.msg; return; }
     if (C.phase === 'up' && a < P.high - 15) { C.phase = 'down'; C.min = a; }
     if (C.phase === 'down') {
       C.min = Math.min(C.min, a);
@@ -758,7 +821,7 @@ function render(){
   if (F) $('#app').innerHTML = vFight();
   else if (G.on || G.resume) $('#app').innerHTML = vWalk();
   else if (S.result) $('#app').innerHTML = vResult();
-  else $('#app').innerHTML = ({jefes:vJefes, mini:vMini, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
+  else $('#app').innerHTML = ({jefes:vJefes, mini:vMini, norte:vNorte, mapa:vMapa, progreso:vProgreso}[S.tab] || vJefes)();
   drawNav();
   if (C.on || C.loading) { const v = $('#vid'); if (v && C.stream) { v.srcObject = C.stream; v.play().catch(() => {}); } }
 }
@@ -780,7 +843,7 @@ document.addEventListener('click', ev => {
     case 'walkcancel': G.dist = 0; return walkStop(false);
     case 'zeus': S.result = null; return startZeus();
     case 'poseidon': S.result = null; return startPoseidon();
-    case 'minidone': S.result = null; S.tab = 'mini'; return render();
+    case 'minidone': S.result = null; S.tab = S.back || 'mini'; return render();
     case 'done': S.result = null; S.view = null; S.tab = 'jefes'; return render();
   }
 });

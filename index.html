@@ -87,6 +87,8 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
 .ar-tick,.ar-stamp{position:absolute;top:calc(100% + 12px);padding-block:4px;white-space:nowrap;pointer-events:none}
 .ar-tick{color:var(--ac-muted)}
 .ar-stamp{left:clamp(12px,var(--ac-x),100% - 12px);transform:translateX(-50%);color:#19150f;background:#f0e8dc;border-radius:7px;min-width:44px;padding-inline:7px;text-align:center;font-weight:700}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:14px;border:1px dashed var(--gold);color:var(--gold);font-weight:800;cursor:pointer;text-align:center}
+.filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 button.ghost{background:none;border:0;color:var(--gold);padding:0 8px}
 button:disabled{opacity:.45}
 input{font:inherit;font-size:16px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0005;color:var(--ink);width:100%}
@@ -517,8 +519,12 @@ function stepsCard(){
   return `<div class="card"><div class="row"><h3 class="grow">Kilómetros de hoy</h3><b>${fkm(n)} / ${fkm(g)} km</b></div>
   <div style="margin:12px 0">${ribbonHTML('kmrib', kmSeries(), {label:'Tus km · últimas 2 semanas', unit:'km', color:'#e8b33a', goal:g})}</div>
   <p class="mute" style="margin:-4px 0 10px;font-size:13px">Desliza el dedo sobre la gráfica para ver cada día.</p>
-  <div class="row"><div class="grow"><label class="mute" for="steps">Km caminados o corridos hoy</label><input id="steps" inputmode="decimal" value="${n || ''}" placeholder="0"></div>
-  </div>
+  <label class="mute" for="steps">Km caminados o corridos hoy</label>
+  <div class="row" style="gap:8px;align-items:stretch"><input id="steps" inputmode="decimal" value="${n || ''}" placeholder="0" style="flex:1;min-width:0"><button class="gold" data-act="kmsave" style="flex:none">Guardar km</button></div>
+  <label class="filebtn" style="margin-top:10px"><input type="file" id="kmfile" accept=".gpx,.tcx,application/gpx+xml,application/xml,text/xml" multiple hidden>📤 Subir archivo de Strava o del reloj (GPX o TCX)</label>
+  <details style="margin-top:8px"><summary class="mute" style="cursor:pointer">¿Cómo saco el archivo de Strava?</summary><ol class="mute" style="margin:6px 0 0;padding-left:20px;font-size:14px">
+    <li>Entra a strava.com desde el navegador (la app de Strava no deja exportar).</li><li>Abre tu actividad y toca el botón de los tres puntos (…).</li><li>Elige "Exportar GPX" y guarda el archivo.</li><li>Vuelve aquí, toca "Subir archivo" y elígelo. Los km se suman al día de la actividad.</li></ol>
+    <p class="mute" style="font-size:14px;margin:6px 0 0">También sirven los archivos GPX o TCX que exportan Garmin, Polar, Coros, Suunto y otras apps de correr.</p></details>
   ${p>=100 ? '<p class="mute" style="color:var(--ok);margin:8px 0 0">¡Meta de kilómetros cumplida hoy!</p>' : ''}
   <button class="gold" data-act="walk" style="width:100%;margin-top:12px">Empezar caminata o carrera con GPS</button>
   ${G.err ? `<p class="mute" style="color:#ffb199;margin:8px 0 0">${esc(G.err)}</p>` : ''}</div>`;
@@ -551,6 +557,39 @@ async function walkStart(){
     walkStop(false);
   }, {enableHighAccuracy:true, maximumAge:0});
 }
+// archivos GPX / TCX (Strava, Garmin, etc.): se leen en el teléfono y se suman al día de la actividad
+function parseTrack(txt){
+  const x = new DOMParser().parseFromString(txt, 'application/xml'); if (x.querySelector('parsererror')) throw new Error('El archivo no se pudo leer.');
+  const q = (el, n) => el.getElementsByTagNameNS('*', n);
+  let m = 0, start = null;
+  const tpts = [...q(x, 'trkpt')];
+  if (tpts.length) {
+    let prev = null; for (const p of tpts) { const c = {lat:+p.getAttribute('lat'), lon:+p.getAttribute('lon')}; if (prev) { const d = hav(prev, c); if (d < 1000) m += d; } prev = c; }
+    start = q(tpts[0], 'time')[0]?.textContent || q(x, 'time')[0]?.textContent;
+  } else {
+    const laps = [...q(x, 'Lap')];
+    if (!laps.length) throw new Error('No encontré un recorrido en el archivo. Usa un GPX o TCX.');
+    laps.forEach(l => { const d = [...l.children].find(c => c.localName === 'DistanceMeters'); m += +(d?.textContent) || 0; });
+    start = laps[0].getAttribute('StartTime') || q(x, 'Id')[0]?.textContent;
+  }
+  if (!(m > 0)) throw new Error('El archivo no tiene distancia.');
+  const d = start ? new Date(start) : new Date();
+  return {km:Math.round(m / 10) / 100, date:dkey(isNaN(d) ? new Date() : d), id:(start || '') + '|' + Math.round(m)};
+}
+document.addEventListener('change', async ev => {
+  if (ev.target.id !== 'kmfile') return;
+  const msgs = [];
+  for (const f of ev.target.files) {
+    try {
+      if (f.size > 30e6) throw new Error('es muy grande');
+      const t = parseTrack(await f.text()), doc = docs.get('d-' + t.date) || {}, files = doc.files || [];
+      if (files.includes(t.id)) { msgs.push(`${f.name}: ya lo habías subido`); continue; }
+      put('d-' + t.date, {...doc, kind:'day', date:t.date, km:Math.round(((+doc.km || 0) + t.km) * 100) / 100, files:[...files, t.id]});
+      msgs.push(`+${fkm(t.km)} km el ${t.date === dkey() ? 'día de hoy' : fmtDay(t.date)}`);
+    } catch (e) { msgs.push(`${f.name}: ${e.message}`); }
+  }
+  ev.target.value = ''; toast(msgs.join(' · ')); render();
+});
 function walkStop(save){
   if (G.watch != null) navigator.geolocation.clearWatch(G.watch);
   G.watch = null; G.on = false; G.resume = false; try { G.lock?.release(); } catch {} G.lock = null;
@@ -1247,6 +1286,8 @@ document.addEventListener('click', ev => {
     case 'walkend': return walkStop(true);
     case 'walkcancel': G.dist = 0; return walkStop(false);
     case 'reto': S.result = null; return startReto();
+    case 'kmsave': { const inp = $('#steps'), v = Math.max(0, Math.min(300, parseFloat((inp?.value || '').replace(',', '.')) || 0)), k = dkey();
+      put('d-' + k, {...(docs.get('d-' + k) || {}), kind:'day', date:k, km:v}); toast(`Guardado: hoy llevas ${fkm(v)} km`); return render(); }
     case 'zeus': S.result = null; return startZeus();
     case 'poseidon': S.result = null; return startPoseidon();
     case 'minidone': S.result = null; S.tab = S.back || 'mini'; return render();
@@ -1256,7 +1297,6 @@ document.addEventListener('click', ev => {
 let dt = {};
 document.addEventListener('input', ev => {
   const t = ev.target, v = Math.max(0, Math.min(300, parseFloat(t.value.replace(',', '.')) || 0));
-  if (t.id === 'steps') { clearTimeout(dt.s); dt.s = setTimeout(() => { const k = dkey(); put('d-' + k, {...(docs.get('d-' + k) || {}), kind:'day', date:k, km:v}); }, 700); }
   if (t.id === 'sgoal' && v > 0) { clearTimeout(dt.g); dt.g = setTimeout(() => { const st = {...(docs.get('settings') || {}), kind:'settings'}; st.goals = {...(st.goals || {}), km:v}; put('settings', st); }, 700); }
 });
 document.addEventListener('focusout', ev => { if (/steps|sgoal/.test(ev.target.id)) setTimeout(() => { if (!F && !/INPUT/.test(document.activeElement?.tagName)) { const y = scrollY; render(); scrollTo(0, y); } }, 800); });

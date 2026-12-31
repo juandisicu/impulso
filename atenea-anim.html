@@ -6,6 +6,7 @@
 <title>Atenea</title>
 <style>html,body{margin:0;height:100%;background:#1a3a3a;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
 <script src="anim-kit.js"></script>
+<script src="grim.js"></script>
 </head>
 <body>
 <div class="stage" id="stage" aria-label="Atenea frente al Partenón">
@@ -43,7 +44,7 @@
   <path d="M-22,0 Q-24,-30 0,-32 Q24,-30 22,0 L16,-6 Q0,-14 -16,-6Z" fill="url(#bronze)" stroke="#6a5a1a" stroke-width="1.5"/>
   <path id="crest" d="" fill="#2a6a6a"/>
   <circle cx="-8" cy="2" r="2.2" fill="#2a4a4a"/><circle cx="8" cy="2" r="2.2" fill="#2a4a4a"/>
-  <path id="mouth" d="M-5,14 Q0,16 5,14" stroke="#9a5a4a" stroke-width="2" fill="none"/>
+  <path id="mouth" d="M-5,14.5 Q0,13 5,14.5" stroke="#9a5a4a" stroke-width="2" fill="none"/>
  </g>
 </g>
 <!-- lechuza -->
@@ -68,7 +69,7 @@ K.update=(t,dt)=>{
     // victoria: la lechuza baja a su escudo y Atenea te pone una corona de olivo
     const k=K.ramp(T,0,1.4);ox=K.lerp(ox,252,k);oy=K.lerp(oy,320,k);glow=.4+K.ramp(T,.5,1.5)*.6;
     const c=K.ramp(T,1.4,2.6);$('crown').setAttribute('opacity',c.toFixed(2));$('crown').setAttribute('transform',`translate(200,${(150+c*60).toFixed(1)})`);
-    $('mouth').setAttribute('d',c>.4?'M-6,12 Q0,18 6,12':'M-5,14 Q0,16 5,14');
+    $('mouth').setAttribute('d',c>.4?'M-5,13 Q0,15 5,13':'M-5,14.5 Q0,13 5,14.5');
     $('s1').setAttribute('stop-color',T>1.5?'#4a8aa0':'#1f4a5a');
     if(T>1.6&&Math.random()<dt*8){const el=mk('ellipse',{rx:4,ry:2,fill:'#7a9a3a'},$('olive'));K.part({el,x:Math.random()*400,y:60,vy:40+Math.random()*30,vx:(Math.random()-.5)*30,life:3})}}
   const flap=Math.sin(t*12)*8*(K.FIN&&K.T>1.4?0:1);

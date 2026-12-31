@@ -6,6 +6,7 @@
 <title>Poseidón</title>
 <style>html,body{margin:0;height:100%;background:#0b2a40;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
 <script src="anim-kit.js"></script>
+<script src="grim.js"></script>
 </head>
 <body>
 <div class="stage" id="stage" aria-label="Poseidón en el mar">
@@ -34,7 +35,7 @@
   <path d="M-24,0 Q-28,56 -6,70 Q0,58 6,70 Q28,56 24,0 Q14,18 0,16 Q-14,18 -24,0Z" fill="#e9f2f2"/>
   <path d="M-14,-6 L-4,-3 M14,-6 L4,-3" stroke="#1a2a30" stroke-width="2.5"/>
   <circle cx="-8" cy="0" r="2.4" fill="#0a4a6a"/><circle cx="8" cy="0" r="2.4" fill="#0a4a6a"/>
-  <path id="mouth" d="M-6,22 Q0,24 6,22" stroke="#4a6a6a" stroke-width="2" fill="none"/>
+  <path id="mouth" d="M-6,23 Q0,20.5 6,23" stroke="#4a6a6a" stroke-width="2" fill="none"/>
   <path d="M-20,-24 L-14,-40 L-6,-28 L0,-44 L6,-28 L14,-40 L20,-24Z" fill="url(#gold)"/>
  </g>
 </g>
@@ -70,7 +71,7 @@ K.update=(t,dt)=>{
   $('pos').setAttribute('transform',`translate(${x.toFixed(1)},${(330+bob+rise-s*10).toFixed(1)})`);
   $('tri').setAttribute('transform',`translate(56,-20) rotate(${(-s*25+(K.FIN?-K.ramp(K.T,.3,1)*15:0)).toFixed(1)})`);
   let hd='M-24,-6';for(let k=0;k<=8;k++){const a=Math.PI+k*Math.PI/8;hd+=` L${(Math.cos(a)*30+Math.sin(t*3+k)*3*storm).toFixed(1)},${(Math.sin(a)*32-4).toFixed(1)}`}$('hair').setAttribute('d',hd+'Z');
-  $('mouth').setAttribute('d',K.FIN&&K.T>1.4?'M-8,20 Q0,28 8,20':s>.3?'M-8,20 Q0,28 8,20 Q0,24 -8,20Z':'M-6,22 Q0,24 6,22');
+  $('mouth').setAttribute('d',K.FIN&&K.T>1.4?'M-8,21 Q0,25 8,21':s>.3?'M-8,20 Q0,28 8,20 Q0,24 -8,20Z':'M-6,23 Q0,20.5 6,23');
   if(Math.random()<dt*storm*6){const el=mk('circle',{r:2},$('fx'));K.part({el,x:Math.random()*400,y:430,vy:-40,g:120,life:.6})}
   $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*2).toFixed(2));
 };

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kratos</title>
+<style>html,body{margin:0;height:100%;background:#0a0606;overflow:hidden}.stage{position:absolute;inset:0}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+<script src="grim.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Kratos, el dios alado de la fuerza, frente a un legionario romano arrodillado">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120606"/><stop offset=".6" stop-color="#5a140a"/><stop offset="1" stop-color="#a8401a"/></linearGradient>
+ <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c89a52"/><stop offset=".5" stop-color="#7a5524"/><stop offset="1" stop-color="#3a260e"/></linearGradient>
+ <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2226"/><stop offset="1" stop-color="#0a0608"/></linearGradient>
+ <linearGradient id="styx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a2a"/><stop offset="1" stop-color="#050508"/></linearGradient>
+ <radialGradient id="eyeg"><stop offset="0" stop-color="#f4fbff"/><stop offset=".4" stop-color="#7ac8ff"/><stop offset="1" stop-color="#7ac8ff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<g fill="#1a0a08" opacity=".9"><path d="M0,420 L40,360 L70,390 L110,330 L150,380 L200,340 L250,385 L290,335 L340,375 L400,345 L400,470 L0,470Z"/></g>
+<g id="smoke" fill="#2a1612"></g>
+<g id="god">
+ <g id="wings">
+  <path id="wl" d="" fill="url(#wing)" stroke="#000" stroke-width="2"/>
+  <path id="wr" d="" fill="url(#wing)" stroke="#000" stroke-width="2"/>
+ </g>
+ <!-- capa -->
+ <path d="M-52,-120 Q-80,40 -70,150 L70,150 Q80,40 52,-120Z" fill="#160c0c"/>
+ <!-- piernas con grebas -->
+ <path d="M-30,60 L-36,150 L-14,150 L-10,60Z M30,60 L36,150 L14,150 L10,60Z" fill="#2a1a12"/>
+ <path d="M-36,100 L-14,100 L-14,150 L-38,150Z M36,100 L14,100 L14,150 L38,150Z" fill="url(#bronze)" stroke="#1a0e04" stroke-width="2"/>
+ <!-- falda de tiras -->
+ <path d="M-44,40 L44,40 L40,72 L-40,72Z" fill="#3a1a12"/>
+ 
+ <!-- coraza musculada -->
+ <path d="M-50,-110 Q-60,-40 -46,42 L46,42 Q60,-40 50,-110 Q0,-124 -50,-110Z" fill="url(#bronze)" stroke="#1a0e04" stroke-width="3"/>
+ <path d="M-26,-70 Q-14,-58 0,-66 Q14,-58 26,-70 M-20,-30 Q0,-22 20,-30 M-16,0 Q0,6 16,0 M0,-66 L0,30" fill="none" stroke="#3a260e" stroke-width="3" stroke-linecap="round"/>
+ <path d="M-50,-104 Q-8,-90 50,-104" fill="none" stroke="#e8c27a" stroke-width="2" opacity=".5"/>
+ <!-- brazos -->
+ <path id="armL" d="" fill="none" stroke="#5a3a26" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+ <path id="armR" d="" fill="none" stroke="#5a3a26" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+ <g id="chainL" fill="none" stroke="#8a8a92" stroke-width="3"></g>
+ <g id="chainR" fill="none" stroke="#8a8a92" stroke-width="3"></g>
+ <!-- casco corintio cerrado -->
+ <path d="M-30,-118 Q-34,-176 0,-182 Q34,-176 30,-118 Q16,-110 0,-112 Q-16,-110 -30,-118Z" fill="url(#bronze)" stroke="#1a0e04" stroke-width="3"/>
+ <path d="M-4,-176 L-4,-128 L-14,-118 L-14,-110 M4,-176 L4,-128 L14,-118 L14,-110" fill="none" stroke="#120804" stroke-width="2"/>
+ <path d="M-20,-150 L20,-150 L5,-146 L5,-118 L-5,-118 L-5,-146Z" fill="#050202"/>
+ <circle id="e1" cx="-11" cy="-147" r="10" fill="url(#eyeg)"/><circle id="e2" cx="11" cy="-147" r="10" fill="url(#eyeg)"/>
+ <circle cx="-11" cy="-147" r="2.4" fill="#f4fbff"/><circle cx="11" cy="-147" r="2.4" fill="#f4fbff"/>
+ <!-- cresta negra -->
+ <path id="crest" d="M-6,-182 Q-40,-214 -66,-168 Q-34,-190 -6,-176Z" fill="#1a0808"/>
+</g>
+<!-- el río Estigia -->
+<rect y="470" width="400" height="140" fill="url(#styx)"/>
+<path id="wave" d="" fill="none" stroke="#5a6a8a" stroke-width="1.5" opacity=".35"/>
+<!-- el legionario arrodillado -->
+<g id="leg" transform="translate(300,468)">
+ <path d="M-14,0 L-20,-6 L-6,-30 L8,-30 L10,-4 L22,0Z" fill="#7a1a12"/>
+ <path d="M-10,-30 L8,-30 L10,-58 L-8,-58Z" fill="#6a6a72" stroke="#2a2a30" stroke-width="1.5"/>
+ <path d="M-9,-50 L9,-50 M-9,-42 L9,-42" stroke="#3a3a42" stroke-width="2"/>
+ <circle cy="-66" r="8" fill="#c89070"/>
+ <path d="M-10,-66 Q-10,-80 0,-80 Q10,-80 10,-66 L12,-62 L8,-62 L8,-68 L-8,-68 L-8,-62 L-12,-62Z" fill="#8a8a92" stroke="#2a2a30" stroke-width="1.5"/>
+ <path d="M-6,-80 Q0,-94 8,-82" fill="none" stroke="#a81a12" stroke-width="4" stroke-linecap="round"/>
+ <rect x="-34" y="-62" width="18" height="40" rx="3" fill="#8a1a12" stroke="#d8a44a" stroke-width="2"/>
+ <circle cx="-25" cy="-42" r="3.5" fill="#d8a44a"/>
+ <path d="M14,-46 L30,-8" stroke="#c9ccd6" stroke-width="3"/>
+</g>
+<g id="fx"></g>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const CH={L:[],R:[]};
+for(const s of['L','R'])for(let i=0;i<9;i++)CH[s].push(mk('ellipse',{rx:i%2?3:5,ry:i%2?5:3},$('chain'+s)));
+K.update=(t,dt)=>{
+  const br=Math.sin(t*1.2);
+  $('god').setAttribute('transform',`translate(170,${(330+br*3).toFixed(1)})`);
+  const f=br*10;
+  $('wl').setAttribute('d',`M-40,-100 Q-140,${(-200-f).toFixed(1)} -190,${(-150-f).toFixed(1)} Q-160,-100 -170,-40 Q-130,-70 -120,-10 Q-90,-60 -60,0Z`);
+  $('wr').setAttribute('d',`M40,-100 Q140,${(-200-f).toFixed(1)} 190,${(-150-f).toFixed(1)} Q160,-100 170,-40 Q130,-70 120,-10 Q90,-60 60,0Z`);
+  $('armL').setAttribute('d','M-48,-98 L-70,-30 L-66,30');
+  $('armR').setAttribute('d','M48,-98 L72,-34 L70,24');
+  for(const [s,x0,y0] of [['L',-66,34],['R',70,28]]) CH[s].forEach((e,i)=>{const sw=Math.sin(t*1.6+i*.5+(s==='L'?0:1))*i*1.4;e.setAttribute('cx',(x0+sw).toFixed(1));e.setAttribute('cy',(y0+i*8).toFixed(1));});
+  const g=.75+Math.sin(t*3)*.25;$('e1').setAttribute('opacity',g.toFixed(2));$('e2').setAttribute('opacity',g.toFixed(2));
+  $('crest').setAttribute('transform',`rotate(${(Math.sin(t*2)*3).toFixed(1)} -6 -180)`);
+  let w='M0,490';for(let x=0;x<=400;x+=20)w+=` L${x},${(490+Math.sin(x/30+t*1.5)*3).toFixed(1)}`;$('wave').setAttribute('d',w);
+  $('leg').setAttribute('transform',`translate(300,${(468+Math.sin(t*1.1)*.6).toFixed(1)})`);
+  if(Math.random()<dt*6){const el=mk('circle',{r:6+Math.random()*10,fill:'#2a1612'},$('smoke'));K.part({el,x:Math.random()*400,y:480,vy:-20-Math.random()*20,vx:(Math.random()-.5)*10,life:4,grow:6,r0:6,op:.5});}
+};
+</script>
+</body>
+</html>

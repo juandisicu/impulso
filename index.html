@@ -29,27 +29,6 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 button{font:inherit;font-weight:800;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.main{background:var(--red);border-color:var(--red);color:#fff}
 button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
-#intro{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#3a2a1a,#120d09);padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
-#intro .book{max-width:520px;margin:0 auto}
-#intro .top{display:flex;justify-content:space-between;align-items:center;color:#d9c39a;font-family:Georgia,'Times New Roman',serif;font-style:italic;min-height:40px}
-#intro .top .ghost{color:#d9c39a}
-#intro .page{background:linear-gradient(180deg,#f6ead0,#ecdcb8);color:#3a2616;border-radius:6px 18px 18px 6px;padding:18px 18px 12px;box-shadow:inset 10px 0 18px -10px #0007,0 10px 30px #0008;font-family:Georgia,'Times New Roman',serif;animation:turn .55s ease both;transform-origin:left center}
-@keyframes turn{from{opacity:0;transform:perspective(900px) rotateY(-28deg)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#intro .page{animation:none}}
-#intro .pic{border:3px double #8a6a3a;border-radius:6px;overflow:hidden;margin-bottom:14px}
-#intro .pic iframe{display:block;width:100%;aspect-ratio:1/1;border:0;pointer-events:none}
-#intro .tx{font-size:19px;line-height:1.55;margin:0 0 10px}
-#intro .cap::first-letter{float:left;font-size:58px;line-height:.9;padding:4px 8px 0 0;color:#8a2a12;font-weight:700}
-#intro .pn{text-align:center;color:#8a6a3a;font-size:14px;margin-top:6px}
-#intro .lb{display:block;font-weight:700;margin:14px 0 6px}
-#intro input{width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:12px 14px;border-radius:12px;border:2px solid #8a6a3a;background:#fffaf0;color:#3a2616}
-#intro .gods{display:grid;gap:8px;margin-top:8px}
-#intro .gods button{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:10px 12px;background:#fffaf0;color:#3a2616;border:2px solid #c9b48a;font-family:inherit;font-weight:400}
-#intro .gods button.on{border-color:var(--gc);box-shadow:0 0 0 3px var(--gc)}
-#intro .gods .gi{font-size:30px;flex:none}
-#intro .gods small{display:block;color:#6a5236;font-size:14px;margin-top:2px}
-#intro .rules{background:#fffaf0;border:1px solid #c9b48a;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.45}
-#intro .rules ul{margin:6px 0 0;padding-left:18px}
 .legend{background:linear-gradient(180deg,#f6ead0,#ecdcb8);color:#3a2616;border-color:#c9b48a;font-family:Georgia,'Times New Roman',serif}
 .legend h3{color:#3a2616}.legend .mute{color:#7a6246}
 .legend details{border-top:1px solid #c9b48a;padding:8px 0}.legend summary{cursor:pointer;font-weight:700}
@@ -89,6 +68,56 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
 .ar-stamp{left:clamp(12px,var(--ac-x),100% - 12px);transform:translateX(-50%);color:#19150f;background:#f0e8dc;border-radius:7px;min-width:44px;padding-inline:7px;text-align:center;font-weight:700}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:14px;border:1px dashed var(--gold);color:var(--gold);font-weight:800;cursor:pointer;text-align:center}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#intro{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(130% 90% at 50% 10%,#2a1810,#0a0604 70%);padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}
+#intro .tome{max-width:520px;margin:0 auto;perspective:1800px}
+#intro .top{display:flex;justify-content:space-between;align-items:center;color:#c9a86a;font-style:italic;min-height:40px;letter-spacing:.04em}
+#intro .top .ghost{color:#c9a86a;font-family:inherit}
+#intro .stack{position:relative}
+#intro .leaf{position:relative;color:#2a1a0e;border-radius:3px 10px 10px 3px;padding:16px 18px 12px 22px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(140% 100% at 60% 40%,#f1e2bf 40%,#e3cc9a 80%,#c9a86a 100%);
+  box-shadow:inset 14px 0 16px -12px #3a200c,inset -2px 0 0 #b8955a,inset 0 0 40px #8a5a2a55,3px 3px 0 #d9c08a,6px 6px 0 #c9ab72,9px 9px 0 #b8955a,0 18px 40px #000a}
+#intro .leaf::before{content:'';position:absolute;inset:8px 8px 8px 12px;border:1px solid #8a5a2a66;outline:3px double #8a5a2a44;outline-offset:-6px;pointer-events:none;border-radius:2px}
+#intro .rh{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a4a22;border-bottom:1px solid #8a5a2a55;padding:0 4px 6px;margin-bottom:10px}
+#intro .ch{text-align:center;margin:2px 0 10px}
+#intro .ch small{display:block;font-size:12px;letter-spacing:.3em;color:#8a2a12;text-transform:uppercase}
+#intro .ch b{display:block;font-size:24px;font-weight:600;font-variant:small-caps;letter-spacing:.04em;color:#2a1408}
+#intro .plate{margin:0 4px 12px;padding:6px;background:#1a0e08;border:1px solid #5a3a1a;box-shadow:0 0 0 3px #e9d6aa,0 0 0 4px #8a5a2a,0 6px 14px #0006}
+#intro .plate iframe{display:block;width:100%;aspect-ratio:1/1;border:0;pointer-events:none}
+#intro .plate figcaption{font-size:12px;font-style:italic;color:#c9a86a;text-align:center;padding-top:5px;letter-spacing:.06em}
+#intro .tx{font-size:18.5px;line-height:1.6;margin:0 4px 8px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+#intro .cap::first-letter{float:left;font-size:64px;line-height:.82;padding:6px 8px 0 0;margin-top:2px;color:#f4e2b0;font-weight:700;background:linear-gradient(135deg,#8a1a0e,#3a0806);border:2px solid #c9a24a;padding:6px 9px 4px;margin-right:8px;text-shadow:0 1px 0 #000}
+#intro .orn{text-align:center;color:#8a5a2a;font-size:18px;letter-spacing:.6em;margin:4px 0 0}
+#intro .pn{text-align:center;color:#7a4a22;font-size:13px;letter-spacing:.2em;margin-top:2px}
+#intro .lb{display:block;font-weight:700;margin:14px 4px 6px;font-variant:small-caps;letter-spacing:.06em}
+#intro input{width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:12px 14px;border-radius:4px;border:1px solid #8a5a2a;background:#fbf3df;color:#2a1408;box-shadow:inset 0 2px 6px #8a5a2a44}
+#intro .gods{display:grid;gap:8px;margin:8px 4px 0}
+#intro .gods button{display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;padding:10px 12px;background:#fbf3df;color:#2a1408;border:1px solid #b8955a;border-radius:4px;font-family:inherit;font-weight:400}
+#intro .gods button.on{border-color:var(--gc);box-shadow:0 0 0 3px var(--gc),inset 0 0 20px #8a5a2a33}
+#intro .gods .gi{font-size:30px;flex:none}
+#intro .gods small{display:block;color:#5a3a1e;font-size:14px;margin-top:2px}
+#intro .rules{background:#fbf3df;border:1px solid #b8955a;border-radius:4px;padding:10px 14px;font-size:15px;line-height:1.45;margin:0 4px}
+#intro .rules ul{margin:6px 0 0;padding-left:18px}
+#intro .nav{display:flex;gap:10px;margin-top:18px}
+#intro .nav button{font-family:inherit;letter-spacing:.04em;font-size:17px}
+#intro .nav .gold{background:linear-gradient(180deg,#d9a84a,#9a6a1e);border-color:#6a4410;color:#1a0e04}
+#intro .turn{position:absolute;inset:0;z-index:3;transform-origin:left center;backface-visibility:hidden;animation:flipOut .7s cubic-bezier(.4,.1,.3,1) forwards;pointer-events:none}
+#intro .turn.back{animation:flipIn .7s cubic-bezier(.4,.1,.3,1) forwards}
+#intro .turn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 40%,#0006);opacity:0;animation:shade .7s forwards}
+@keyframes flipOut{to{transform:rotateY(-170deg)}}
+@keyframes flipIn{from{transform:rotateY(0)}to{transform:rotateY(170deg);transform-origin:right center}}
+@keyframes flipBack{from{transform:rotateY(-170deg)}to{transform:rotateY(0)}}
+@keyframes shade{50%{opacity:1}to{opacity:.2}}
+#intro .cover{position:relative;border-radius:4px 14px 14px 4px;min-height:min(78vh,640px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e9c77a;cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 35%,#5a2416,#2a0e08 60%,#140604);box-shadow:inset 10px 0 18px #000a,inset 0 0 0 10px #2a0e08,inset 0 0 0 12px #c9a24a,inset 0 0 0 16px #2a0e08,inset 0 0 0 17px #8a6a2a,0 20px 50px #000;transform-origin:left center;transition:transform .9s cubic-bezier(.5,.1,.3,1),opacity .9s}
+#intro .cover.open{transform:rotateY(-115deg);opacity:0}
+#intro .cover h1{font-size:46px;letter-spacing:.22em;margin:10px 0 2px;text-shadow:0 2px 0 #000,0 0 18px #c9a24a55;font-weight:700}
+#intro .cover .sub{font-style:italic;font-size:18px;letter-spacing:.06em;color:#d9b46a}
+#intro .cover .hint{position:absolute;bottom:30px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#a8844a;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){#intro .turn{animation:none;display:none}#intro .cover{transition:none}#intro .cover .hint{animation:none}}
+.board ol{list-style:none;margin:0;padding:0}.board li{display:flex;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid var(--line)}.board li:first-child{border-top:0}
+.board .rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0006;font-weight:800;flex:none}.board li:nth-child(1) .rk{background:#c9a24a;color:#1a0e04}.board li:nth-child(2) .rk{background:#a8a8b0;color:#111}.board li:nth-child(3) .rk{background:#a8683a;color:#111}
+.board li.me{background:#ffffff0d;border-radius:8px}
 button.ghost{background:none;border:0;color:var(--gold);padding:0 8px}
 button:disabled{opacity:.45}
 input{font:inherit;font-size:16px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0005;color:var(--ink);width:100%}
@@ -179,6 +208,8 @@ const all = kind => [...docs.entries()].filter(([,d]) => d.kind === kind).map(([
     const db = await window.claude?.use?.('db'); const user = await window.claude?.use?.('user');
     const uid = await user?.id?.();
     if (!db || !uid) return;
+    SDB = db; UID = uid;
+    try { db.collection('sisifo').orderBy('best', 'desc').limit(20).onSnapshot(s => { BOARD = s.docs.map(d => ({id:d.id, ...d.data()})).filter(r => typeof r.best === 'number' && r.best >= 0 && r.best < 2000); if (!F && S.tab === 'mini' && !S.result && !/INPUT/.test(document.activeElement?.tagName)) render(); }, () => {}); } catch {}
     const c = db.collection('data/users/' + uid);
     c.onSnapshot(s => {
       if (s.metadata.fromCache && !cloudOk) return;
@@ -333,8 +364,26 @@ const EXTRA = [MORFEO,
    win:'¡Prueba superada! Bienvenido a la tropa, soldado.', lose:'¡Abandonó la prueba! Mañana a las cinco en punto otra vez.',
    taunt:['¡Más rápido, recluta!','¡No le escucho!','¿Eso es todo lo que tiene?','¡Sin quejarse!']}
 ];
-[...GODS, ...EXTRA, ...NORSE].forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
-const godOf = mode => [...GODS, ...EXTRA, ...NORSE].find(g => g.mode === mode);
+// La Roca de Sísifo: tabata de 8 intervalos (20 s de trabajo, 10 s de descanso). Gana quien más repeticiones haga.
+const SIS_EX = ['sentadilla','burpees','escaladores','sentadilla','burpees','escaladores','sentadilla','burpees'];
+const SISIFO = {mode:'sisifo', anim:'sisifo-anim.html', ico:'🪨', clock:true, timed:true, name:'La Roca de Sísifo', short:'Roca de Sísifo', kind:'Tabla de posiciones', img:'img/zeus.jpg', c:'#9a4a2a', pos:'center 40%', rest:10, word:'Intervalo',
+  names:SIS_EX.map((e, i) => `Empuje ${['I','II','III','IV','V','VI','VII','VIII'][i]}`),
+  groups:SIS_EX.map(e => ({limit:20, ex:[[e, 999, 'Empuja la roca']]})),
+  desc:'Sísifo fue condenado a empujar una roca cuesta arriba para siempre. Hoy la empujas tú. Tabata de 8 intervalos: 20 segundos a fondo y 10 de descanso, alternando sentadillas, burpees y escaladores. Todo se hace de lado a la cámara. Cada repetición sube la roca; gana quien más repeticiones haga en 4 minutos.',
+  btn:'Empujar la roca',
+  start:'Empuja, mortal. La roca no sube sola… y nunca deja de caer.',
+  mid:'Vas a mitad de la cuesta. No mires abajo.', low:'Los últimos intervalos. ¡Que no se te devuelva la roca!',
+  win:'La roca llegó más alto que nunca. Sísifo sonríe por primera vez en mil años.', lose:'Soltaste la roca. Rodó hasta el fondo.',
+  taunt:['¡Empuja!','¡Más rápido!','No pares, la roca pesa','Tus piernas arden, sigue']};
+[...GODS, ...EXTRA, ...NORSE, SISIFO].forEach(g => { g.zeus = true; g.multi = true; g.steps = mkSteps(g.groups, g.rest); g.total = g.steps().reduce((a, st) => a + st.t, 0); });
+const godOf = mode => [...GODS, ...EXTRA, ...NORSE, SISIFO].find(g => g.mode === mode);
+const sisRuns = () => fights().filter(f => f.mode === 'sisifo' && f.won).map(f => f.dmg).sort((a, b) => b - a);
+let BOARD = null, SDB = null, UID = null;  // tabla de posiciones compartida (si hay base de datos)
+async function sisSubmit(reps){
+  if (!SDB || !UID) return;
+  try { const ref = SDB.doc('sisifo/' + UID), snap = await ref.get(), old = snap.exists ? snap.data().best || 0 : -1;
+    if (reps > old) await ref.set({name:(hero()?.name || 'Legionario').slice(0, 24), god:hero()?.god || '', best:reps, date:dkey(), ts:Date.now()}); } catch {}
+}
 const godRuns = mode => fights().filter(f => f.mode === mode && f.won).map(f => f.secs).sort((a,b) => a - b);
 const startGod = mode => { const g = godOf(mode); S.back = NORSE.includes(g) ? 'norte' : 'mini'; begin(g, g.steps(), {boss:-1, mode}); };
 const miniLevel = id => fights().filter(f => f.mode === 'mini' && f.mini === id && f.won).length;
@@ -653,6 +702,10 @@ function zeusGrid(){
     return `<p class="mute" style="margin:0 0 6px">Pata ${st.rung + 1} de 8 · ${'🐴'.repeat(0)}${Array.from({length:8}, (_, i) => `<b style="color:${i === st.rung ? 'var(--gold)' : i < st.rung ? 'var(--ok)' : 'inherit'}">●</b>`).join(' ')}</p>
   <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? 'Te queda de este minuto' : 'El minuto empieza con el 3, 2, 1'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : 60}</b><span class="mute"> segundos</span></div>
   <div class="plan" style="grid-template-columns:repeat(3,minmax(0,1fr))">${F.steps.slice(base, base + 3).map((x, j) => { const i = base + j; return `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}"><b>${x.t}</b><span>${EX[x.ex].n}</span></div>`; }).join('')}</div>`; }
+  if (F.who.timed) { const st = F.steps[F.round];
+    return `<p class="mute" style="margin:0 0 6px">${F.who.word} ${st.rung + 1} de ${F.steps.length}: <b style="color:var(--gold)">${EX[st.ex].n}</b>${F.steps[st.rung + 1] ? ` · sigue ${EX[F.steps[st.rung + 1].ex].n.toLowerCase()}` : ''}</p>
+  <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? '¡A fondo! Te queda' : 'Empieza cuando la cámara te vea en posición'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : 20}</b></div>
+  <div class="plan" style="grid-template-columns:repeat(8,minmax(0,1fr))">${F.steps.map((x, i) => `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}" style="padding:6px 2px"><b style="font-size:15px">${['S','B','E'][['sentadilla','burpees','escaladores'].indexOf(x.ex)]}</b><span>20s</span></div>`).join('')}</div>`; }
   if (F.who.clock) { const st = F.steps[F.round]; return `<p class="mute" style="margin:0 0 6px">${F.who.word} ${st.rung + 1} de ${F.steps.length}: <b style="color:var(--gold)">${F.who.names[st.rung]}</b></p>
   <div class="card" style="text-align:center;margin:0 0 8px;padding:10px"><div class="mute">${F.stepEnd ? 'Tiempo que te queda' : 'El reloj empieza cuando la cámara te vea en plancha'}</div><b id="zclock" style="font-size:44px">${F.stepEnd ? Math.max(0, Math.ceil((F.stepEnd - Date.now())/1000)) : st.limit}</b><span class="mute"> s para ${st.t} escaladores</span></div>
   <div class="plan" style="grid-template-columns:repeat(6,minmax(0,1fr))">${F.steps.map((x, i) => `<div class="${i < F.round ? 'done' : i === F.round ? 'now' : ''}"><b>${x.t}</b><span>${x.limit}s</span></div>`).join('')}</div>`; }
@@ -703,10 +756,21 @@ function vNorte(){
   ${planGrid(g.steps().slice(0, 3))}
   <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('') + `<p class="mute" style="margin-top:18px">Pronto: más dioses de Asgard.</p>`;
 }
+function sisCard(){
+  const g = SISIFO, mine = sisRuns(), best = mine[0];
+  const rows = BOARD && BOARD.length ? BOARD.slice(0, 10).map((r, i) => `<li class="${r.id === UID ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="grow">${esc(String(r.name || 'Legionario').slice(0, 24))}${r.id === UID ? ' (tú)' : ''}</span><b>${Math.round(r.best)}</b></li>`).join('')
+    : mine.length ? mine.slice(0, 5).map((v, i) => `<li><span class="rk">${i + 1}</span><span class="grow">${esc(hero()?.name || 'Tú')}</span><b>${v}</b></li>`).join('') : '';
+  return `<h2 style="margin-top:14px">Competencia</h2>
+  <div class="hero" style="--bc:${g.c}">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Tabata · tabla de posiciones</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${best != null ? `Tu mejor marca: ${best} reps` : 'Aún no empujas la roca'}</span></div></div>
+  <p style="margin:0 0 10px">${g.desc}</p>
+  <div class="card board"><h3 style="margin:0 0 8px">🏆 ${BOARD ? 'Los que más alto la llevaron' : 'Tus mejores marcas'}</h3>${rows ? `<ol>${rows}</ol>` : '<p class="mute" style="margin:0">Todavía no hay marcas. Sé el primero.</p>'}
+  ${BOARD ? '' : '<p class="mute" style="font-size:13px;margin:8px 0 0">En esta versión solo ves tus marcas. La tabla con todos los jugadores se ve en la versión compartida de la app.</p>'}</div>
+  <button class="main" data-god="sisifo" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`;
+}
 function vMini(){
   $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Pruebas de los dioses y retos de un solo ejercicio';
   const zr = zeusRuns(), pr = poseRuns();
-  return `${warmCard()}<h2 style="margin-top:14px">Pruebas de los dioses</h2>
+  return `${warmCard()}${sisCard()}<h2 style="margin-top:14px">Pruebas de los dioses</h2>
   <div class="hero" style="--bc:#e8b33a">${godMedia(ZEUS, 'Zeus', 'center 30%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">10 flexiones, 10 sentadillas y 10 escaladores. Luego 9 de cada uno, luego 8… hasta 1. Sin descanso entre ejercicios, y 15 segundos entre escalones. Gana el mejor tiempo.</p>
   <button class="gold" data-act="zeus" style="width:100%;min-height:60px;font-size:20px">Aceptar el Test de Zeus</button>
@@ -836,7 +900,7 @@ function hit(n){
   if (!F.half && left <= H/2) { F.half = true; say(b.mid); }
   else if (!F.quarter && left <= H/4) { F.quarter = true; say(b.low); }
   else if (exNow() !== 'plancha' && F.count % 4 === 0 && F.count < tgt()) say(b.taunt[(F.count/4) % b.taunt.length | 0]);
-  try { $('#fanim')?.contentWindow?.postMessage({hp:(H - F.dmg)/H, hit:true}, '*'); } catch {}
+  try { $('#fanim')?.contentWindow?.postMessage({hp:fHpFrac(), hit:true}, '*'); } catch {}
   const im = $('#fimg'); if (im) { im.classList.add('hit'); setTimeout(() => im.classList.remove('hit'), 140); }
   try { navigator.vibrate?.(30); } catch {}
   if (F.count >= tgt()) nextRound(); else paintFight();
@@ -866,12 +930,22 @@ function finish(won){
   const b = bossNow(), cs0 = compStrength();
   if (C.on) camStop();
   if (won && F.reto) put(retoKey(), {kind:'reto', won:true, god:patron()?.id});
+  if (won && F.mode === 'sisifo') sisSubmit(F.dmg);
   if (won || F.dmg > 0) put('f-' + F.t0, {kind:'fight', mode:F.mode, helper:F.helper ?? undefined, god:F.reto ? patron()?.id : undefined, mini:F.mini || null, boss:F.boss, won, dmg:F.dmg, done:F.done, secs:Math.round((Date.now()-F.t0)/1000), date:dkey(), ts:F.t0});
   const helper = F.helper, i = F.boss, mini = F.mini, zeus = !!F.who.zeus, tide = F.mode === 'poseidon', mode = F.mode, secs = Math.round((Date.now()-F.t0)/1000), dmg = F.dmg; F = null;
   S.result = {i, mini, zeus, tide, mode, secs, dmg, won, reto:mode === 'reto', helper, cs0, line: won ? b.win : b.lose};
   render(); scrollTo(0,0);
 }
 function vResult(){
+  if (S.result.mode === 'sisifo') {
+    const {won, line, dmg} = S.result, g = SISIFO, mine = sisRuns(), rank = BOARD ? BOARD.findIndex(r => r.id === UID) + 1 : 0;
+    $('#ttl').textContent = won ? `${dmg} repeticiones` : 'Soltaste la roca'; $('#sub').textContent = g.name;
+    return `<div class="hero" style="--bc:${g.c}">${won ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<iframe src="${g.anim}" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? (dmg >= (mine[0] ?? 0) ? '¡Nuevo récord!' : `${dmg} reps`) : 'Sin terminar'}</h1></div></div>
+    <div class="say">“${esc(line)}”</div>
+    ${won ? `<p>Tu mejor marca: <b>${mine[0] ?? dmg}</b> repeticiones${rank ? ` · puesto <b>${rank}</b> en la tabla` : ''}.</p>` : '<p>Solo cuenta para la tabla si terminas los 8 intervalos.</p>'}
+    <button class="gold" data-god="sisifo" style="width:100%">Empujar otra vez</button>
+    <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Ver la tabla</button>`;
+  }
   if (S.result.zeus) {
     const {won, line, secs, dmg, tide, mode} = S.result, g = godOf(mode), zr = g ? godRuns(mode) : tide ? poseRuns() : zeusRuns(), tot = g ? g.total : tide ? POSE_TOTAL : 165;
     if (g?.warm) { $('#ttl').textContent = won ? '¡Cuerpo despierto!' : g.name; $('#sub').textContent = won ? `Calentaste en ${mmss(secs)}` : 'Calentamiento sin terminar';
@@ -921,9 +995,9 @@ function vFight(){
   const pic = b.ico ? `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-size:44px;flex:none">${b.ico}</div>` : b.img ? `<img id="fimg" src="${b.img}" alt="${esc(b.name)}">` : `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-weight:900;font-size:30px;flex:none">${F.round + 1}/4</div>`;
   return `<div class="fight">
   <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h3>${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h3>${b.zeus ? `<div class="mute">Tiempo <b id="ztime">${mmss((Date.now()-F.t0)/1000)}</b></div>` : ''}
-    <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.mini || b.zeus ? 'Falta' : 'Vida'}</span><b id="fhp">${H - F.dmg} / ${H}</b></div>
-    <div class="bar" style="height:16px"><i id="fbar" style="width:${(H-F.dmg)/H*100}%;background:${b.c}"></i></div></div></div>
-  ${b.anim ? `<iframe id="fanim" src="${b.anim}?fight=1&hp=${((H - F.dmg)/H).toFixed(3)}" title="${esc(b.name)}" style="display:block;width:100%;height:230px;border-radius:16px;margin-top:10px;border:2px solid ${b.c}"></iframe>` : ''}
+    <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.timed ? 'Altura de la roca' : b.mini || b.zeus ? 'Falta' : 'Vida'}</span><b id="fhp">${fHp()}</b></div>
+    <div class="bar" style="height:16px"><i id="fbar" style="width:${fPct()}%;background:${b.c}"></i></div></div></div>
+  ${b.anim ? `<iframe id="fanim" src="${b.anim}?fight=1&hp=${fHpFrac().toFixed(3)}" title="${esc(b.name)}" style="display:block;width:100%;height:230px;border-radius:16px;margin-top:10px;border:2px solid ${b.c}"></iframe>` : ''}
   <div class="say" id="fsay">“${esc(F.said)}”</div>
   ${F.who.zeus ? zeusGrid() : F.mode === 'boss' ? bossGrid() : planGrid(F.steps, F, F.who.mini)}
   ${resting ? `
@@ -932,7 +1006,7 @@ function vFight(){
     <p class="mute" style="text-align:center">Sigue: ${target}${k==='plancha'?' segundos de plancha':' ' + ex.n.toLowerCase()}</p>
     <button class="gold tap" data-act="skiprest">${b.mini ? 'Siguiente serie' : b.zeus ? 'Siguiente escalón' : 'Seguir peleando'}</button>` : `
     <div class="exname">${ex.n}</div>
-    <div class="count" id="fcount">${k==='plancha' ? Math.floor(F.plankT) : F.count}<small> / ${target}${k==='plancha'?' s':''}</small></div>`}
+    <div class="count" id="fcount">${k==='plancha' ? Math.floor(F.plankT) : F.count}${F.who.timed ? `<small> reps</small>` : `<small> / ${target}${k==='plancha'?' s':''}</small>`}</div>`}
   <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="msg" id="cmsg">${esc(C.msg)}</div><div class="cd" id="ccd"></div></div>
   ${C.on ? '' : `<button class="main tap" data-act="cam" ${C.loading?'disabled':''}>${C.loading ? 'Preparando cámara…' : 'Encender cámara'}</button>`}
   <p class="mute" style="text-align:center;font-size:13px;margin:6px 0 0">🔒 El video se analiza solo en tu teléfono: no se graba ni se envía a ningún lado.</p>
@@ -1018,17 +1092,21 @@ const TIPS = {
   jacks:'Teléfono de frente a unos 2.5 metros, que se vea todo tu cuerpo con los brazos arriba. Cuenta al cerrar piernas y bajar brazos.',
   oblicuos:'Teléfono de frente a unos 2 metros, que se vea todo tu cuerpo. Manos detrás de la cabeza; codo a la rodilla del mismo lado, alternando. Cuenta al bajar el pie.'
 };
+const SIS_TOP = 120;  // repeticiones para llevar la roca a la cima
+const fHp = () => F.who.timed ? `${F.dmg} reps` : `${F.H - F.dmg} / ${F.H}`;
+const fPct = () => F.who.timed ? Math.min(100, F.dmg / SIS_TOP * 100) : (F.H - F.dmg) / F.H * 100;
+const fHpFrac = () => F.who.timed ? 1 - Math.min(1, F.dmg / SIS_TOP) : (F.H - F.dmg) / F.H;
 function paintFight(){
   if (!F) return;
   const b = bossNow(), H = F.H, k = exNow();
   const e = $('#fcount'); if (e) e.firstChild.textContent = k === 'plancha' ? Math.floor(F.plankT) : F.count;
-  $('#fhp') && ($('#fhp').textContent = `${H - F.dmg} / ${H}`);
-  $('#fbar') && ($('#fbar').style.width = (H - F.dmg)/H*100 + '%');
+  $('#fhp') && ($('#fhp').textContent = fHp());
+  $('#fbar') && ($('#fbar').style.width = fPct() + '%');
 }
 setInterval(() => {
   if (!F) return;
   const zt = $('#ztime'); if (zt) zt.textContent = mmss((Date.now()-F.t0)/1000);
-  if (F.who.clock && F.stepEnd && F.rest <= 0) { const r = Math.ceil((F.stepEnd - Date.now())/1000), e = $('#zclock'); if (e) { e.textContent = Math.max(0, r); e.style.color = r <= 5 ? '#ff5b4d' : ''; } if (r <= 0) { say('¡Se acabó el tiempo!'); return finish(false); } }
+  if (F.who.clock && F.stepEnd && F.rest <= 0) { const r = Math.ceil((F.stepEnd - Date.now())/1000), e = $('#zclock'); if (e) { e.textContent = Math.max(0, r); e.style.color = r <= 5 ? '#ff5b4d' : ''; } if (r <= 0) { if (F.who.timed) { say(F.round < F.steps.length - 1 ? '¡Tiempo! Descansa 10 segundos.' : '¡Última! Se acabó.'); return nextRound(); } say('¡Se acabó el tiempo!'); return finish(false); } }
   if (F.rest > 0) { const r = Math.ceil((F.restEnd - Date.now())/1000); if (r <= 0) { F.rest = 0; say(bossNow().taunt[0] + '. ¡Ven!'); render(); } else if (r !== F.rest) { F.rest = r; const e = $('#frest'); if (e) e.textContent = r; } return; }
 }, 200);
 
@@ -1154,7 +1232,7 @@ function loop(){
         if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); }
       } else C.msg = 'Prepárate…';
     }
-    else if (START[0]) { C.armT = C.armT || now; if (F.who.emom && F.stepEnd && now - C.armT > 250) { C.armed = true; C.phase = 'up'; C.msg = '¡Sigue!'; } else if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
+    else if (START[0]) { C.armT = C.armT || now; if (((F.who.emom && F.stepEnd) || (F.who.timed && F.round > 0)) && now - C.armT > 250) { C.armed = true; C.phase = 'up'; C.msg = '¡Sigue!'; } else if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
@@ -1304,48 +1382,38 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && C.o
 
 /* ---------- El cuento de entrada y tu leyenda ---------- */
 const TALE = [
-  {anim:'cronos-anim.html', t:'Había una vez, cuando los dioses todavía vivían en el Olimpo, un mundo en paz. Muy abajo, en lo más profundo de la tierra, en un lugar llamado Tártaro, dormían encadenados los monstruos más terribles de los mitos.'},
-  {anim:'tifon-anim.html', t:'Pero una noche, Cronos, el titán del tiempo, rompió las cadenas. Las puertas del Tártaro se abrieron y los monstruos salieron uno por uno: Ícaro, enloquecido por el sol; Medusa, la de la mirada de piedra; el Minotauro, Cerbero, la Hidra… y detrás de todos, Tifón, el padre de los monstruos.'},
-  {anim:'zeus-anim.html', t:'Los dioses pelearon, pero estaban cansados y débiles. Entonces Zeus miró hacia la tierra buscando a alguien distinto. No a un dios ni a un rey, sino a un mortal con algo que ellos ya habían perdido: las ganas de moverse y de no rendirse.'},
-  {anim:'olimpo-anim.html', t:'Y te encontró a ti. «No necesitas espada», te dijo. «Tu cuerpo será tu arma. Cada sentadilla, cada flexión, cada burpee será un golpe contra los monstruos. Si te rindes, ellos ganan. Si aguantas, tu leyenda avanza.»'},
+  {anim:'cronos-anim.html', t:'Año 79 después de Cristo. Roma creía que los dioses griegos eran cuentos de viejas. Se equivocaba. Bajo la tierra, en el Tártaro, los monstruos de los mitos esperaban encadenados, y las cadenas empezaban a ceder.'},
+  {anim:'tifon-anim.html', t:'Una noche, Cronos, el titán del tiempo, las rompió. Los monstruos salieron a cazar: Ícaro, loco de sol, arrojaba hombres al mar desde el cielo; Medusa llenaba los caminos de estatuas con la boca abierta; el Minotauro, Cerbero, la Hidra… y detrás de todos, Tifón, el padre de los monstruos. Ciudades enteras ardieron.'},
+  {anim:'kratos-anim.html', t:'Los dioses del Olimpo, viejos y cobardes, no se atrevieron a bajar. Solo uno lo hizo: Kratos, el dios alado de la fuerza, hijo de la Estigia, el mismo que encadenó a Prometeo a la roca. No buscaba un héroe. Buscaba un soldado.'},
+  {anim:'olimpo-anim.html', t:'Te encontró en una legión romana, entre el barro y la sangre de la frontera. «Tu espada no sirve contra ellos», te dijo. «Tu cuerpo, sí. Cada sentadilla, cada flexión, cada burpee será un golpe. Si te rindes, mueres. Si aguantas, Roma tendrá una leyenda.»'},
   {name:true},
   {god:true},
   {end:true}
 ];
 const CHAPTERS = [
-  ['Las alas de cera', 'En los acantilados de Creta, {n} vio a Ícaro volar cada vez más alto, riéndose del sol. Golpe a golpe, {n} lo obligó a subir y subir, hasta que la cera de sus alas se derritió. Ícaro cayó al mar y la primera puerta del Tártaro se cerró.'],
-  ['La mirada de piedra', 'En la cueva de las estatuas, todos los que miraban a Medusa se volvían piedra. {n} peleó con la mirada en el suelo, contando cada repetición, hasta que las serpientes de su cabeza se cansaron. Al final, Medusa se convirtió en su propia estatua.'],
-  ['El laberinto', 'El Minotauro esperaba en el centro del laberinto de Cnosos. Sin hilo y sin mapa, {n} lo encontró siguiendo sus rugidos y lo venció a fuerza de piernas. Por primera vez en siglos, el laberinto quedó en silencio.'],
-  ['Las tres cabezas', 'Cerbero cuidaba las puertas del Hades: tres cabezas y tres veces la furia. Pero {n} no venía a escapar del inframundo, venía a cerrarles el paso a los monstruos. Set tras set, las tres cabezas se durmieron a la vez.'],
-  ['El pantano de Lerna', 'Por cada cabeza que caía, a la Hidra le nacían dos. {n} entendió que a la Hidra no se le gana con un golpe fuerte, sino con no parar nunca. Cuando terminó el último set, ya no le quedaban cabezas.'],
-  ['El titán del tiempo', 'Cronos, el que rompió las cadenas, quiso detener el tiempo para que {n} nunca terminara la pelea. Pero cada repetición empujaba el reloj otra vez hacia adelante. El titán volvió a su prisión en el abismo del Tártaro.'],
-  ['El padre de los monstruos', 'En la cima del Olimpo, Tifón cubrió el cielo de fuego y tormenta. Los dioses miraban sin poder ayudar. Pero {n} ya no era el mortal del principio. Con el último golpe, Tifón cayó, las puertas del Tártaro se cerraron para siempre y los dioses le quitaron su castigo. Desde ese día, en el Olimpo se cuenta la leyenda de {n}.']
+  ['Las alas de cera', 'En los acantilados de Creta, Ícaro reía mientras dejaba caer soldados al mar desde el cielo. {n} no tenía alas: solo piernas y rabia. Golpe a golpe lo obligó a subir, hasta que el sol derritió la cera. Ícaro cayó gritando contra las rocas y la primera puerta del Tártaro se cerró.'],
+  ['La mirada de piedra', 'La cueva de Medusa olía a piedra y a miedo: cientos de hombres convertidos en estatuas, todavía con la boca abierta. {n} peleó con la mirada en el suelo, contando cada repetición. Cuando por fin la miró, fue para ver rodar su cabeza de serpientes.'],
+  ['El laberinto', 'En el laberinto de Cnosos los huesos crujían bajo las sandalias. El Minotauro llevaba siglos alimentándose de los que se perdían. {n} lo encontró por sus rugidos y lo venció a fuerza de piernas, hasta que la bestia cayó de rodillas y no volvió a levantarse.'],
+  ['Las tres cabezas', 'Cerbero cuidaba las puertas del Hades: tres cabezas y tres hocicos manchados de sangre. Pero {n} no venía a escapar del inframundo, venía a cerrarlo. Set tras set, las tres cabezas dejaron de morder.'],
+  ['El pantano de Lerna', 'En el pantano de Lerna, por cada cabeza que caía nacían dos. Los legionarios que llegaron antes flotaban en el agua negra. {n} entendió que a la Hidra no se le gana con un golpe fuerte, sino con no parar nunca. Al terminar el último set no le quedaba ni una cabeza.'],
+  ['El titán del tiempo', 'Cronos, el que rompió las cadenas, quiso detener el tiempo para que {n} nunca terminara la pelea. Pero cada repetición empujaba el reloj hacia adelante. Kratos en persona lo arrastró de vuelta al abismo, y esta vez las cadenas fueron dobles.'],
+  ['El padre de los monstruos', 'En la cima del Olimpo, Tifón cubrió el cielo de fuego. Los dioses se escondían detrás de sus columnas. Pero {n} ya no era el soldado del barro. Con el último golpe Tifón cayó, el Tártaro se cerró para siempre y los dioses le quitaron su castigo. Desde ese día, en Roma y en el Olimpo se cuenta la leyenda de {n}.']
 ];
 const tale = (txt, h = hero()) => esc(txt).replaceAll('{n}', `<b>${esc(h?.name || 'el héroe')}</b>`);
 const introSeen = () => { try { return !!localStorage.getItem(LS + '-intro') || !!hero(); } catch { return true; } };
 let TI = 0, tName = '', tGod = '';
-function showIntro(i = 0){
-  TI = i; let o = document.getElementById('intro');
-  if (!o) {
-    tName = hero()?.name || ''; tGod = hero()?.god || '';
-    o = document.createElement('div'); o.id = 'intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'El cuento de Impulso');
-    document.body.appendChild(o);
-    o.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.tg) { tGod = d.tg; return showIntro(TI); }
-      if (d.in === 'next') { const pg = TALE[TI]; if (pg.name && !tName.trim()) return; if (pg.god && !tGod) return; return TI < TALE.length - 1 ? showIntro(TI + 1) : closeIntro(); }
-      if (d.in === 'prev') return showIntro(Math.max(0, TI - 1));
-      if (d.in === 'skip') return showIntro(TALE.findIndex(p => p.name)); });
-    o.addEventListener('input', ev => { if (ev.target.id === 'tname') { tName = ev.target.value.slice(0, 24); const b = o.querySelector('[data-in=next]'); if (b) b.disabled = !tName.trim(); } });
-    o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tname' && tName.trim()) showIntro(TI + 1); });
-  }
+const ROM = n => ['I','II','III','IV','V','VI','VII','VIII','IX','X'][n] || String(n + 1);
+const TALE_CH = ['Las cadenas', 'La noche que ardió', 'El dios de la fuerza', 'El legionario', 'El nombre', 'El castigo', 'El juramento'];
+const TALE_CAP = ['Cronos rompe las cadenas del Tártaro', 'Tifón, el padre de los monstruos', 'Kratos baja del Olimpo', 'El camino hacia la cima'];
+function leafHTML(i){
   const pg = TALE[i], pat = PATRONS.find(p => p.id === tGod), story = !pg.name && !pg.god && !pg.end;
   let body;
-  if (story) body = `<div class="pic"><iframe src="${pg.anim}" title="Ilustración del cuento" tabindex="-1"></iframe></div><p class="tx${i ? '' : ' cap'}">${esc(pg.t)}</p>`;
-  else if (pg.name) body = `<p class="tx cap">Pero antes de partir, el rey de los dioses te hizo una pregunta: «¿Cómo te llamas, mortal? Quiero saber qué nombre contarán las leyendas.»</p>
-    <label for="tname" class="lb">Tu nombre de héroe</label><input id="tname" value="${esc(tName)}" maxlength="24" autocomplete="off" placeholder="Escribe tu nombre">`;
-  else if (pg.god) body = `<p class="tx cap">«${esc(tName)}», dijo Zeus, «los dioses no confían en los mortales. Si quieres un lugar en el Olimpo, tendrás que cargar un castigo divino hasta el final del camino. Elige qué dios te lo impondrá. Cada día te pedirá una penitencia, y te dará su animal sagrado como compañero: empezará fuerte, pero si dejas de entrenar irá perdiendo su fuerza poco a poco.»</p>
+  if (story) body = `<figure class="plate" style="margin:0 4px 12px"><iframe src="${pg.anim}" title="Ilustración: ${esc(TALE_CAP[i] || '')}" tabindex="-1"></iframe><figcaption>Lámina ${ROM(i)} · ${esc(TALE_CAP[i] || '')}</figcaption></figure><p class="tx cap">${esc(pg.t)}</p>`;
+  else if (pg.name) body = `<p class="tx cap">Antes de partir, Kratos te miró de arriba abajo: «Dime tu nombre, legionario. Quiero saber qué nombre van a grabar en piedra… o en tu tumba.»</p>
+    <label for="tname" class="lb">Tu nombre de legionario</label><input id="tname" value="${esc(tName)}" maxlength="24" autocomplete="off" placeholder="Escribe tu nombre">`;
+  else if (pg.god) body = `<p class="tx cap">«${esc(tName)}», dijo Kratos, «los dioses no confían en los mortales. Si quieres llegar vivo al Olimpo, cargarás un castigo divino hasta el final. Elige qué dios te lo impone. Cada día te exigirá una penitencia, y te dará su animal sagrado: empezará fuerte, pero si dejas de entrenar se irá apagando poco a poco.»</p>
     <div class="gods">${PATRONS.map(p => `<button data-tg="${p.id}" class="${tGod === p.id ? 'on' : ''}" style="--gc:${p.c}" aria-pressed="${tGod === p.id}"><span class="gi">${p.ico}</span><span class="gt"><b>${p.n}</b> · ${p.pw}<small>${p.d}</small><small>Te acompaña ${p.an} ${p.ai}</small></span></button>`).join('')}</div>`;
-  else body = `<p class="tx cap">Y así comenzó la leyenda de <b>${esc(tName)}</b>, cargando ${pat ? `${pat.ico} ${pat.pw.toLowerCase()}` : 'un castigo de los dioses'}. A su lado iba ${pat ? `${pat.an} ${pat.ai}` : 'su compañero'}, fuerte como nunca. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro, protegido por sus ayudantes. Cada monstruo que venza escribirá un capítulo nuevo de este cuento.</p>
+  else body = `<p class="tx cap">Así empezó la leyenda del legionario <b>${esc(tName)}</b>, cargando ${pat ? `${pat.ico} ${pat.pw.toLowerCase()}` : 'un castigo de los dioses'}. A su lado iba ${pat ? `${pat.an} ${pat.ai}` : 'su compañero'}, fuerte como nunca. Su primer enemigo lo esperaba en los acantilados de Creta: Ícaro, rodeado de sus ayudantes. Cada monstruo que caiga escribirá un capítulo nuevo de este libro.</p>
     <div class="rules"><b>Cómo se juega</b><ul>
     <li>Pon el teléfono en el piso, apoyado contra algo, y aléjate hasta que se vea tu cuerpo. La cámara cuenta sola; cuando estés en posición oirás 3, 2, 1, ¡ya!</li>
     <li>El video no se graba ni sale de tu teléfono.</li>
@@ -1353,25 +1421,69 @@ function showIntro(i = 0){
     <li>Para abrir la siguiente mazmorra camina ${pat?.id === 'hermes' ? 6 : 5} km al día durante 7 días.</li>
     <li>Tu compañero pierde fuerza cada día que no entrenas. Pelear, cumplir la penitencia y caminar le devuelven la fuerza.</li>
     <li>En Minijuegos y Nórdicos están las pruebas de los dioses.</li></ul></div>`;
-  const last = i === TALE.length - 1, can = pg.name ? !!tName.trim() : pg.god ? !!tGod : true;
-  o.innerHTML = `<div class="book"><div class="top"><span>Impulso · El cuento</span>${story ? '<button data-in="skip" class="ghost">Saltar</button>' : ''}</div>
-    <div class="page" key="${i}">${body}<div class="pn">— ${i + 1} —</div></div>
-    <div class="row" style="gap:10px;margin-top:14px">${i ? '<button data-in="prev" style="flex:1">Atrás</button>' : ''}<button data-in="next" class="gold" style="flex:2" ${can ? '' : 'disabled'}>${last ? 'Comenzar mi leyenda' : pg.name || pg.god ? 'Continuar' : 'Pasar la página'}</button></div></div>`;
-  o.scrollTop = 0;
-  if (pg.name) setTimeout(() => o.querySelector('#tname')?.focus(), 50);
+  return `<article class="leaf" aria-live="polite"><div class="rh"><span>Impulso</span><span>La leyenda del legionario</span></div>
+    <div class="ch"><small>Capítulo ${ROM(i)}</small><b>${TALE_CH[i]}</b></div>${body}<div class="orn" aria-hidden="true">❦</div><div class="pn">${ROM(i)}</div></article>`;
 }
+function introNav(){
+  const o = document.getElementById('intro'); if (!o) return;
+  const pg = TALE[TI], last = TI === TALE.length - 1, can = pg.name ? !!tName.trim() : pg.god ? !!tGod : true, story = !pg.name && !pg.god && !pg.end;
+  o.querySelector('.nav').innerHTML = `${TI ? '<button data-in="prev" style="flex:1" aria-label="Página anterior">‹ Atrás</button>' : ''}<button data-in="next" class="gold" style="flex:2" ${can ? '' : 'disabled'}>${last ? 'Comenzar mi leyenda' : pg.name || pg.god ? 'Continuar ›' : 'Pasar la página ›'}</button>`;
+  o.querySelector('.top').innerHTML = `<span>Liber I · El Tártaro</span>${story ? '<button data-in="skip" class="ghost">Saltar historia</button>' : ''}`;
+}
+function showIntro(i = -1){
+  let o = document.getElementById('intro');
+  if (!o) {
+    tName = hero()?.name || ''; tGod = hero()?.god || '';
+    o = document.createElement('div'); o.id = 'intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'El libro de Impulso');
+    document.body.appendChild(o);
+    o.addEventListener('click', ev => {
+      if (ev.target.closest('.cover')) return openCover();
+      const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.tg) { tGod = d.tg; o.querySelectorAll('.gods button').forEach(x => { const on = x.dataset.tg === tGod; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return introNav(); }
+      if (d.in === 'next') { const pg = TALE[TI]; if (pg.name && !tName.trim()) return; if (pg.god && !tGod) return; return TI < TALE.length - 1 ? showIntro(TI + 1) : closeIntro(); }
+      if (d.in === 'prev') return showIntro(Math.max(0, TI - 1));
+      if (d.in === 'skip') return showIntro(TALE.findIndex(p => p.name)); });
+    o.addEventListener('input', ev => { if (ev.target.id === 'tname') { tName = ev.target.value.slice(0, 24); introNav(); } });
+    o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tname' && tName.trim()) showIntro(TI + 1); if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest?.('.cover')) { ev.preventDefault(); openCover(); } });
+    let sx = null;
+    o.addEventListener('touchstart', ev => { sx = ev.target.closest('input,.gods') ? null : ev.touches[0].clientX; }, {passive:true});
+    o.addEventListener('touchend', ev => { if (sx == null || TI < 0) return; const dx = ev.changedTouches[0].clientX - sx; sx = null;
+      if (dx < -60) o.querySelector('[data-in=next]:not([disabled])')?.click(); else if (dx > 60 && TI > 0) showIntro(TI - 1); }, {passive:true});
+  }
+  if (i < 0) {
+    TI = -1;
+    o.innerHTML = `<div class="tome"><div class="cover" role="button" tabindex="0" aria-label="Abrir el libro">
+      <svg width="120" height="110" viewBox="-60 -60 120 110" aria-hidden="true"><g fill="none" stroke="#c9a24a" stroke-width="2.5"><path d="M-8,-30 Q-50,-60 -58,-20 Q-40,-30 -30,-12 Q-46,-10 -48,8 Q-30,-2 -18,4"/><path d="M8,-30 Q50,-60 58,-20 Q40,-30 30,-12 Q46,-10 48,8 Q30,-2 18,4"/>
+      <path d="M-20,20 Q-24,-34 0,-38 Q24,-34 20,20 Q10,26 0,24 Q-10,26 -20,20Z" fill="#3a140a"/><path d="M-13,-8 L13,-8 L4,-5 L4,18 L-4,18 L-4,-5Z" fill="#0a0402"/><path d="M0,-38 Q-30,-62 -46,-36" stroke-width="4"/></g></svg>
+      <h1>IMPVLSO</h1><div class="sub">La leyenda del legionario</div><div class="sub" style="font-size:14px;margin-top:22px;color:#a8844a">Liber I · El Tártaro</div><div class="hint">Toca para abrir el libro</div></div></div>`;
+    setTimeout(() => o.querySelector('.cover')?.focus(), 50);
+    return;
+  }
+  const prev = TI; TI = i;
+  if (!o.querySelector('.stack')) o.innerHTML = `<div class="tome"><div class="top"></div><div class="stack"></div><div class="nav" role="group" aria-label="Páginas"></div></div>`;
+  const stack = o.querySelector('.stack'), old = stack.querySelector('.leaf:not(.turn)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stack.querySelectorAll('.turn').forEach(t => t.remove());
+  const ghost = el => { const c = el.cloneNode(true); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.style.cssText = 'aspect-ratio:1/1;background:#1a0e08'; f.replaceWith(d); }); c.removeAttribute('aria-live'); c.setAttribute('aria-hidden', 'true'); return c; };
+  if (old && !calm && prev >= 0 && i > prev) { const t = ghost(old); t.classList.add('turn'); stack.appendChild(t); setTimeout(() => t.remove(), 750); }
+  stack.insertAdjacentHTML('afterbegin', leafHTML(i)); old?.remove();
+  if (!calm && prev >= 0 && i < prev) { const t = ghost(stack.querySelector('.leaf')); t.classList.add('turn', 'back'); t.style.animationName = 'flipBack'; stack.appendChild(t); setTimeout(() => t.remove(), 750); }
+  introNav(); o.scrollTop = 0;
+  if (TALE[i].name) setTimeout(() => o.querySelector('#tname')?.focus(), 60);
+}
+function openCover(){ const c = document.querySelector('#intro .cover'); if (!c || c.classList.contains('open')) return; c.classList.add('open'); setTimeout(() => showIntro(0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650); }
 function closeIntro(){
   if (tName.trim() && tGod) put('hero', {kind:'hero', name:tName.trim(), god:tGod, since:dkey()});
   try { localStorage.setItem(LS + '-intro', '1'); } catch {}
   document.getElementById('intro')?.remove(); render(); scrollTo(0, 0);
 }
-document.addEventListener('click', ev => { if (ev.target.closest('[data-act=intro]')) showIntro(0); });
+document.addEventListener('click', ev => { if (ev.target.closest('[data-act=intro]')) showIntro(); });
 // la leyenda: un capítulo por cada jefe vencido
 function legendCard(){
   const w = wins(), h = hero();
   return `<div class="card legend"><h3>📜 La leyenda de ${esc(h?.name || 'tu héroe')}</h3>
   ${CHAPTERS.map(([t, x], i) => w.has(i) ? `<details><summary>Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ${t}</summary><p>${tale(x)}</p></details>` : `<div class="mute lk">Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ??? <small>(vence a ${esc(BOSSES[i].name)})</small></div>`).join('')}
-  <button data-act="intro" style="width:100%;margin-top:10px">Volver a leer el cuento</button></div>`;
+  <button data-act="intro" style="width:100%;margin-top:10px">Volver a leer el libro</button></div>`;
 }
 // el reto del día de tu dios
 const retoKey = () => 'r-' + dkey();
@@ -1388,7 +1500,7 @@ function startReto(){
 }
 
 render();
-if (!introSeen()) showIntro(0);
+if (!introSeen()) showIntro();
 }
 </script>
 </body>

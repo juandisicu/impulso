@@ -6,6 +6,7 @@
 <title>Ares</title>
 <style>html,body{margin:0;height:100%;background:#3a1410;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
 <script src="anim-kit.js"></script>
+<script src="grim.js"></script>
 </head>
 <body>
 <div class="stage" id="stage" aria-label="Ares en el campo de batalla">
@@ -43,7 +44,7 @@
   <path d="M-24,4 Q-26,-30 0,-32 Q26,-30 24,4 L16,4 L16,-8 L6,-8 L6,20 L-6,20 L-6,-8 L-16,-8 L-16,4Z" fill="url(#bronze)" stroke="#5a3a10" stroke-width="1.5"/>
   <path id="crest" d="" fill="#c91a14"/>
   <circle cx="-10" cy="-2" r="2.2" fill="#1a0a06"/><circle cx="10" cy="-2" r="2.2" fill="#1a0a06"/>
-  <path id="mouth" d="M-5,14 L5,14" stroke="#5a2a1a" stroke-width="2"/>
+  <path id="mouth" d="M-5,14.5 Q0,12.5 5,14.5" stroke="#5a2a1a" stroke-width="2"/>
  </g>
 </g>
 <g id="fx"></g>
@@ -65,7 +66,7 @@ K.update=(t,dt)=>{
   if(K.FIN){const T=K.T;
     // victoria: Ares clava la lanza en el suelo y te saluda con el escudo en alto
     sp=K.lerp(-8,0,K.ramp(T,0,.6));const k=K.ramp(T,.8,1.6);sh=k;
-    $('mouth').setAttribute('d',k>.5?'M-6,12 Q0,18 6,12':'M-5,14 L5,14');
+    $('mouth').setAttribute('d',k>.5?'M-6,12 Q0,18 6,12 Q0,14 -6,12Z':'M-5,14.5 Q0,12.5 5,14.5');
     if(T>.6&&!K.f){K.f=1;$('flash').setAttribute('opacity','.5');for(let i=0;i<12;i++){const el=mk('circle',{r:4},$('smoke'));K.part({el,x:252+(Math.random()-.5)*20,y:470,vx:(Math.random()-.5)*60,vy:-30-Math.random()*30,life:1.5,grow:10,r0:4,op:.7})}}
     if(T>1.6&&Math.random()<dt*10){const el=mk('circle',{r:2.5,fill:['#ffe07a','#ff5a3a'][Math.random()*2|0]},$('fx'));K.part({el,x:200+(Math.random()-.5)*300,y:60,vy:50+Math.random()*40,vx:(Math.random()-.5)*20,life:3})}
   }

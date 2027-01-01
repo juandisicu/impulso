@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Týr y Fenrir</title>
+<style>html,body{margin:0;height:100%;background:#0d0f16;overflow:hidden}.stage{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}svg{display:block;width:100%;height:100%}</style>
+<script src="anim-kit.js"></script>
+<script src="grim.js"></script>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Týr encadenando al lobo Fenrir">
+<svg viewBox="0 40 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07080e"/><stop offset=".7" stop-color="#1c1a26"/><stop offset="1" stop-color="#3a2420"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8a88a"/><stop offset="1" stop-color="#9a6a54"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd4dc"/><stop offset="1" stop-color="#5a5e6a"/></linearGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#15151c"/></linearGradient>
+ <radialGradient id="eye"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ffb020"/><stop offset="1" stop-color="#ff5000" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moon"><stop offset="0" stop-color="#e8e4d8"/><stop offset=".7" stop-color="#b8b0a0"/><stop offset="1" stop-color="#b8b0a0" stop-opacity="0"/></radialGradient>
+ <filter id="gl"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect y="0" width="400" height="600" fill="url(#sky)"/>
+<circle cx="320" cy="120" r="46" fill="url(#moon)" opacity=".55"/>
+<g id="clouds" fill="#14141c" opacity=".9"></g>
+<!-- isla de Lyngvi -->
+<path d="M-20,470 L40,420 L90,440 L150,400 L210,430 L280,390 L340,420 L420,400 L420,600 L-20,600Z" fill="#17161e"/>
+<path d="M-20,480 Q200,455 420,478 L420,600 L-20,600Z" fill="#0e0d12"/>
+<!-- la estaca y la cadena -->
+<rect x="176" y="452" width="12" height="34" fill="#4a3a2a"/>
+<path id="chain" d="" fill="none" stroke="url(#steel)" stroke-width="5" stroke-dasharray="9 4" stroke-linecap="round"/>
+<path id="gleip" d="" fill="none" stroke="#ffd680" stroke-width="3" opacity="0" filter="url(#gl)"/>
+<!-- Fenrir -->
+<g id="wolf" transform="translate(290,380)">
+ <path d="M-30,20 Q40,-70 150,-40 L160,110 L-10,110 Q-40,70 -30,20Z" fill="url(#fur)"/>
+ <path d="M60,60 L48,112 L66,112 L78,70Z M120,60 L112,112 L130,112 L138,66Z" fill="#111118"/>
+ <g id="head" transform="translate(-20,-20)">
+  <path d="M40,20 Q10,-40 -40,-36 L-70,-20 L-96,-6 L-92,8 L-60,14 L-70,30 L-40,38 Q10,50 40,40Z" fill="url(#fur)"/>
+  <path d="M-10,-44 L4,-80 L14,-38Z M16,-36 L36,-70 L40,-26Z" fill="#22222a"/>
+  <g id="jaw"><path d="M-92,8 L-60,14 L-70,30 L-40,38 Q-10,42 10,34 L-20,24 L-70,20Z" fill="#1a1a22"/>
+   <path d="M-84,12 L-80,20 L-76,12 M-70,14 L-66,22 L-62,15 M-56,16 L-52,23 L-48,17" stroke="#ddd6c8" stroke-width="2" fill="none"/></g>
+  <path d="M-92,6 L-88,0 L-84,6 M-78,4 L-74,-2 L-70,5 M-64,2 L-60,-4 L-56,3" stroke="#ddd6c8" stroke-width="2" fill="none"/>
+  <circle cx="-34" cy="-16" r="10" fill="url(#eye)" id="eyeg"/><circle cx="-34" cy="-16" r="3" fill="#fff6c0"/>
+  <path d="M-46,-24 L-22,-20" stroke="#0a0a0e" stroke-width="3"/>
+ </g>
+ <ellipse id="collar" cx="-6" cy="18" rx="10" ry="30" fill="none" stroke="url(#steel)" stroke-width="6"/>
+</g>
+<!-- Týr -->
+<g id="tyr" transform="translate(110,400)">
+ <path id="cape" d="" fill="#5a1a16"/>
+ <path d="M-14,40 L-22,86 L-6,86 L-2,44Z M14,40 L24,86 L8,86 L4,44Z" fill="#2a2420"/>
+ <path d="M-26,-40 Q0,-50 26,-40 L22,44 Q0,50 -22,44Z" fill="#3e3a36" stroke="#1a1816" stroke-width="2"/>
+ <path d="M-22,-10 L22,-10 M-22,10 L22,10" stroke="#5a544e" stroke-width="2"/>
+ <!-- brazo sin mano, vendado -->
+ <g id="stump" transform="translate(20,-34)"><path d="M0,0 Q18,14 26,34 L16,40 Q8,20 -4,10Z" fill="url(#skin)"/><path d="M16,30 L28,32 L24,42 L14,40Z" fill="#8a7a6a"/><path d="M18,34 L26,36" stroke="#6a1a14" stroke-width="2"/></g>
+ <!-- brazo con la cadena/espada -->
+ <g id="arm" transform="translate(-22,-34)">
+  <path d="M0,0 Q-18,20 -14,44 L-4,44 Q-6,22 8,8Z" fill="url(#skin)"/><circle cx="-9" cy="46" r="7" fill="url(#skin)"/>
+  <g id="sword" transform="translate(-9,46)"><rect x="-2" y="-8" width="4" height="14" fill="#3a2a1a"/><rect x="-10" y="-10" width="20" height="4" fill="#8a8e9a"/><path d="M-3,-10 L3,-10 L2,-78 L0,-86 L-2,-78Z" fill="url(#steel)"/></g>
+ </g>
+ <g transform="translate(0,-60)">
+  <ellipse rx="15" ry="18" fill="url(#skin)"/>
+  <path d="M-16,2 Q-18,34 0,40 Q18,34 16,2 Q10,12 0,11 Q-10,12 -16,2Z" fill="#4a3424"/>
+  <path d="M-17,-4 Q-18,-24 0,-26 Q18,-24 17,-4 L14,-2 Q12,-14 0,-14 Q-12,-14 -14,-2Z" fill="url(#steel)"/>
+  <rect x="-2" y="-14" width="4" height="18" fill="#8a8e9a"/>
+  <path d="M-10,-2 L-4,-1 M4,-1 L10,-2" stroke="#111" stroke-width="2.4"/>
+  <circle cx="-6" cy="2" r="1.6" fill="#9ac0ff"/><circle cx="6" cy="2" r="1.6" fill="#9ac0ff"/>
+  <path d="M-5,16 L5,16" stroke="#2a1a10" stroke-width="2"/>
+  <path d="M-12,6 L-8,14" stroke="#7a3a30" stroke-width="1.4"/>
+ </g>
+</g>
+<g id="fx"></g>
+<rect id="flash" width="400" height="600" fill="#ffd680" opacity="0" pointer-events="none"/>
+</svg>
+</div>
+<script>
+const {$,mk}=K;
+const CL=[];for(let i=0;i<5;i++)CL.push(mk('ellipse',{cx:i*100,cy:80+(i%3)*26,rx:100,ry:20},$('clouds')));
+let tug=0,bite=0;
+function spark(x,y,n,c){for(let i=0;i<n;i++){const el=mk('circle',{r:1.8+Math.random()*1.5,fill:c||'#ffcf70'},$('fx'));K.part({el,x,y,vx:(Math.random()-.5)*160,vy:-40-Math.random()*120,g:260,life:.6+Math.random()*.4})}}
+K.onTap=()=>{tug=1;bite=1};
+K.onHit=()=>{tug=Math.max(tug,.8);if(Math.random()<.5)bite=1;spark(200,440,6)};
+K.focusY=360;let nxt=2;
+K.update=(t,dt)=>{
+  CL.forEach((c,i)=>c.setAttribute('cx',(((t*(6+i*2)+i*100)%600)-100).toFixed(1)));
+  if(!K.FIN&&!K.FIGHT){nxt-=dt;if(nxt<=0){tug=1;if(Math.random()<.6)bite=1;nxt=2.2+Math.random()*1.8}}
+  tug=Math.max(0,tug-dt*1.6);bite=Math.max(0,bite-dt*2);
+  const s=Math.sin(Math.min(1,tug)*Math.PI), bs=Math.sin(Math.min(1,bite)*Math.PI);
+  // tensión: en la pelea crece con el progreso (menos vida del reto = lobo más atado)
+  let prog=K.FIGHT?1-K.HP:.2, wx=290+s*14-prog*18, wy=380, hr=-s*6+bs*4, jaw=bs*18, tx=110-s*6, lean=s*8;
+  if(K.FIGHT&&K.hurt>0)wx+=Math.sin(K.t*50)*K.hurt*8;
+  let g=0,gy=0;
+  if(K.FIN){const T=K.T;
+    // victoria: Gleipnir brilla y envuelve al lobo, Fenrir se echa y Týr alza la espada
+    g=K.ramp(T,.2,1.6);prog=1;wy=380+K.ramp(T,1.2,2.4)*34;hr=K.ramp(T,1.2,2.4)*14;jaw=T<1.2?Math.abs(Math.sin(T*9))*14:0;lean=0;
+    if(T>.4&&T<2&&Math.random()<dt*18)spark(150+Math.random()*200,380+Math.random()*60,2,'#ffe4a0');
+    if(T>1.6&&!K.b){K.b=1;$('flash').setAttribute('opacity','.5');spark(110,300,20,'#ffe4a0')}}
+  $('wolf').setAttribute('transform',`translate(${wx.toFixed(1)},${wy.toFixed(1)})`);
+  $('head').setAttribute('transform',`translate(-20,-20) rotate(${hr.toFixed(1)})`);
+  $('jaw').setAttribute('transform',`rotate(${(-jaw).toFixed(1)} -40 30)`);
+  $('eyeg').setAttribute('r',(9+bs*5+(K.FIN?-K.ramp(K.T,1.2,2.4)*6:0)).toFixed(1));
+  // cadena: de la estaca al collar; más vueltas según el progreso
+  const cx=wx-6, cy=wy+18, sx=182, sy=456, sag=(1-s)*26*(1-prog*.7);
+  let d=`M${sx},${sy} Q${((sx+cx)/2).toFixed(1)},${(Math.max(sy,cy)+sag).toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`;
+  const wraps=Math.round(prog*4);for(let i=0;i<wraps;i++){const yy=cy-24+i*14;d+=` M${(cx-12).toFixed(1)},${yy.toFixed(1)} q12,8 24,0`}
+  $('chain').setAttribute('d',d);
+  if(K.FIN){let gd='';for(let i=0;i<6;i++){const x0=wx-20+i*30,y0=wy-40;gd+=`M${x0.toFixed(0)},${y0.toFixed(0)} q14,60 0,130 `}
+    $('gleip').setAttribute('d',gd);$('gleip').setAttribute('opacity',(g*.9+Math.sin(K.t*8)*.1*g).toFixed(2));$('gleip').setAttribute('stroke-dasharray',`${(g*150).toFixed(0)} 400`)}
+  // Týr: tira de la cadena; al final alza la espada
+  let armR=-10-s*26+Math.sin(t*1.4)*3;
+  if(K.FIN)armR=-10-K.ramp(K.T,1.4,2.2)*150;
+  $('arm').setAttribute('transform',`translate(-22,-34) rotate(${armR.toFixed(1)})`);
+  $('tyr').setAttribute('transform',`translate(${tx.toFixed(1)},${(400+Math.sin(t*1.6)*2).toFixed(1)}) rotate(${(-lean).toFixed(1)})`);
+  const c=Math.sin(t*2.4)*5;$('cape').setAttribute('d',`M-24,-40 Q-50,20 ${(-58+c).toFixed(1)},82 L${(34+c).toFixed(1)},82 Q30,20 24,-40Z`);
+  $('flash').setAttribute('opacity',Math.max(0,+$('flash').getAttribute('opacity')-dt*1.5).toFixed(2));
+};
+</script>
+</body>
+</html>

@@ -236,6 +236,9 @@ const EX = {
   press:{n:'Press de hombros', one:'press', unit:'reps', cam:true},
   laterales:{n:'Elevaciones laterales', one:'elevación', unit:'reps', cam:true},
   pica:{n:'Flexiones en pica', one:'flexión en pica', unit:'reps', cam:true},
+  diamante:{n:'Flexiones diamante', one:'flexión diamante', unit:'reps', cam:true},
+  abiertas:{n:'Flexiones abiertas', one:'flexión abierta', unit:'reps', cam:true},
+  arqueras:{n:'Flexiones arqueras', one:'flexión arquera', unit:'reps', cam:true},
   oblicuos:{n:'Crunches laterales', one:'crunch lateral', unit:'reps', cam:true}
 };
 const MINIS = [
@@ -339,6 +342,20 @@ const NORSE = [
    win:'Domaste a Sleipnir. Odín te deja cabalgar por los nueve mundos.', lose:'Sleipnir galopó más rápido que tú y te tumbó. Vuelve a intentarlo.',
    taunt:['¡Galopa!','El minuto corre','Más rápido que el viento','Ocho patas, ningún descanso']}
 ];
+NORSE.push(
+  {mode:'tyr', anim:'tyr-anim.html', name:'La Cadena de Fenrir', short:'Cadena de Fenrir', kind:'Pecho y brazos', img:'img/tyr-dibujo.jpg', c:'#b0483a', pos:'center', rest:40, word:'Cadena',
+   names:['Leyding, la primera cadena','Dromi, la segunda cadena','Gleipnir, la cadena mágica','La mano de Týr'],
+   groups:[
+     {ex:[['flexiones',10,'Tensa la cadena'],['diamante',5,'Forja el eslabón'],['abiertas',8,'Abraza al lobo']]},
+     {ex:[['flexiones',10,'Tira con fuerza'],['diamante',6,'Eslabón de hierro'],['abiertas',10,'Sujeta al lobo'],['pica',6,'Sobre su lomo']]},
+     {ex:[['diamante',8,'Hilo de Gleipnir'],['arqueras',6,'Un brazo, luego el otro'],['abiertas',10,'Que no se suelte'],['pica',8,'Aprieta el nudo']]},
+     {ex:[['flexiones',12,'La última vuelta'],['diamante',10,'Aguanta el mordisco'],['arqueras',8,'Como Týr'],['plancha',45,'No saques la mano']]}],
+   desc:'Prueba de pecho, tríceps y brazos de Týr, el dios de la guerra que sacrificó su mano para encadenar al lobo Fenrir. Son 4 cadenas, cada una más dura: flexiones normales, diamante (manos juntas), abiertas (manos separadas), arqueras (hacia un lado y luego al otro), en pica y al final plancha. 40 segundos entre cadenas. Sin pesas. Para todas las flexiones pon el teléfono en el piso frente a tu cabeza; para la pica y la plancha, de lado.',
+   btn:'Encadenar al lobo',
+   start:'Soy Týr. Los dioses no pudieron atar a Fenrir. Yo puse mi mano en su boca. ¿Tus brazos aguantan lo que aguantó la mía?',
+   mid:'Dos cadenas rotas por el lobo. Ahora viene Gleipnir: no puede romperla nadie… si tus brazos no ceden.', low:'¡La última vuelta! Fenrir muerde. No saques la mano.',
+   win:'Fenrir está atado. Te costó los brazos, pero no la mano. Týr te llama hermano.', lose:'El lobo rompió la cadena. Vuelve cuando tus brazos sean de hierro.',
+   taunt:['¡Aprieta el pecho!','El lobo tira, tú más','Codos firmes','Siente el tríceps arder']});
 const EXTRA = [MORFEO,
   {mode:'curl21', name:'Los 21 de bíceps', short:'Los 21', kind:'Reto de brazos', img:'img/ares.jpg', c:'#d6336c', pos:'center 45%', rest:45, word:'Serie',
    names:['Serie 1','Serie 2','Serie 3','Serie 4'],
@@ -891,6 +908,9 @@ const startMini = id => { const m = MINIS.find(x => x.id === id), t = miniTarget
 const bossNow = () => F.who;
 const tgt = () => F.steps[F.round].t;
 const exNow = () => F.steps[F.round].ex;
+// las variantes de flexión (diamante, abiertas, arqueras) se cuentan con la cámara igual que una flexión normal
+const PUSHV = {diamante:1, abiertas:1, arqueras:1};
+const camK = () => PUSHV[exNow()] ? 'flexiones' : exNow();
 function say(t){ F.said = t; const e = $('#fsay'); if (e) e.textContent = '“' + t + '”'; }
 function hit(n){
   const b = bossNow(), H = F.H;
@@ -1046,6 +1066,12 @@ const GUIDE = {
     steps:['Ponte de lado a la cámara, que se vea de la cabeza a los pies.','Quédate de pie y quieto un segundo hasta que diga "¡Listo!".','Baja llevando la cadera atrás hasta que el muslo quede paralelo al suelo.','Sube hasta quedar de pie: ahí cuenta 1.']},
   flexiones:{view:'De frente', dist:'1 metro', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, frente a tu cabeza y mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
     steps:['Ponte en posición de flexión mirando al teléfono, que se vean tu cabeza, tus hombros y tus manos.','Empieza arriba con los brazos estirados y quédate quieto un segundo hasta que diga "¡Listo!".','Dobla los codos y baja el pecho hacia el piso.','Empuja hasta estirar los brazos: ahí cuenta 1.']},
+  diamante:{view:'De frente', dist:'1 metro', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, frente a tu cabeza y mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
+    steps:['Igual que una flexión, de frente al teléfono.','Junta las manos bajo el pecho: los pulgares y los índices se tocan formando un diamante.','Baja con los codos pegados al cuerpo, rozando las manos con el pecho.','Empuja hasta estirar los brazos: ahí cuenta 1. Trabaja sobre todo el tríceps.']},
+  abiertas:{view:'De frente', dist:'1 metro', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, frente a tu cabeza y mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
+    steps:['Igual que una flexión, de frente al teléfono.','Abre las manos bastante más que los hombros, con los dedos un poco hacia afuera.','Baja el pecho entre las manos sin dejar caer la cadera.','Empuja hasta estirar los brazos: ahí cuenta 1. Trabaja sobre todo el pecho.']},
+  arqueras:{view:'De frente', dist:'1 metro', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, frente a tu cabeza y mirando hacia ti.', poses:['fx1','fx2'], caps:['Arriba','Abajo'],
+    steps:['De frente al teléfono, con las manos muy abiertas.','Baja hacia una mano doblando ese codo; el otro brazo queda casi estirado, como un arquero.','Sube y la siguiente hazla hacia el otro lado.','Cada bajada cuenta 1. Si es muy difícil, apoya las rodillas.']},
   burpees:{view:'De lado', dist:'2.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['sq1','fx1','bp3'], caps:['De pie','Al suelo','Salta'],
     steps:['Ponte de lado, que se vea todo tu cuerpo, también con los brazos arriba.','Empieza de pie.','Baja al suelo en posición de plancha.','Levántate y salta con los brazos arriba: cuenta al terminar el salto.']},
   plancha:{view:'De lado', dist:'1.5 metros', phone:'Pon el teléfono en el piso, parado (vertical) y apoyado contra algo, de lado a ti.', poses:['pl1'], caps:['Cuerpo recto'],
@@ -1162,13 +1188,13 @@ function camStop(){ cancelAnimationFrame(C.raf); C.on = false; C.loading = false
 function loop(){
   if (!C.on || !F) return camStop();
   C.raf = requestAnimationFrame(loop);
-  const v = $('#vid'), cv = $('#cv'), P = POSE[exNow()]; if (!v || !cv || !P || v.readyState < 2) return;
+  const v = $('#vid'), cv = $('#cv'), P = POSE[camK()]; if (!v || !cv || !P || v.readyState < 2) return;
   const t = performance.now(); if (t - C.last < 33) return; C.last = t;
   let res; try { res = C.lm.detectForVideo(v, t); } catch { return; }
   if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
   const g = cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
   const raw0 = res.landmarks?.[0], msg = $('#cmsg');
-  if (!raw0) { C.sm = null; msg.textContent = 'No te veo. Aléjate un poco.'; return; }
+  if (!raw0) { C.sm = null; msg.textContent = 'No te veo. Aléjate un poco.'; C.armT = 0; if (C.cdEnd && !C.armed) { C.cdEnd = 0; C.cdN = -1; showCd(''); } return; }
   // suaviza los puntos para que el muñequito no tiemble
   C.sm = raw0.map((p, i) => { const q = C.sm?.[i]; return q ? {x:q.x*0.45 + p.x*0.55, y:q.y*0.45 + p.y*0.55, visibility:p.visibility} : {...p}; });
   const L = C.sm;
@@ -1185,10 +1211,10 @@ function loop(){
   const torsoVis = Math.max(vis(11), vis(12)) + Math.max(vis(23), vis(24));
   const tiltRaw = Math.atan2(Math.abs(sh.x - hp_.x), Math.abs(sh.y - hp_.y)) * 180 / Math.PI;
   C.tilt = C.tilt == null ? tiltRaw : C.tilt * 0.5 + tiltRaw * 0.5;
-  const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : exNow() === 'flexiones' ? (Math.max(vis(11), vis(12)) + Math.max(vis(15), vis(16))) / 2 : side.vis / 3;
-  if (need < (P.mode === 'tilt' || P.mode === 'climb' || /flexiones|plancha/.test(exNow()) ? 0.35 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(exNow()) ? 'tu brazo completo' : /press|laterales/.test(exNow()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; return; }
+  const need = P.mode === 'tilt' || P.mode === 'climb' ? torsoVis / 2 : camK() === 'flexiones' ? (Math.max(vis(11), vis(12)) + Math.max(vis(15), vis(16))) / 2 : side.vis / 3;
+  if (need < (P.mode === 'tilt' || P.mode === 'climb' || /flexiones|plancha/.test(camK()) ? 0.35 : 0.5)) { msg.textContent = 'Acomoda el teléfono para que se vea ' + (/flexiones|curl|pica/.test(camK()) ? 'tu brazo completo' : /press|laterales/.test(camK()) ? 'de la cintura para arriba, de frente' : 'todo tu cuerpo'); C.armT = 0; if (C.cdEnd && !C.armed) { C.cdEnd = 0; C.cdN = -1; showCd(''); } return; }
   // flexiones: usa el brazo que más se dobla de los que se ven (más fácil de detectar)
-  const raw = exNow() === 'flexiones' ? Math.min(...P.joints.filter(j => j.reduce((a2, i) => a2 + vis(i), 0) / 3 > 0.55).map(j => ang(...j.map(px))).concat(ang(...side.j.map(px)))) : ang(...side.j.map(px));
+  const raw = camK() === 'flexiones' ? Math.min(...P.joints.filter(j => j.reduce((a2, i) => a2 + vis(i), 0) / 3 > 0.55).map(j => ang(...j.map(px))).concat(ang(...side.j.map(px)))) : ang(...side.j.map(px));
   C.ema = C.ema == null ? raw : C.ema * 0.5 + raw * 0.5;
   const a = C.ema, now = performance.now();
   const shW = Math.abs(L[11].x - L[12].x) * W || 1, ankD = Math.abs(L[27].x - L[28].x) * W;
@@ -1201,7 +1227,7 @@ function loop(){
   const hipUp = hp_.y < sh.y - 0.3 * T;
   // flexiones de frente (teléfono en el piso frente a la cabeza): distancia vertical hombros→manos, medida en anchos de hombro
   const pushRaw = ((L[15].y + L[16].y) / 2 - (L[11].y + L[12].y) / 2) * H / shW;
-  const pushR = exNow() === 'flexiones' ? (C.pr = C.pr == null ? pushRaw : C.pr * 0.5 + pushRaw * 0.5) : 0;
+  const pushR = camK() === 'flexiones' ? (C.pr = C.pr == null ? pushRaw : C.pr * 0.5 + pushRaw * 0.5) : 0;
   // crunch lateral: qué tan abajo está cada rodilla respecto a la cadera (en largos de torso; de pie ≈ 1)
   const kneeLift = k => (L[k].y - L[k === 25 ? 23 : 24].y) * H / T;
   const hipA = l => l ? ang(px(11), px(23), px(25)) : ang(px(12), px(24), px(26));
@@ -1220,11 +1246,16 @@ function loop(){
     press:[C.tilt < 30 && armPos === 'low', 'Ponte de frente con las manos a la altura de los hombros'],
     laterales:[C.tilt < 30 && armPos === 'low', 'Ponte de frente con los brazos abajo, pegados al cuerpo'],
     pica:[hipUp && a > 150, 'Ponte en V invertida: manos en el suelo, cadera arriba, de lado a la cámara']
-  }[exNow()];
+  }[camK()];
   if (!C.armed) {
-    if (exNow() === 'flexiones') C.r0 = pushR > 0.5 ? Math.max(pushR, (C.r0 || 0) * 0.97) : 0;
+    if (camK() === 'flexiones') C.r0 = pushR > 0.5 ? Math.max(pushR, (C.r0 || 0) * 0.97) : 0;
+    if (C.cdEnd && !START[0]) {
+      // si sale de la posición durante la cuenta, se cancela y espera otra vez
+      C.lostT = C.lostT || now;
+      if (now - C.lostT > 500) { C.cdEnd = 0; C.cdN = -1; C.armT = 0; C.lostT = 0; showCd(''); C.msg = 'Vuelve a la posición: ' + START[1]; msg.textContent = C.msg; return; }
+    } else C.lostT = 0;
     if (C.cdEnd) {
-      // cuenta regresiva 3, 2, 1, ¡ya!
+      // cuenta regresiva 3, 2, 1, ¡ya! (solo mientras sigue en posición)
       const left = C.cdEnd - now, n = left > 0 ? Math.ceil(left / 1000) : 0;
       if (n !== C.cdN) { C.cdN = n; showCd(n ? String(n) : '¡Ya!'); speak(n ? ['', 'uno', 'dos', 'tres'][n] : '¡ya!'); try { navigator.vibrate?.(n ? 40 : 150); } catch {} }
       if (left <= 0) {
@@ -1232,11 +1263,11 @@ function loop(){
         if (F.who.clock && !F.stepEnd) { F.stepEnd = Date.now() + F.steps[F.round].limit * 1000; render(); }
       } else C.msg = 'Prepárate…';
     }
-    else if (START[0]) { C.armT = C.armT || now; if (((F.who.emom && F.stepEnd) || (F.who.timed && F.round > 0)) && now - C.armT > 250) { C.armed = true; C.phase = 'up'; C.msg = '¡Sigue!'; } else if (now - C.armT > 600) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = 'Quieto…'; }
+    else if (START[0]) { C.armT = C.armT || now; if (((F.who.emom && F.stepEnd) || (F.who.timed && F.round > 0)) && now - C.armT > 250) { C.armed = true; C.phase = 'up'; C.msg = '¡Sigue!'; } else if (now - C.armT > 1500) { C.cdEnd = now + 3000; C.cdN = -1; } else C.msg = '¡Te veo! Quédate así…'; }
     else { C.armT = 0; C.msg = START[1]; }
     msg.textContent = C.msg; return;
   }
-  if (exNow() === 'flexiones') {
+  if (camK() === 'flexiones') {
     // arriba: hombros lejos de las manos (como al empezar). abajo: los hombros bajan hacia las manos.
     if (C.phase === 'up') C.r0 = Math.max(pushR, (C.r0 || pushR) * 0.9995);
     const rel = pushR / (C.r0 || 1);
@@ -1315,9 +1346,9 @@ function loop(){
     paintFight();
   } else {
     // sentadillas solo cuentan con el torso más o menos derecho; flexiones solo acostado
-    const posOk = exNow() === 'sentadilla' ? C.tilt < 55 : exNow() === 'pica' ? hipUp : C.tilt > 40;
-    if (!posOk) { C.phase = 'up'; C.msg = exNow() === 'sentadilla' ? 'Mantén el pecho arriba' : exNow() === 'pica' ? 'Sube la cadera, en V invertida' : 'Ponte en posición de flexión'; msg.textContent = C.msg; return; }
-    if (C.phase === 'up' && a < P.high - (exNow() === 'flexiones' ? 8 : 15)) { C.phase = 'down'; C.min = a; }
+    const posOk = camK() === 'sentadilla' ? C.tilt < 55 : camK() === 'pica' ? hipUp : C.tilt > 40;
+    if (!posOk) { C.phase = 'up'; C.msg = camK() === 'sentadilla' ? 'Mantén el pecho arriba' : camK() === 'pica' ? 'Sube la cadera, en V invertida' : 'Ponte en posición de flexión'; msg.textContent = C.msg; return; }
+    if (C.phase === 'up' && a < P.high - (camK() === 'flexiones' ? 8 : 15)) { C.phase = 'down'; C.min = a; }
     if (C.phase === 'down') {
       C.min = Math.min(C.min, a);
       if (C.min <= P.low) C.msg = '¡Bien! Ahora sube';

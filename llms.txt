@@ -1,0 +1,15 @@
+# Impulso
+
+> Juego gratis de ejercicio en casa, sin pesas. Vence a Medusa, Cerbero y Tifón con sentadillas, flexiones y burpees que cuenta la cámara de tu celular.
+
+Impulso es una app web en español para mayores de 16 años. El jugador es un legionario romano del año 79 d.C. al que Kratos, el dios griego de la fuerza, convoca para vencer a los monstruos de la mitología.
+
+- Jefes: Ícaro, Medusa, Minotauro, Cerbero, Hidra, Cronos y Tifón. Cada uno es una rutina que se hace 3 veces seguidas.
+- Ejercicios: sentadillas, flexiones, burpees, plancha, escaladores, jumping jacks y crunches laterales.
+- La cámara del celular cuenta las repeticiones. El video no se graba ni sale del teléfono.
+- Para abrir la siguiente mazmorra hay que caminar o correr 5 km al día durante 7 días.
+- También hay minijuegos, pruebas de los dioses griegos y desafíos nórdicos.
+
+## Enlace
+
+- [Abrir Impulso](https://impulso-six-inky.vercel.app/)

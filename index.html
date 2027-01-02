@@ -5,20 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14110f">
-<title>Impulso</title>
+<title>Impulso: juego de ejercicio en casa contra monstruos mitológicos</title>
+<meta name="description" content="Juego gratis de ejercicio en casa, sin pesas. Vence a Medusa, Cerbero y Tifón con sentadillas, flexiones y burpees que cuenta la cámara de tu celular.">
+<link rel="canonical" href="https://impulso-six-inky.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Impulso">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Impulso: entrena y acaba con los monstruos">
+<meta property="og:description" content="Juego gratis de ejercicio en casa, sin pesas. Vence a Medusa, Cerbero y Tifón con sentadillas, flexiones y burpees que cuenta la cámara de tu celular.">
+<meta property="og:url" content="https://impulso-six-inky.vercel.app/">
+<meta property="og:image" content="https://impulso-six-inky.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El libro de Impulso, cerrado, a la luz de una vela">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Impulso","url":"https://impulso-six-inky.vercel.app/","description":"Juego gratis de ejercicio en casa, sin pesas. Vence a Medusa, Cerbero y Tifón con sentadillas, flexiones y burpees que cuenta la cámara de tu celular.","applicationCategory":"HealthApplication","operatingSystem":"iOS, Android","browserRequirements":"Necesita cámara","inLanguage":"es","image":"https://impulso-six-inky.vercel.app/og.jpg","typicalAgeRange":"16-","offers":{"@type":"Offer","price":"0","priceCurrency":"COP"}}</script>
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Impulso">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="Impulso es un juego de ejercicio para el celular donde peleas contra jefes de la mitología griega, como Ícaro, Medusa, Cerbero y Tifón. Cada jefe es una rutina sin pesas de sentadillas, flexiones, burpees y plancha, cada vez más dura. La cámara cuenta las repeticiones y el tiempo de plancha y el jefe te provoca con mensajes mientras le bajas la vida. Los kilómetros que caminas o corres, medidos con el GPS o anotados, abren mazmorras: 5 km al día durante una semana. También hay minijuegos de un solo ejercicio, como escaladores o jumping jacks, donde ganas al completar 4 series, y pruebas especiales como el Test de Zeus y la Marea de Poseidón. Parecido a un juego de rol de fitness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14110f;--card:#211c18;--ink:#f6efe6;--mute:#b3a797;--line:#3a322b;--gold:#e8b33a;--red:#e5482d;--ok:#4fd18b}
+:root{color-scheme:dark;--bg:#14110f;--card:#211c18;--ink:#f6efe6;--mute:#b3a797;--line:#3a322b;--gold:#e8b33a;--red:#cf3a20;--ok:#4fd18b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.05;font-weight:900}
-h1{font-size:clamp(32px,9vw,46px)}h2{font-size:22px;margin:22px 0 10px}h3{font-size:18px}
+h1{font-size:clamp(32px,9vw,46px)}h2{font-size:22px;margin:22px 0 10px}h3,h2.h3{font-size:18px}h2.h3{margin:0}h2.big{font-size:clamp(32px,9vw,46px);margin:6px 0 0}
 header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px;border-bottom:1px solid var(--line)}
 header p{margin:4px 0 0;color:var(--mute);font-weight:600}
 main{max-width:720px;margin:0 auto;padding:0 16px}
@@ -30,7 +44,7 @@ button{font:inherit;font-weight:800;min-height:48px;padding:0 18px;border-radius
 button.main{background:var(--red);border-color:var(--red);color:#fff}
 button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
 .legend{background:linear-gradient(180deg,#f6ead0,#ecdcb8);color:#3a2616;border-color:#c9b48a;font-family:Georgia,'Times New Roman',serif}
-.legend h3{color:#3a2616}.legend .mute{color:#7a6246}
+.legend h3,.legend h2{color:#3a2616}.legend .mute{color:#7a6246}
 .legend details{border-top:1px solid #c9b48a;padding:8px 0}.legend summary{cursor:pointer;font-weight:700}
 .legend .lk{border-top:1px solid #c9b48a;padding:8px 0}
 .legend p{line-height:1.55}
@@ -143,7 +157,7 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 60% 25%,#6a2c1a,#34110a 60%,#180705);box-shadow:inset 14px 0 18px -4px #000b,inset 0 0 0 10px #2a0e08,inset 0 0 0 12px #c9a24a,inset 0 0 0 16px #2a0e08,inset 0 0 0 17px #8a6a2a}
 #intro .lid .stud{position:absolute;width:44px;height:44px;background:radial-gradient(circle at 50% 50%,#f4dc96 0 4px,#6a4410 5px 7px,#0000 8px),linear-gradient(135deg,#e9c77a,#8a5e1e);clip-path:polygon(0 0,100% 0,72% 28%,28% 72%,0 100%)}
 #intro .stud.a{left:0;top:0}#intro .stud.b{right:0;top:0;transform:rotate(90deg)}#intro .stud.c{left:0;bottom:0;transform:rotate(-90deg)}#intro .stud.d{right:0;bottom:0;transform:rotate(180deg)}
-#intro .lid h1{font-size:clamp(34px,10.5vw,46px);letter-spacing:.18em;margin:10px 0 2px .18em;text-shadow:0 2px 0 #000,0 -1px 0 #fff3;font-weight:700}
+#intro .lid .tt{line-height:1.05;font-size:clamp(34px,10.5vw,46px);letter-spacing:.18em;margin:10px 0 2px .18em;text-shadow:0 2px 0 #000,0 -1px 0 #fff3;font-weight:700}
 #intro .lid .sub{font-style:italic;font-size:18px;color:#e0bd74}
 #intro .clasp{position:absolute;right:-14px;top:50%;width:74px;height:46px;margin-top:-23px;border-radius:8px 4px 4px 8px;transform-origin:100% 50%;transform:translateZ(17px);background:radial-gradient(circle at 24px 50%,#1a0a04 0 5px,#f4dc96 6px 8px,#0000 9px),linear-gradient(#f0d08a,#a8742a 45%,#6a4410);box-shadow:0 3px 6px #000a,inset 0 0 0 2px #5a3a10}
 #intro .room .burst{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(70% 50% at 50% 45%,#ffe2a0cc,#ff9a3a44 45%,#0000 75%)}
@@ -167,7 +181,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hero img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d 100%)}
 .hero .txt{position:absolute;left:16px;right:16px;bottom:14px;pointer-events:none}
-.hero .lvl{display:inline-block;background:var(--bc);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:99px}
+.hero .lvl{display:inline-block;background:#14110f;border:2px solid var(--bc);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:99px}
 .say{background:#f6efe6;color:#1b1206;border-radius:16px;padding:12px 14px;font-weight:600;position:relative;margin:12px 0}
 .say::before{content:"";position:absolute;top:-8px;left:28px;border:8px solid transparent;border-top:0;border-bottom-color:#f6efe6}
 .plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -217,6 +231,9 @@ nav svg{width:24px;height:24px}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// oscurece un color hasta que el texto blanco se lea bien encima (4.5:1)
+const btnC = hex => { let c = [1,3,5].map(i => parseInt(hex.slice(i, i + 2), 16)); const lum = c => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126,.7152,.0722][i], 0);
+  while (1.05 / (lum(c) + .05) < 4.6) c = c.map(v => Math.floor(v * .96)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
 const pad = n => String(n).padStart(2,'0');
 const dkey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fromKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
@@ -662,8 +679,9 @@ async function walkStart(){
   }, {enableHighAccuracy:true, maximumAge:0});
 }
 // archivos GPX / TCX (Strava, Garmin, etc.): se leen en el teléfono y se suman al día de la actividad
+const claro = t => Object.assign(new Error(t), {claro:t});   // error con texto pensado para la persona
 function parseTrack(txt){
-  const x = new DOMParser().parseFromString(txt, 'application/xml'); if (x.querySelector('parsererror')) throw new Error('El archivo no se pudo leer.');
+  const x = new DOMParser().parseFromString(txt, 'application/xml'); if (x.querySelector('parsererror')) throw claro('no se pudo leer. Descárgalo otra vez e inténtalo de nuevo');
   const q = (el, n) => el.getElementsByTagNameNS('*', n);
   let m = 0, start = null;
   const tpts = [...q(x, 'trkpt')];
@@ -672,11 +690,11 @@ function parseTrack(txt){
     start = q(tpts[0], 'time')[0]?.textContent || q(x, 'time')[0]?.textContent;
   } else {
     const laps = [...q(x, 'Lap')];
-    if (!laps.length) throw new Error('No encontré un recorrido en el archivo. Usa un GPX o TCX.');
+    if (!laps.length) throw claro('no tiene un recorrido. Sube un archivo GPX o TCX');
     laps.forEach(l => { const d = [...l.children].find(c => c.localName === 'DistanceMeters'); m += +(d?.textContent) || 0; });
     start = laps[0].getAttribute('StartTime') || q(x, 'Id')[0]?.textContent;
   }
-  if (!(m > 0)) throw new Error('El archivo no tiene distancia.');
+  if (!(m > 0)) throw claro('no tiene distancia');
   const d = start ? new Date(start) : new Date();
   return {km:Math.round(m / 10) / 100, date:dkey(isNaN(d) ? new Date() : d), id:(start || '') + '|' + Math.round(m)};
 }
@@ -685,12 +703,12 @@ document.addEventListener('change', async ev => {
   const msgs = [];
   for (const f of ev.target.files) {
     try {
-      if (f.size > 30e6) throw new Error('es muy grande');
+      if (f.size > 30e6) throw claro('es muy grande (máximo 30 MB)');
       const t = parseTrack(await f.text()), doc = docs.get('d-' + t.date) || {}, files = doc.files || [];
       if (files.includes(t.id)) { msgs.push(`${f.name}: ya lo habías subido`); continue; }
       put('d-' + t.date, {...doc, kind:'day', date:t.date, km:Math.round(((+doc.km || 0) + t.km) * 100) / 100, files:[...files, t.id]});
       msgs.push(`+${fkm(t.km)} km el ${t.date === dkey() ? 'día de hoy' : fmtDay(t.date)}`);
-    } catch (e) { msgs.push(`${f.name}: ${e.message}`); }
+    } catch (e) { msgs.push(`${f.name}: ${e?.claro || 'no se pudo leer. Inténtalo de nuevo'}`); }
   }
   ev.target.value = ''; toast(msgs.join(' · ')); render();
 });
@@ -776,7 +794,7 @@ function vJefes(){
   const locked = !PREVIEW && !beaten && beatenPrev(i) && !xpOk(i), run = weekRun(i);
   return `
   <div class="hero" style="--bc:${b.c}">${b.anim && !locked ? `<iframe src="${b.anim}" title="${esc(b.name)} animado" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="${esc(b.name)}" style="${locked?'filter:grayscale(1) brightness(.5)':''}">`}<div class="shade" style="pointer-events:none"></div>
-    <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h1 style="margin-top:6px">${esc(b.name)}</h1><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${wkKm()} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
+    <div class="txt"><span class="lvl">Mazmorra ${i+1} · ${esc(b.dungeon)}${beaten?' · Vencido':''}</span><h2 class="big">${esc(b.name)}</h2><span class="mute" style="color:#ddd">${hp(b)} de vida${i ? ` · entrada: ${WEEK_DAYS} días de ${wkKm()} km` : ''}${tries?` · ${tries} ${tries===1?'intento':'intentos'}`:''}</span></div></div>
   <div class="say">“${esc(b.start)}”</div>
   ${compCard()}${retoCard()}${warmCard()}
   ${helpersCard(i, locked)}
@@ -800,43 +818,43 @@ function helpersCard(i, locked){
 }
 function warmCard(){
   const g = MORFEO, n = godRuns('morfeo').length, today = fights().some(f => f.mode === 'morfeo' && f.won && f.date === dkey());
-  return `<div class="card" style="border-color:${g.c};margin-top:14px;display:flex;gap:12px;align-items:center"><img src="${g.img}" alt="Morfeo" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div class="grow"><b>${g.name}</b><div class="mute">${today ? 'Ya calentaste hoy ✓' : 'Haz esto antes de pelear para no lesionarte · 3-4 min'}${n ? ` · ${n} ${n === 1 ? 'vez' : 'veces'}` : ''}</div></div><button data-god="morfeo" style="background:${g.c};border-color:${g.c};color:#fff">Calentar</button></div>`;
+  return `<div class="card" style="border-color:${g.c};margin-top:14px;display:flex;gap:12px;align-items:center"><img src="${g.img}" alt="Morfeo" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div class="grow"><b>${g.name}</b><div class="mute">${today ? 'Ya calentaste hoy ✓' : 'Haz esto antes de pelear para no lesionarte · 3-4 min'}${n ? ` · ${n} ${n === 1 ? 'vez' : 'veces'}` : ''}</div></div><button data-god="morfeo" style="background:${btnC(g.c)};border-color:${btnC(g.c)};color:#fff">Calentar</button></div>`;
 }
 // imagen o animación de la tarjeta de una prueba
 const godMedia = (g, alt, pos) => g.anim ? `<iframe src="${g.anim}" title="${esc(alt)}" style="display:block;width:100%;aspect-ratio:16/10;border:0"></iframe>` : `<img src="${g.img}" alt="${esc(alt)}" style="aspect-ratio:16/9;object-position:${pos}">`;
 function vNorte(){
   $('#ttl').textContent = 'Dioses nórdicos'; $('#sub').textContent = 'Desafíos de Asgard';
-  return NORSE.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:14px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  return NORSE.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:14px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h2 class="big">${g.name}</h2><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">${g.desc}</p>
   ${planGrid(g.steps().slice(0, 3))}
-  <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('') + `<p class="mute" style="margin-top:18px">Pronto: más dioses de Asgard.</p>`;
+  <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${btnC(g.c)};border-color:${btnC(g.c)}">${g.btn}</button>`; }).join('') + `<p class="mute" style="margin-top:18px">Pronto: más dioses de Asgard.</p>`;
 }
 function sisCard(){
   const g = SISIFO, mine = sisRuns(), best = mine[0];
   const rows = BOARD && BOARD.length ? BOARD.slice(0, 10).map((r, i) => `<li class="${r.id === UID ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="grow">${esc(String(r.name || 'Legionario').slice(0, 24))}${r.id === UID ? ' (tú)' : ''}</span><b>${Math.round(r.best)}</b></li>`).join('')
     : mine.length ? mine.slice(0, 5).map((v, i) => `<li><span class="rk">${i + 1}</span><span class="grow">${esc(hero()?.name || 'Tú')}</span><b>${v}</b></li>`).join('') : '';
   return `<h2 style="margin-top:14px">Competencia</h2>
-  <div class="hero" style="--bc:${g.c}">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Tabata · tabla de posiciones</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${best != null ? `Tu mejor marca: ${best} reps` : 'Aún no empujas la roca'}</span></div></div>
+  <div class="hero" style="--bc:${g.c}">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Tabata · tabla de posiciones</span><h2 class="big">${g.name}</h2><span class="mute" style="color:#ddd">${best != null ? `Tu mejor marca: ${best} reps` : 'Aún no empujas la roca'}</span></div></div>
   <p style="margin:0 0 10px">${g.desc}</p>
   <div class="card board"><h3 style="margin:0 0 8px">🏆 ${BOARD ? 'Los que más alto la llevaron' : 'Tus mejores marcas'}</h3>${rows ? `<ol>${rows}</ol>` : '<p class="mute" style="margin:0">Todavía no hay marcas. Sé el primero.</p>'}
   ${BOARD ? '' : '<p class="mute" style="font-size:13px;margin:8px 0 0">En esta versión solo ves tus marcas. La tabla con todos los jugadores se ve en la versión compartida de la app.</p>'}</div>
-  <button class="main" data-god="sisifo" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`;
+  <button class="main" data-god="sisifo" style="width:100%;min-height:60px;font-size:20px;background:${btnC(g.c)};border-color:${btnC(g.c)}">${g.btn}</button>`;
 }
 function vMini(){
   $('#ttl').textContent = 'Minijuegos'; $('#sub').textContent = 'Pruebas de los dioses y retos de un solo ejercicio';
   const zr = zeusRuns(), pr = poseRuns();
   return `${warmCard()}${sisCard()}<h2 style="margin-top:14px">Pruebas de los dioses</h2>
-  <div class="hero" style="--bc:#e8b33a">${godMedia(ZEUS, 'Zeus', 'center 30%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl" style="color:#1b1206">Prueba de fuerza</span><h1 style="margin-top:6px">El Test de Zeus</h1><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
+  <div class="hero" style="--bc:#e8b33a">${godMedia(ZEUS, 'Zeus', 'center 30%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Prueba de fuerza</span><h2 class="big">El Test de Zeus</h2><span class="mute" style="color:#ddd">${zr.length ? `Mejor tiempo: ${mmss(zr[0])} · ${zr.length} ${zr.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</span></div></div>
   <p style="margin:0 0 10px">10 flexiones, 10 sentadillas y 10 escaladores. Luego 9 de cada uno, luego 8… hasta 1. Sin descanso entre ejercicios, y 15 segundos entre escalones. Gana el mejor tiempo.</p>
   <button class="gold" data-act="zeus" style="width:100%;min-height:60px;font-size:20px">Aceptar el Test de Zeus</button>
-  <div class="hero" style="--bc:#1f7fb8;margin-top:22px">${godMedia(POSEIDON, 'Poseidón', 'center 20%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Prueba de resistencia</span><h1 style="margin-top:6px">La Marea de Poseidón</h1><span class="mute" style="color:#ddd">${pr.length ? `Mejor tiempo: ${mmss(pr[0])} · ${pr.length} ${pr.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
+  <div class="hero" style="--bc:#1f7fb8;margin-top:22px">${godMedia(POSEIDON, 'Poseidón', 'center 20%')}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">Prueba de resistencia</span><h2 class="big">La Marea de Poseidón</h2><span class="mute" style="color:#ddd">${pr.length ? `Mejor tiempo: ${mmss(pr[0])} · ${pr.length} ${pr.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
   <p style="margin:0 0 10px">Siete olas que suben y bajan: 3, 5, 7, 9, 7, 5 y 3. En cada ola haces burpees (la ola rompe), el doble de jumping jacks (la espuma) y aguantas en plancha 3 segundos por cada burpee (bajo el agua). 20 segundos entre olas.</p>
-  <button class="main" data-act="poseidon" style="width:100%;min-height:60px;font-size:20px;background:#1f7fb8;border-color:#1f7fb8">Enfrentar la marea</button>
-  ${GODS.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:22px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h1 style="margin-top:6px">${g.name}</h1><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
+  <button class="main" data-act="poseidon" style="width:100%;min-height:60px;font-size:20px;background:${btnC('#1f7fb8')};border-color:${btnC('#1f7fb8')}">Enfrentar la marea</button>
+  ${GODS.map(g => { const r = godRuns(g.mode); return `<div class="hero" style="--bc:${g.c};margin-top:22px">${godMedia(g, g.name, g.pos)}<div class="shade" style="pointer-events:none"></div><div class="txt"><span class="lvl">${g.kind}</span><h2 class="big">${g.name}</h2><span class="mute" style="color:#ddd">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superada` : 'Aún no la superas'}</span></div></div>
   <p style="margin:0 0 10px">${g.desc}</p>
-  <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${g.c};border-color:${g.c}">${g.btn}</button>`; }).join('')}
+  <button class="main" data-god="${g.mode}" style="width:100%;min-height:60px;font-size:20px;background:${btnC(g.c)};border-color:${btnC(g.c)}">${g.btn}</button>`; }).join('')}
   <h2>Minijuegos</h2>
-  ${EXTRA.filter(g => !g.warm).map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${g.c};border-color:${g.c}">${g.btn}</button></div>`; }).join('')}
+  ${EXTRA.filter(g => !g.warm).map(g => { const r = godRuns(g.mode); return `<div class="card" style="border-color:${g.c}"><h3>${g.name}</h3><div class="mute">${r.length ? `Mejor tiempo: ${mmss(r[0])} · ${r.length} ${r.length === 1 ? 'vez' : 'veces'} superado` : 'Aún no lo superas'}</div><p style="margin:8px 0 10px">${g.desc}</p><button class="main" data-god="${g.mode}" style="width:100%;background:${btnC(g.c)};border-color:${btnC(g.c)}">${g.btn}</button></div>`; }).join('')}
   <ul class="list card">${MINIS.map(m => { const lv = miniLevel(m.id), t = miniTarget(m); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};display:grid;place-items:center;font-weight:900;flex:none">N${lv + 1}</div><div class="grow"><b>${EX[m.id].n}</b><div class="mute">4 series de ${t}${m.id === 'plancha' ? ' segundos' : ''} · ${lv} ${lv === 1 ? 'victoria' : 'victorias'}</div></div><button data-mini="${m.id}">Jugar</button></li>`; }).join('')}</ul>
   <p class="mute">Cada vez que ganas un minijuego, la siguiente vez pide 20% más. Todo lo cuenta la cámara y suma a tu racha.</p>
   ${guideList()}`;
@@ -847,7 +865,7 @@ function vMapa(){
   return `${PREVIEW ? '<p class="mute" style="margin:10px 0 0">🔓 Vista previa: todos los jefes están abiertos por ahora.</p>' : ''}<ul class="list card">${BOSSES.map((b,i) => { const open = unlocked(i); return `<li class="${open?'':'locked'}"><img src="${b.img}" alt=""><div class="grow"><b>${esc(b.name)}</b><div class="mute">Mazmorra ${i+1}: ${esc(b.dungeon)} · ${w.has(i) ? 'Vencido' : open ? 'Te espera' : !beatenPrev(i) ? 'Vence al jefe anterior' : `Haz ${wkKm()} km diarios por ${WEEK_DAYS} días (llevas ${weekRun(i)})`}</div><div class="mute">${SETS} sets de ${b.plan[0]} sentadillas, ${b.plan[1]} flexiones, ${b.plan[2]} burpees y ${b.plan[3]} s de plancha</div></div>${open?`<button data-see="${i}">${w.has(i)?'Revancha':'Pelear'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 function privacyCard(){
-  return `<div class="card" id="privacidad"><h3>Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h3>
+  return `<div class="card" id="privacidad"><h2 class="h3">Tu privacidad: qué hace la cámara y dónde se guardan tus datos</h2>
   <p style="margin:8px 0 4px"><b>📷 La cámara</b></p>
   <ul style="margin:0;padding-left:20px">
     <li>El video se analiza <b>dentro de tu teléfono</b>, en el momento. Un programa de detección de posturas (MediaPipe, de Google) que viene con la app encuentra 33 puntos de tu cuerpo, como hombros, codos, caderas y rodillas, y con sus ángulos cuenta las repeticiones.</li>
@@ -894,9 +912,9 @@ function vProgreso(){
     <div class="stat"><span class="mute">Km hoy</span><b>${fkm(kmOn(dkey()))}</b></div>
     <div class="stat"><span class="mute">Km esta semana</span><b>${fkm(Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-i); return kmOn(dkey(d)); }).reduce((a,b) => a+b, 0))}</b><span class="mute">últimos 7 días</span></div>
   </div>
-  <div class="card"><h3>Últimas 4 semanas</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
+  <div class="card"><h2 class="h3">Últimas 4 semanas</h2><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px">${cal}</div></div>
   ${privacyCard()}
-  <div class="card"><h3>Historial</h3>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'reto') { const p = PATRONS.find(x => x.id === f.god); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${p?.c || '#555'};flex:none;display:grid;place-items:center;font-size:28px">${p?.ico || '★'}</div><div class="grow"><b>Penitencia de ${esc(p?.n || 'tu dios')}: ${f.won ? 'cumplida' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${f.mini === 'plancha' ? 'segundos' : 'reps'}</div></div></li>`; } if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } if (f.mode === 'helper') { const h = HELPERS[f.boss]?.[f.helper]; if (h) return `<li><div style="width:56px;height:56px;border-radius:12px;background:${h.c};flex:none;display:grid;place-items:center;font-size:28px">${h.ico}</div><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(h.name)}</b><div class="mute">${fmtDay(f.date)} · ayudante de ${esc(BOSSES[f.boss].name)}</div></div></li>`; } const b = BOSSES[f.boss]; if (!b) return ''; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
+  <div class="card"><h2 class="h3">Historial</h2>${fs.length ? `<ul class="list">${fs.slice(0,20).map(f => { const g = godOf(f.mode); if (g) return `<li><img src="${g.img}" alt=""><div class="grow"><b>${g.short}: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de ${g.total}</div></div></li>`; if (f.mode === 'poseidon') return `<li><img src="img/poseidon.jpg" alt=""><div class="grow"><b>Marea de Poseidón: ${f.won ? 'superada en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)}</div></div></li>`; if (f.mode === 'zeus') return `<li><img src="img/zeus.jpg" alt=""><div class="grow"><b>Test de Zeus: ${f.won ? 'superado en ' + mmss(f.secs||0) : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de 165 reps</div></div></li>`; if (f.mode === 'reto') { const p = PATRONS.find(x => x.id === f.god); return `<li><div style="width:56px;height:56px;border-radius:12px;background:${p?.c || '#555'};flex:none;display:grid;place-items:center;font-size:28px">${p?.ico || '★'}</div><div class="grow"><b>Penitencia de ${esc(p?.n || 'tu dios')}: ${f.won ? 'cumplida' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${f.mini === 'plancha' ? 'segundos' : 'reps'}</div></div></li>`; } if (f.mode === 'mini') { const m = MINIS.find(x => x.id === f.mini) || MINIS[0]; return `<li><div style="width:56px;height:56px;border-radius:12px;background:${m.c};flex:none"></div><div class="grow"><b>Minijuego de ${esc(EX[m.id].n.toLowerCase())}: ${f.won ? 'ganado' : 'sin terminar'}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} ${m.id === 'plancha' ? 'segundos' : 'reps'} · ${mmss(f.secs||0)}</div></div></li>`; } if (f.mode === 'helper') { const h = HELPERS[f.boss]?.[f.helper]; if (h) return `<li><div style="width:56px;height:56px;border-radius:12px;background:${h.c};flex:none;display:grid;place-items:center;font-size:28px">${h.ico}</div><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(h.name)}</b><div class="mute">${fmtDay(f.date)} · ayudante de ${esc(BOSSES[f.boss].name)}</div></div></li>`; } const b = BOSSES[f.boss]; if (!b) return ''; return `<li><img src="${b.img}" alt=""><div class="grow"><b>${f.won ? 'Venciste a' : 'Huiste de'} ${esc(b.name)}</b><div class="mute">${fmtDay(f.date)} · ${f.dmg} de daño · ${mmss(f.secs||0)}</div></div></li>`; }).join('')}</ul>` : '<p class="mute">Tus peleas aparecerán aquí.</p>'}</div>
   <p class="mute">Imágenes: obras clásicas de Draper, Caravaggio, Rubens, Zurbarán y Goya, una estatua romana del Minotauro, un vaso griego con Zeus y Tifón y la estatua de Poseidón de Copenhague, de <a href="https://commons.wikimedia.org" style="color:var(--gold)">Wikimedia Commons</a> con licencias libres.</p>`;
 }
 
@@ -998,7 +1016,7 @@ function vResult(){
   if (S.result.mode === 'sisifo') {
     const {won, line, dmg} = S.result, g = SISIFO, mine = sisRuns(), rank = BOARD ? BOARD.findIndex(r => r.id === UID) + 1 : 0;
     $('#ttl').textContent = won ? `${dmg} repeticiones` : 'Soltaste la roca'; $('#sub').textContent = g.name;
-    return `<div class="hero" style="--bc:${g.c}">${won ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<iframe src="${g.anim}" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? (dmg >= (mine[0] ?? 0) ? '¡Nuevo récord!' : `${dmg} reps`) : 'Sin terminar'}</h1></div></div>
+    return `<div class="hero" style="--bc:${g.c}">${won ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<iframe src="${g.anim}" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h2 class="big">${won ? (dmg >= (mine[0] ?? 0) ? '¡Nuevo récord!' : `${dmg} reps`) : 'Sin terminar'}</h2></div></div>
     <div class="say">“${esc(line)}”</div>
     ${won ? `<p>Tu mejor marca: <b>${mine[0] ?? dmg}</b> repeticiones${rank ? ` · puesto <b>${rank}</b> en la tabla` : ''}.</p>` : '<p>Solo cuenta para la tabla si terminas los 8 intervalos.</p>'}
     <button class="gold" data-god="sisifo" style="width:100%">Empujar otra vez</button>
@@ -1007,12 +1025,12 @@ function vResult(){
   if (S.result.zeus) {
     const {won, line, secs, dmg, tide, mode} = S.result, g = godOf(mode), zr = g ? godRuns(mode) : tide ? poseRuns() : zeusRuns(), tot = g ? g.total : tide ? POSE_TOTAL : 165;
     if (g?.warm) { $('#ttl').textContent = won ? '¡Cuerpo despierto!' : g.name; $('#sub').textContent = won ? `Calentaste en ${mmss(secs)}` : 'Calentamiento sin terminar';
-      return `<div class="hero" style="--bc:${g.c}">${won && g.anim ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${g.img}" alt="">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? 'Listo para pelear' : 'Sigue calentando'}</h1></div></div>
+      return `<div class="hero" style="--bc:${g.c}">${won && g.anim ? `<iframe src="${g.anim}?fin=1" title="${esc(g.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${g.img}" alt="">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h2 class="big">${won ? 'Listo para pelear' : 'Sigue calentando'}</h2></div></div>
       <div class="say">“${esc(line)}”</div>
       <button class="main" data-act="done" style="width:100%">Ir a pelear con mi jefe</button>
       <button class="ghost" data-god="morfeo" style="width:100%;margin-top:8px">Calentar otra vez</button>`; }
     $('#ttl').textContent = won ? '¡Prueba superada!' : g ? g.name : tide ? 'La Marea de Poseidón' : 'El Test de Zeus'; $('#sub').textContent = won ? `Tiempo: ${mmss(secs)}` : `Hiciste ${dmg} de ${tot}`;
-    return `<div class="hero" style="--bc:${g ? g.c : tide ? '#1f7fb8' : '#e8b33a'}">${(() => { const gg = g || (tide ? POSEIDON : ZEUS); return won && gg.anim ? `<iframe src="${gg.anim}?fin=1" title="${esc(gg.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${gg.img}" alt="">`; })()}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? mmss(secs) : 'Sigue entrenando'}</h1>${won && zr[0] === secs ? '<span class="lvl" style="color:#1b1206">¡Nuevo récord!</span>' : ''}</div></div>
+    return `<div class="hero" style="--bc:${g ? g.c : tide ? '#1f7fb8' : '#e8b33a'}">${(() => { const gg = g || (tide ? POSEIDON : ZEUS); return won && gg.anim ? `<iframe src="${gg.anim}?fin=1" title="${esc(gg.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${gg.img}" alt="">`; })()}<div class="shade" style="pointer-events:none"></div><div class="txt"><h2 class="big">${won ? mmss(secs) : 'Sigue entrenando'}</h2>${won && zr[0] === secs ? '<span class="lvl">¡Nuevo récord!</span>' : ''}</div></div>
     <div class="say">“${esc(line)}”</div>
     <button class="gold" ${g ? `data-god="${mode}"` : `data-act="${tide ? 'poseidon' : 'zeus'}"`} style="width:100%">Intentarlo otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver</button>`;
@@ -1020,28 +1038,28 @@ function vResult(){
   if (S.result.mode === 'helper') {
     const {i, helper:k, won, line} = S.result, h = HELPERS[i][k], b = BOSSES[i], nextH = HELPERS[i][k + 1];
     $('#ttl').textContent = won ? '¡Ayudante vencido!' : 'Huiste'; $('#sub').textContent = h.name;
-    return `<div class="card" style="border-color:${h.c};text-align:center;padding:28px 16px"><div style="font-size:60px;${won ? 'filter:grayscale(1);opacity:.6' : ''}">${h.ico}</div><h1>${won ? 'Venciste a ' + esc(h.name) : esc(h.name) + ' sigue en pie'}</h1><p>“${esc(line)}”</p>
+    return `<div class="card" style="border-color:${h.c};text-align:center;padding:28px 16px"><div style="font-size:60px;${won ? 'filter:grayscale(1);opacity:.6' : ''}">${h.ico}</div><h2 class="big">${won ? 'Venciste a ' + esc(h.name) : esc(h.name) + ' sigue en pie'}</h2><p>“${esc(line)}”</p>
     ${won ? `<p class="mute">${nextH ? `Ahora te espera ${esc(nextH.name)}.` : `¡Ya no quedan ayudantes! ${esc(b.name)} te espera.`}</p>` : ''}</div>
     <button class="main" data-act="done" style="width:100%">${won && !nextH ? 'Pelear con ' + esc(b.name) : 'Continuar'}</button>`;
   }
   if (S.result.reto) {
     const {won, line, dmg} = S.result, p = patron();
     $('#ttl').textContent = won ? '¡Penitencia cumplida!' : 'Penitencia sin terminar'; $('#sub').textContent = p ? `Penitencia de ${p.n}` : '';
-    return `<div class="card" style="border-color:${p?.c};text-align:center;padding:28px 16px"><div style="font-size:52px">${p?.ico || ''}</div><h1>${won ? 'Los dioses te vieron' : 'Hiciste ' + dmg}</h1><p>${esc(p ? p.n + ': «' + line + '»' : line)}</p>${won ? '<p class="mute">Mañana tendrás un reto nuevo.</p>' : ''}</div>
+    return `<div class="card" style="border-color:${p?.c};text-align:center;padding:28px 16px"><div style="font-size:52px">${p?.ico || ''}</div><h2 class="big">${won ? 'Los dioses te vieron' : 'Hiciste ' + dmg}</h2><p>${esc(p ? p.n + ': «' + line + '»' : line)}</p>${won ? '<p class="mute">Mañana tendrás un reto nuevo.</p>' : ''}</div>
     ${won ? '' : '<button class="main" data-act="reto" style="width:100%">Intentar otra vez</button>'}
     <button class="ghost" data-act="done" style="width:100%;margin-top:8px">Volver</button>`;
   }
   if (S.result.mini) {
     const {mini, won, line} = S.result, m = MINIS.find(x => x.id === mini);
     $('#ttl').textContent = won ? '¡Ganaste!' : 'Minijuego terminado'; $('#sub').textContent = EX[mini].n;
-    return `<div class="card" style="border-color:${m.c};text-align:center;padding:28px 16px"><h1>${won ? '4 de 4 series' : 'Casi'}</h1><p>${esc(line)}</p>
+    return `<div class="card" style="border-color:${m.c};text-align:center;padding:28px 16px"><h2 class="big">${won ? '4 de 4 series' : 'Casi'}</h2><p>${esc(line)}</p>
     ${won ? `<p class="mute">La próxima vez serán ${miniTarget(m)} por serie.</p>` : ''}</div>
     <button class="main" data-mini="${mini}" style="width:100%">Jugar otra vez</button>
     <button class="ghost" data-act="minidone" style="width:100%;margin-top:8px">Volver a minijuegos</button>`;
   }
   const {i, won, line} = S.result, b = BOSSES[i], nx = BOSSES[i+1];
   $('#ttl').textContent = won ? '¡Victoria!' : 'Huiste'; $('#sub').textContent = won ? `Venciste a ${b.name}` : `${b.name} sigue en pie`;
-  return `<div class="hero" style="--bc:${b.c}">${won && b.anim ? `<iframe src="${b.anim}?fin=1" title="Derrota de ${esc(b.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h1>${won ? 'Derrotado' : esc(b.name) + ' gana'}</h1></div></div>
+  return `<div class="hero" style="--bc:${b.c}">${won && b.anim ? `<iframe src="${b.anim}?fin=1" title="Derrota de ${esc(b.name)}" style="display:block;width:100%;aspect-ratio:4/5;border:0"></iframe>` : `<img src="${b.img}" alt="" style="${won?'filter:grayscale(1) brightness(.6)':''}">`}<div class="shade" style="pointer-events:none"></div><div class="txt"><h2 class="big">${won ? 'Derrotado' : esc(b.name) + ' gana'}</h2></div></div>
   <div class="say">“${esc(line)}”</div>
   ${won ? `<div class="card legend"><div class="mute" style="font-size:13px;text-transform:uppercase;letter-spacing:.06em">Nuevo capítulo de tu leyenda</div><h3 style="margin:4px 0 6px">Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ${CHAPTERS[i][0]}</h3><p style="margin:0">${tale(CHAPTERS[i][1])}</p>${patron() ? `<p style="margin:10px 0 0"><i>${patron().ico} ${patron().n}: «${esc(patron().line)}, ${esc(hero().name)}.»</i></p>` : ''}</div>` : ''}
   ${won && nx ? `<p>Desbloqueaste a <b>${esc(nx.name)}</b>. Racha: ${streak()} ${streak()===1?'día':'días'}.</p>` : won ? '<p>Venciste a todos los jefes del Olimpo. Eres leyenda.</p>' : '<p>Lo que hiciste cuenta para tu racha. Vuelve cuando quieras.</p>'}
@@ -1052,7 +1070,7 @@ function vFight(){
   const resting = F.rest > 0;
   const pic = b.ico ? `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-size:44px;flex:none">${b.ico}</div>` : b.img ? `<img id="fimg" src="${b.img}" alt="${esc(b.name)}">` : `<div id="fimg" style="width:84px;height:84px;border-radius:16px;background:${b.c};display:grid;place-items:center;font-weight:900;font-size:30px;flex:none">${F.round + 1}/4</div>`;
   return `<div class="fight">
-  <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h3>${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h3>${b.zeus ? `<div class="mute">Tiempo <b id="ztime">${mmss((Date.now()-F.t0)/1000)}</b></div>` : ''}
+  <div class="ftop" style="--bc:${b.c}">${pic}<div class="grow"><h1 style="font-size:18px">${b.mini ? 'Minijuego: ' : ''}${esc(b.name)}</h1>${b.zeus ? `<div class="mute">Tiempo <b id="ztime">${mmss((Date.now()-F.t0)/1000)}</b></div>` : ''}
     <div class="row" style="margin:6px 0 4px"><span class="mute grow">${b.timed ? 'Altura de la roca' : b.mini || b.zeus ? 'Falta' : 'Vida'}</span><b id="fhp">${fHp()}</b></div>
     <div class="bar" style="height:16px"><i id="fbar" style="width:${fPct()}%;background:${b.c}"></i></div></div></div>
   ${b.anim ? `<iframe id="fanim" src="${b.anim}?fight=1&hp=${fHpFrac().toFixed(3)}" title="${esc(b.name)}" style="display:block;width:100%;height:230px;border-radius:16px;margin-top:10px;border:2px solid ${b.c}"></iframe>` : ''}
@@ -1217,7 +1235,7 @@ async function camStart(){
       })();
       C.lm = await Promise.race([load, timeout]);
     }
-  } catch (e) { camStop(); C.err = 'No se pudo cargar el detector (' + (e?.message || 'error') + '). Usa el botón +1.'; return render(); }
+  } catch (e) { console.warn(e); camStop(); C.err = 'No se pudo preparar el contador de la cámara. Revisa tu conexión a internet y vuelve a tocar «Encender cámara».'; return render(); }
   if (!C.stream) return;
   C.loading = false; C.on = true; C.msg = ''; C.phase = 'up'; C.ema = null; C.armed = false; C.armT = 0; render();
   loop();
@@ -1471,6 +1489,9 @@ const CHAPTERS = [
 const tale = (txt, h = hero()) => esc(txt).replaceAll('{n}', `<b>${esc(h?.name || 'el héroe')}</b>`);
 const introSeen = () => { try { return !!localStorage.getItem(LS + '-intro') || !!hero(); } catch { return true; } };
 let TI = 0, tName = '', tGod = '';
+// borrador del libro: si recargas a la mitad, tu nombre y tu dios siguen ahí
+const draft = () => { try { return JSON.parse(localStorage.getItem(LS + '-borrador')) || {}; } catch { return {}; } };
+const keepDraft = () => { try { localStorage.setItem(LS + '-borrador', JSON.stringify({name:tName, god:tGod})); } catch {} };
 const ROM = n => ['I','II','III','IV','V','VI','VII','VIII','IX','X'][n] || String(n + 1);
 const TALE_CH = ['Las cadenas', 'La noche que ardió', 'El dios de la fuerza', 'El legionario', 'El nombre', 'El castigo', 'El juramento'];
 const TALE_CAP = ['Cronos rompe las cadenas del Tártaro', 'Tifón, el padre de los monstruos', 'Kratos baja del Olimpo', 'El camino hacia la cima'];
@@ -1523,18 +1544,18 @@ function curlPage(stack, page, W, H, back, done){
 function showIntro(i = -1){
   let o = document.getElementById('intro');
   if (!o) {
-    tName = hero()?.name || ''; tGod = hero()?.god || '';
+    const bo = draft(); tName = String(bo.name || hero()?.name || '').slice(0, 24); tGod = PATRONS.some(p => p.id === bo.god) ? bo.god : hero()?.god || '';
     o = document.createElement('div'); o.id = 'intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'El libro de Impulso');
     document.body.appendChild(o);
     o.addEventListener('click', ev => {
       if (ev.target.closest('.room')) return openCover();
       ev.target.closest('.leaf')?.classList.add('all');
       const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.tg) { tGod = d.tg; o.querySelectorAll('.gods button').forEach(x => { const on = x.dataset.tg === tGod; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return introNav(); }
+      if (d.tg) { tGod = d.tg; keepDraft(); o.querySelectorAll('.gods button').forEach(x => { const on = x.dataset.tg === tGod; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return introNav(); }
       if (d.in === 'next') { const pg = TALE[TI]; if (pg.name && !tName.trim()) return; if (pg.god && !tGod) return; return TI < TALE.length - 1 ? showIntro(TI + 1) : closeIntro(); }
       if (d.in === 'prev') return showIntro(Math.max(0, TI - 1));
       if (d.in === 'skip') return showIntro(TALE.findIndex(p => p.name)); });
-    o.addEventListener('input', ev => { if (ev.target.id === 'tname') { tName = ev.target.value.slice(0, 24); introNav(); } });
+    o.addEventListener('input', ev => { if (ev.target.id === 'tname') { tName = ev.target.value.slice(0, 24); keepDraft(); introNav(); } });
     o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'tname' && tName.trim()) showIntro(TI + 1); if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest?.('.room')) { ev.preventDefault(); openCover(); } });
     let sx = null;
     o.addEventListener('touchstart', ev => { sx = ev.target.closest('input,.gods') ? null : ev.touches[0].clientX; }, {passive:true});
@@ -1550,7 +1571,7 @@ function showIntro(i = -1){
       <div class="lid"><div class="in" aria-hidden="true"><p>Este libro pertenece a<br><b>${esc(tName || 'quien se atreva a abrirlo')}</b></p></div><div class="fr"><i class="stud a"></i><i class="stud b"></i><i class="stud c"></i><i class="stud d"></i>
       <svg width="120" height="110" viewBox="-60 -60 120 110" aria-hidden="true"><g fill="none" stroke="#c9a24a" stroke-width="2.5"><path d="M-8,-30 Q-50,-60 -58,-20 Q-40,-30 -30,-12 Q-46,-10 -48,8 Q-30,-2 -18,4"/><path d="M8,-30 Q50,-60 58,-20 Q40,-30 30,-12 Q46,-10 48,8 Q30,-2 18,4"/>
       <path d="M-20,20 Q-24,-34 0,-38 Q24,-34 20,20 Q10,26 0,24 Q-10,26 -20,20Z" fill="#3a140a"/><path d="M-13,-8 L13,-8 L4,-5 L4,18 L-4,18 L-4,-5Z" fill="#0a0402"/><path d="M0,-38 Q-30,-62 -46,-36" stroke-width="4"/></g></svg>
-      <h1>IMPVLSO</h1><div class="sub">La leyenda del legionario</div></div></div><div class="clasp"></div></div></div>${motes}<div class="burst"></div><div class="hint">Toca para abrir el libro</div></div>`;
+      <div class="tt">IMPVLSO</div><div class="sub">La leyenda del legionario</div></div></div><div class="clasp"></div></div></div>${motes}<div class="burst"></div><div class="hint">Toca para abrir el libro</div></div>`;
     setTimeout(() => o.querySelector('.bk')?.focus({preventScroll:true}), 50);
     return;
   }
@@ -1591,7 +1612,7 @@ function openCover(){
 }
 function closeIntro(){
   if (tName.trim() && tGod) put('hero', {kind:'hero', name:tName.trim(), god:tGod, since:dkey()});
-  try { localStorage.setItem(LS + '-intro', '1'); } catch {}
+  try { localStorage.setItem(LS + '-intro', '1'); localStorage.removeItem(LS + '-borrador'); } catch {}
   const o = document.getElementById('intro'); render(); scrollTo(0, 0);
   if (o) { o.classList.add('bye'); setTimeout(() => o.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700); }
 }
@@ -1599,7 +1620,7 @@ document.addEventListener('click', ev => { if (ev.target.closest('[data-act=intr
 // la leyenda: un capítulo por cada jefe vencido
 function legendCard(){
   const w = wins(), h = hero();
-  return `<div class="card legend"><h3>📜 La leyenda de ${esc(h?.name || 'tu héroe')}</h3>
+  return `<div class="card legend"><h2 class="h3">📜 La leyenda de ${esc(h?.name || 'tu héroe')}</h2>
   ${CHAPTERS.map(([t, x], i) => w.has(i) ? `<details><summary>Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ${t}</summary><p>${tale(x)}</p></details>` : `<div class="mute lk">Capítulo ${['I','II','III','IV','V','VI','VII'][i]} · ??? <small>(vence a ${esc(BOSSES[i].name)})</small></div>`).join('')}
   <button data-act="intro" style="width:100%;margin-top:10px">Volver a leer el libro</button></div>`;
 }
